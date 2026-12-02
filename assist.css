@@ -809,3 +809,70 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
   .fh-face[aria-hidden=true],.fb-face[aria-hidden=true]{opacity:0}
   .fh-bar i{transition:none}
 }
+
+/* ---------- the film: an animated explainer, no camera needed ---------- */
+.film{position:relative;background:#0C0D0C;border-radius:20px;overflow:hidden;aspect-ratio:16/10;display:flex;flex-direction:column;color:#F4F3EF}
+.film-stage{position:relative;flex:1;min-height:0}
+.fs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:clamp(20px,4vw,44px);text-align:center;opacity:0;visibility:hidden;transition:opacity .5s var(--ease)}
+.fs.on{opacity:1;visibility:visible}
+.fs h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;color:#fff;max-width:18ch}
+.fs p{margin:0;font-size:clamp(13.5px,1.5vw,16px);line-height:1.6;color:#B9B9B3;max-width:42ch}
+.fs .kick{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7FD6AE}
+.fs-rows{display:grid;gap:9px;width:min(440px,100%)}
+.fs-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 14px;font-size:13.5px;text-align:left;opacity:0;transform:translateY(8px)}
+.fs.on .fs-row{animation:fsIn .5s var(--ease) forwards}
+.fs.on .fs-row:nth-child(2){animation-delay:.5s}
+.fs.on .fs-row:nth-child(3){animation-delay:1s}
+@keyframes fsIn{to{opacity:1;transform:none}}
+.fs-row b{margin-left:auto;color:#FF8FA8;font-size:12.5px;white-space:nowrap}
+.fs-row.ok b{color:#7FD6AE}
+.fs-chan{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:460px}
+.fs-chan span{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 13px;font-size:12.5px;opacity:0}
+.fs.on .fs-chan span{animation:fsIn .4s var(--ease) forwards}
+.fs.on .fs-chan span:nth-child(2){animation-delay:.12s}.fs.on .fs-chan span:nth-child(3){animation-delay:.24s}
+.fs.on .fs-chan span:nth-child(4){animation-delay:.36s}.fs.on .fs-chan span:nth-child(5){animation-delay:.48s}
+.fs.on .fs-chan span:nth-child(6){animation-delay:.6s}
+.fs-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;width:min(380px,100%);display:grid;gap:10px}
+.fs-clock{font-family:var(--serif);font-size:clamp(40px,7vw,68px);line-height:1;font-variant-numeric:tabular-nums;color:#7FD6AE}
+.fs-bubble{background:#1F8A5B;color:#fff;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:13.5px;text-align:left;line-height:1.45}
+.fs-slot{display:flex;align-items:center;gap:10px;border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.fs-slot.taken{border-style:solid;border-color:#1F8A5B;background:rgba(31,138,91,.18)}
+.fs-time{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.fs-time span{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 12px;font-size:12.5px;opacity:.35}
+.fs-time span.lit{opacity:1;border-color:#7FD6AE;color:#7FD6AE}
+.film-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:rgba(255,255,255,.05);border-top:1px solid rgba(255,255,255,.1)}
+.film-dots{display:flex;gap:6px;flex:0 0 140px}
+.film-dots i{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.film-dots i::after{content:"";display:block;height:100%;width:0;background:#7FD6AE}
+.film-dots i.done::after{width:100%}
+.film-dots i.now::after{width:100%;transition:width var(--ms,4500ms) linear}
+.film-btn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;font-size:15px;flex:none}
+.film-btn:hover{background:rgba(255,255,255,.22)}
+.film-cap{margin:0;font-size:12.5px;color:#9A9A95;flex:1}
+
+/* ---------- the pop-up that offers the film ---------- */
+.promo{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-left,0px));background:rgba(12,13,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s var(--ease)}
+.promo[hidden]{display:none}
+.promo.in{opacity:1}
+.promo-box{width:min(820px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--s1);border-radius:24px;border:1px solid var(--line2);padding:20px;box-shadow:0 50px 100px -40px rgba(0,0,0,.7);transform:translateY(14px) scale(.98);transition:transform .35s var(--ease)}
+.promo.in .promo-box{transform:none}
+.promo-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.promo-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--ink)}
+.promo-head p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+.promo-x{margin-left:auto;background:var(--s2);border:1px solid var(--line2);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;font-size:17px;color:var(--ink);flex:none}
+.promo-x:hover{background:var(--s3)}
+.promo-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.promo-skip{background:none;border:0;color:var(--mute);font:600 13.5px var(--sans);cursor:pointer;text-decoration:underline;padding:8px}
+.promo-skip:hover{color:var(--ink)}
+@media(max-width:620px){.promo-box{padding:14px;border-radius:18px}.promo-head h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){
+  .promo,.promo-box,.fs{transition:none}
+  .fs.on .fs-row,.fs.on .fs-chan span{animation:none;opacity:1;transform:none}
+  .film-dots i.now::after{transition:none}
+}
+
+.fb-play{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;padding:24px;text-align:center}
+.fb-play .disc{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:22px;transition:transform .3s var(--ease),background-color .3s}
+.fb-play:hover .disc{transform:scale(1.07);background:rgba(255,255,255,.24)}
+.fb-play b{font-size:15px}
+.fb-play span{font-size:12.5px;color:#B9B9B3}
