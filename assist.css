@@ -356,6 +356,16 @@ footer .logo span b{color:#fff}
 .wtabs button i{font-size:17px}
 .wtabs button:hover{color:var(--ink);border-color:var(--ink)}
 .wtabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* The two chips that leave the page. Same strip, same shape, but outlined in
+   the brand green with a corner arrow so it is clear they are a departure. */
+.wtabs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-bottom:28px}
+.wtabs-bar .wtabs{margin-bottom:0}
+.wtabs-go{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.wtab-link{display:flex;align-items:center;gap:8px;padding:9px 16px 9px 18px;border-radius:999px;background:transparent;border:1px solid var(--brand);color:var(--brand);font-size:14px;line-height:20px;font-weight:600;text-decoration:none;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.wtab-link i{font-size:17px}
+.wtab-link i.go{font-size:13px;opacity:.75}
+.wtab-link:hover{background:var(--brand);color:#fff}
+.wtab-link:hover i.go{opacity:1}
 .wstage-wrap{max-width:1040px;margin:0 auto}
 .wstage{position:relative;height:540px;border-radius:20px;overflow:hidden;background:var(--s1);border:1px solid var(--line);box-shadow:0 50px 100px -60px rgba(17,17,19,.35)}
 .wstage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(17,17,19,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
@@ -474,6 +484,11 @@ footer .logo span b{color:#fff}
   .wprog{width:80px}
   .wtabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none}
   .wtabs button{flex:none}
+  .wtabs-bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  .wtabs-bar::-webkit-scrollbar{display:none}
+  .wtabs-bar .wtabs{overflow:visible;padding-bottom:0}
+  .wtabs-go{flex-wrap:nowrap}
+  .wtab-link{flex:none;white-space:nowrap}
 }
 
 /* ================= Inner pages (services, policies, about) ================= */
@@ -944,3 +959,49 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 /* --- the panel now holds a real video, not the old step-through --- */
 .film{aspect-ratio:16/9;background:#0c0d0c;border-radius:20px;overflow:hidden;display:block}
 .film video{width:100%;height:100%;display:block;background:#0c0d0c;object-fit:contain}
+
+/* ================= Service picker ================= */
+.vxp{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-left,0px));background:rgba(12,13,12,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .3s var(--ease)}
+.vxp.open{opacity:1}
+.vxp-box{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--s1);border:1px solid var(--line2);border-radius:26px;padding:34px 34px 28px;box-shadow:0 50px 110px -45px rgba(0,0,0,.65);transform:translateY(16px) scale(.985);transition:transform .34s var(--ease)}
+.vxp.open .vxp-box{transform:none}
+.vxp-x{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--mute);font-size:24px;line-height:1;cursor:pointer;transition:color .2s,border-color .2s}
+.vxp-x:hover{color:var(--ink);border-color:var(--ink)}
+.vxp-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.vxp-eyebrow i{font-size:15px}
+.vxp-h{margin:0 0 8px;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+.vxp-h em{font-style:italic;color:var(--brand)}
+.vxp-sub{margin:0 0 20px;color:var(--mute);font-size:15px;line-height:1.5}
+.vxp-list{display:flex;flex-direction:column;gap:8px}
+.vxp-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--s1);cursor:pointer;transition:border-color .2s var(--ease),background-color .2s var(--ease),transform .2s var(--ease)}
+.vxp-item:hover{border-color:var(--brand);background:var(--tint);transform:translateX(3px)}
+.vxp-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--brand)}
+.vxp-ic i{font-size:21px}
+.vxp-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.vxp-t b{font-size:15px;font-weight:600;color:var(--ink)}
+.vxp-t span{font-size:13px;line-height:1.4;color:var(--mute)}
+.vxp-go{flex:none;font-size:16px;color:var(--soft)}
+.vxp-item:hover .vxp-go{color:var(--brand)}
+.vxp-form{display:flex;flex-direction:column;gap:12px}
+.vxp-form label{display:flex;flex-direction:column;gap:5px}
+.vxp-form label>span{font-size:13px;font-weight:600;color:var(--ink)}
+.vxp-form label>span i{font-style:normal;font-weight:400;color:var(--soft)}
+.vxp-form input,.vxp-form textarea{width:100%;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);font:inherit;font-size:15px;color:var(--ink)}
+.vxp-form input:focus,.vxp-form textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.vxp-form textarea{resize:vertical}
+.vxp-err{margin:0;padding:9px 12px;border-radius:10px;background:#FEF2EC;color:var(--bad);font-size:13px}
+.vxp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vxp-fine{margin:4px 0 0;font-size:12px;color:var(--soft)}
+.vxp-done{text-align:center;padding:44px 34px}
+.vxp-tick{display:block;margin-bottom:12px;font-size:52px;color:var(--ok);line-height:1}
+@media(max-width:620px){
+  .vxp-box{padding:26px 20px 22px;border-radius:20px}
+  .vxp-h{font-size:27px}
+  .vxp-item{padding:12px 13px;gap:11px}
+  .vxp-ic{width:38px;height:38px}
+  .vxp-acts .btn{flex:1 1 100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .vxp,.vxp-box,.vxp-item{transition:none}
+  .vxp-item:hover{transform:none}
+}

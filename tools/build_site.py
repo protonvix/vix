@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "15"  # bump to bust caches for assist.css / site.js
+V = "16"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -67,7 +67,6 @@ def nav(cur=""):
     <a href="/#system">The system</a>
     <a href="/#work">See the work</a>
     <a href="/#leak">What it costs you</a>
-    <a href="real-estate.html"{c("re")}>Real estate</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
     <a href="gohighlevel-guides"{c("guides")}>Guides</a>
     <a href="{DESIGN}/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -80,7 +79,6 @@ def nav(cur=""):
   <a href="/#system">The system</a>
   <a href="/#leak">What it costs you</a>
   <a href="/#work">See the work</a>
-  <a href="real-estate.html">Real estate</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -99,7 +97,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
-      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok promotion</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -111,6 +109,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>{extra}
 <script src="chatbot.js?v=13" defer></script>
+<script src="/picker.js?v=1" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>

@@ -24,8 +24,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
-<link rel="stylesheet" href="assist.css?v=15">
-<link rel="stylesheet" href="chat.css?v=15">
+<link rel="stylesheet" href="assist.css?v=16">
+<link rel="stylesheet" href="chat.css?v=16">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,6 @@
     <a href="/#system">The system</a>
     <a href="/#work">See the work</a>
     <a href="/#leak">What it costs you</a>
-    <a href="real-estate.html">Real estate</a>
     <a href="pricing.html">Pricing</a>
     <a href="gohighlevel-guides">Guides</a>
     <a href="https://design.vixassist.com/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -49,7 +48,6 @@
   <a href="/#system">The system</a>
   <a href="/#leak">What it costs you</a>
   <a href="/#work">See the work</a>
-  <a href="real-estate.html">Real estate</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -127,12 +125,20 @@
 <section id="work" aria-labelledby="h-work">
   <div class="wrap">
     <div class="head c rv"><span class="eyebrow"><i class="ph ph-play-circle" aria-hidden="true"></i>Watch the work</span><h2 class="h2" id="h-work">Don't take my word for it. <em>Watch how I build.</em></h2><p class="lead">Real estate builds inside GoHighLevel, played out step by step. Pick one, or let them run.</p></div>
-    <div class="wtabs rv" role="tablist" aria-label="Work demos">
+    <div class="wtabs-bar rv">
+    <div class="wtabs" role="tablist" aria-label="Work demos">
       <button role="tab" aria-selected="true" data-scene="workflow"><i class="ph ph-tree-structure"></i>Workflow build</button>
       <button role="tab" aria-selected="false" data-scene="lead"><i class="ph ph-lightning"></i>Speed to lead</button>
       <button role="tab" aria-selected="false" data-scene="clean"><i class="ph ph-broom"></i>Pipeline clean up</button>
       <button role="tab" aria-selected="false" data-scene="reviews"><i class="ph ph-star"></i>Reviews and referrals</button>
       <button role="tab" aria-selected="false" data-scene="a2p"><i class="ph ph-shield-check"></i>A2P approval</button>
+    </div>
+    <!-- These two leave the page, so they are links, not tabs. A role="tab"
+         that navigates away misleads a screen reader about what will happen. -->
+    <div class="wtabs-go rv">
+      <a class="wtab-link" href="real-estate.html"><i class="ph ph-buildings" aria-hidden="true"></i>Real estate<i class="ph ph-arrow-up-right go" aria-hidden="true"></i></a>
+      <a class="wtab-link" href="tiktok.html"><i class="ph ph-tiktok-logo" aria-hidden="true"></i>TikTok promotion<i class="ph ph-arrow-up-right go" aria-hidden="true"></i></a>
+    </div>
     </div>
     <div class="wstage-wrap rv">
       <div class="wstage" id="wstage" role="tabpanel" aria-live="off" aria-label="Animated demo"></div>
@@ -244,7 +250,7 @@
     <div class="fcta"><h2>Stop losing customers <em>you already have.</em></h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="/#audit">Get a free revenue audit</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
-      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok promotion</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
       <div><h4>Websites</h4><a href="https://design.vixassist.com/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="https://design.vixassist.com/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="https://design.vixassist.com/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="https://www.linkedin.com/in/promise-felix-a491a7233/" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -252,7 +258,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=15"></script><script src="assist.js?v=8"></script>
+<script src="site.js?v=16"></script><script src="assist.js?v=8"></script>
 <script src="work.js?v=2" defer></script>
 <script src="re.js?v=3" defer></script>
 <script src="tour.js?v=2" defer></script>
@@ -260,6 +266,7 @@
 <script src="flip.js?v=1" defer></script>
 <script src="film.js?v=2" defer></script>
 <script src="chatbot.js?v=13" defer></script>
+<script src="/picker.js?v=1" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>
