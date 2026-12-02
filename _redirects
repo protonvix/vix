@@ -17,6 +17,11 @@
 /.assetsignore            / 301
 /package.json             / 301
 /package-lock.json        / 301
+/.gitignore               / 301
+/.github/*                / 301
+# The old tour script: unreferenced by any code, and still written round
+# the retired real-estate positioning.
+/media/vix-assist-tour-script.json / 301
 
 # Pages that moved
 /va-services.html / 301
