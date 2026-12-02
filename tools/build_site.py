@@ -18,7 +18,7 @@ WA = "447723149573"
 
 # Old pages kept online for existing links, but kept out of Google so the site reads as a
 # real estate growth service for clients worldwide rather than a local design studio.
-NOINDEX = {"tiktok.html", "free-design.html", "va-services.html", "web-design.html", "real-estate.html"}
+NOINDEX = {"tiktok.html", "free-design.html", "va-services.html", "web-design.html"}
 ORG_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Vix Assist","url":"https://vixassist.com/","logo":"https://vixassist.com/brand/vix-icon-1024.png","image":"https://vixassist.com/brand/og-image.jpg","description":"GoHighLevel growth systems for real estate brokers, teams, agents and investors: instant lead follow-up, automated booking and client retention.","email":"support@vixassist.com","priceRange":"$$","currenciesAccepted":"USD, GBP, EUR, CAD, AUD","areaServed":{"@type":"Place","name":"Worldwide"},"availableLanguage":"English","knowsAbout":["GoHighLevel","Real estate CRM","Lead follow-up automation","Client retention"],"sameAs":["https://www.linkedin.com/in/promise-felix-a491a7233/"]}</script>"""
 
 EXTRA_LD = {}
@@ -67,6 +67,7 @@ def nav(cur=""):
     <a href="/#system">The system</a>
     <a href="/#work">See the work</a>
     <a href="/#leak">What it costs you</a>
+    <a href="real-estate.html"{c("re")}>Real estate</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
     <a href="gohighlevel-guides"{c("guides")}>Guides</a>
     <a href="{DESIGN}/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -79,6 +80,7 @@ def nav(cur=""):
   <a href="/#system">The system</a>
   <a href="/#leak">What it costs you</a>
   <a href="/#work">See the work</a>
+  <a href="real-estate.html">Real estate</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -97,7 +99,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">GoHighLevel growth systems for real estate brokers, agents and investors. More closings from the leads you already have, and clients who stay. Run by Promise Felix.</p></div>
-      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -494,7 +496,7 @@ JOURNEY = [
   ("After closing", "ph-star", "Reviews and referrals", "A review request and a referral ask go out at the right moment, every time."),
 ]
 
-page("real-estate.html", "GoHighLevel for Real Estate Teams, Brokerages and Investors · Vix Assist",
+page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Brokerages and Investors · Vix Assist",
  "A dedicated GoHighLevel virtual assistant for real estate: every buyer and seller lead answered in seconds, showings booked, old leads revived and reviews collected after closing.",
  "re", "\n".join([
   f'''<section class="hero" aria-labelledby="h1">
@@ -643,38 +645,41 @@ MODULES = ["Missed call text back", "One inbox", "WhatsApp", "Instagram DMs", "W
 mq = "".join(f"<span><i class=\"ph ph-check-circle\"></i>{m}</span>" for m in MODULES)
 
 
-FIXES = [
-  ("Another call went to voicemail.", "You were on a job. They are already calling the next company on the list.",
-   "They get a text in 9 seconds.", "The job gets booked while you are still finishing the last one.",
-   "Call missed|0:03 &hellip;|0:06 &hellip;|0:09 &hellip;|Replied &#10003;"),
-  ("You sent the quote. Then nothing.", "A week later you still do not know if it is a yes, a no, or a forgot.",
-   "Every quote chased for you.", "Politely, on a schedule, until they answer. You stop wondering.",
-   "Quote sent|Day 1 &middot; nudged|Day 3 &middot; chased|Day 7 &middot; chased|They replied &#10003;"),
-  ("Last year's customer forgot you.", "You did good work once. Nothing ever reminded them you exist.",
-   "They hear from you first.", "Check-ins, service reminders and review asks, on their schedule.",
-   "Job done|Month 3 &middot; check-in|Month 6 &middot; reminder|Month 11 &middot; offer|Booked again &#10003;"),
-]
-FH_CARDS = "".join(f'''<div class="fh-card rv" role="button" tabindex="0" aria-label="Show the fix" data-steps="{st}">
-<div class="fh-in">
-<div class="fh-face fh-front"><span class="fh-prob">Sound familiar?</span><span class="fh-ar">&darr;</span><span class="fh-sol">{pb}</span><p>{pl}</p></div>
-<div class="fh-face fh-back" aria-hidden="true"><span class="fh-prob">Here is the fix</span><span class="fh-sol">{fb}</span><div class="fh-tick"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div><p>{fl}</p></div>
-</div></div>''' for pb, pl, fb, fl, st in FIXES)
-
-FLIP_HERO = f'''<section class="fh" aria-labelledby="h1">
+FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
   <div class="wrap">
-    <div class="fh-head">
-      <span class="eyebrow">Customer support systems</span>
-      <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
-      <p class="sub">Find the one that is happening to you.</p>
+    <div class="fh-card" data-hover="off" data-steps="Call missed|0:03 &hellip;|0:06 &hellip;|0:09 &hellip;|Replied &#10003;">
+      <div class="fh-in">
+
+        <div class="fh-face fh-front">
+          <div class="fh2-copy">
+            <span class="eyebrow">Customer support systems</span>
+            <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
+            <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Nobody complains. They just go.</p>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch the 2 minute film</button></div>
+            <p class="fh2-meta">Your own account &middot; Cancel any month &middot; NDA on request</p>
+            <button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
+          </div>
+          <figure class="fh2-pic"><img src="brand/promise.jpg" alt="Promise Felix, who builds and runs the system" width="780" height="980" loading="eager" fetchpriority="high"><figcaption>Promise Felix &middot; I build and run it myself</figcaption></figure>
+        </div>
+
+        <div class="fh-face fh-back" aria-hidden="true">
+          <div class="fh2-copy">
+            <span class="eyebrow" style="color:var(--brand)">Here is the fix</span>
+            <h1>Every message answered <em>in nine seconds.</em></h1>
+            <p class="sub">Day or night, whoever they message you on. Then chased until they reply, booked into your calendar, and reminded months later so they come back.</p>
+            <div class="fh2-proof"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch the 2 minute film</button></div>
+            <button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button>
+          </div>
+          <div class="fh2-stack"><div class="fh2-chan"><b>All in one inbox</b><span>Calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div></div>
+        </div>
+
+      </div>
     </div>
-    <div class="fh-cards">{FH_CARDS}</div>
-    <div class="fh-cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-tour><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch it work</button></div>
-    <div class="fh-by"><img src="brand/promise-sq.jpg" alt="Promise Felix, who builds and runs the system" width="54" height="54" loading="eager"><div><b>Built by Promise. Not a call centre.</b><span>Your own account &middot; Cancel any month &middot; NDA on request</span></div></div>
-    <p class="fh-hint">Hover or tap a card to see the fix</p>
+    <p class="fh-hint">Tap the photo, or the link above it, to see the fix</p>
   </div>
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
-
 
 FILM_SCENES = [
  ("4800", "Three leaks. Most owners only ever notice the third.",
@@ -723,6 +728,7 @@ PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-lab
   '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
   '<button class="promo-skip" type="button" data-promo-close>No thanks, I will keep looking</button></div>'
   '</div></div>')
+
 
 FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
 <div class="fb"><div class="fb-in">

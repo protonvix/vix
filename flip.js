@@ -46,19 +46,37 @@
     reset();
     front.setAttribute("aria-hidden", "false");
     back.setAttribute("aria-hidden", "true");
-    card.addEventListener("mouseenter", function () { if (!locked) flip(true); });
-    card.addEventListener("mouseleave", function () { if (!locked) flip(false); });
-    card.addEventListener("click", function (e) {
-      if (e.target.closest("a")) return;
-      locked = !locked;
-      flip(locked);
-    });
-    card.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-      locked = !on;
-      flip(locked);
-    });
+
+    /* A full-width hero must not flip on hover: the pointer is over it almost
+       all the time, so the buttons on the face you want would flip away as you
+       reach for them. Those cards ask for a deliberate click instead. */
+    var byHover = card.getAttribute("data-hover") !== "off";
+
+    if (byHover) {
+      card.addEventListener("mouseenter", function () { if (!locked) flip(true); });
+      card.addEventListener("mouseleave", function () { if (!locked) flip(false); });
+      card.addEventListener("click", function (e) {
+        if (e.target.closest("a, button")) return;
+        locked = !locked;
+        flip(locked);
+      });
+      card.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        locked = !on;
+        flip(locked);
+      });
+    } else {
+      /* only the turn controls and the picture panel flip it */
+      [].slice.call(card.querySelectorAll("[data-flip]")).forEach(function (btn) {
+        btn.addEventListener("click", function (e) { e.stopPropagation(); flip(!on); });
+      });
+      card.addEventListener("click", function (e) {
+        if (e.target.closest("a, button, [data-flip]")) return;
+        if (!e.target.closest(".fh2-pic, .fh2-stack")) return;
+        flip(!on);
+      });
+    }
   });
 
   /* ---------- the banner ---------- */
