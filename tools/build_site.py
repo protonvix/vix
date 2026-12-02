@@ -395,8 +395,8 @@ page("gohighlevel-guides.html", "GoHighLevel Guides: Setup, Pipelines, Workflows
 
 # ---------------------------------------------------------------- Policies
 POL = [
- ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "2 December 2026"),
- ("privacy", "Privacy policy", "What personal information Vix Assist collects, why, and the choices you have."),
+ ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "3 December 2026"),
+ ("privacy", "Privacy policy", "What personal information Vix Assist collects, why, and the choices you have.", "3 December 2026"),
  ("payment", "Payment policy", "How quotes, invoices, payment plans and payment methods work."),
  ("delivery", "Delivery policy", "How and when work is delivered, and what happens at handover."),
  ("refund", "Refund policy", "When refunds apply, how to ask for one, and how long it takes."),

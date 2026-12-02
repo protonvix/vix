@@ -134,7 +134,7 @@
             '<button class="btn btn-p" type="submit">' + head.cta + '</button>' +
             '<button class="btn btn-g" type="button" data-skip>' + (picked ? 'Just take me there' : 'No thanks') + '</button>' +
           '</div>' +
-          '<p class="vxp-fine">Your details go to Promise and nobody else. No list, no newsletter.</p>' +
+          '<p class="vxp-fine">Goes straight to Promise. Stored on Cloudflare, emailed through Resend, and nowhere else. No marketing list.</p>' +
         '</form>' +
       '</div>', picked ? "Your details" : "Tell me what you need");
 
