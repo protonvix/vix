@@ -1,3 +1,24 @@
+# Source, tooling and working files must never be served from the site.
+# Cloudflare Pages publishes this repository's root, so anything sitting
+# here is public unless it is shut off. These rules come first because the
+# first match wins.
+/tools/*                  / 301
+/film-src/*               / 301
+/brag-output/*            / 301
+/content/*                / 301
+/quarantine/*             / 301
+/.claude/*                / 301
+/CLAUDE.md                / 301
+/AGENTS.md                / 301
+/SECURITY-POLICY.md       / 301
+/README.md                / 301
+/LICENSE                  / 301
+/wrangler.jsonc           / 301
+/.assetsignore            / 301
+/package.json             / 301
+/package-lock.json        / 301
+
+# Pages that moved
 /va-services.html / 301
 /va-services / 301
 /web-design.html https://design.vixassist.com/ 302
