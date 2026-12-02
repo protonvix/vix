@@ -82,6 +82,8 @@
       reply: "Everything lands in one place:<br>\u2022 Calls, texts, WhatsApp, Instagram, Facebook, web chat and forms in a single thread per customer<br>\u2022 <b>Miss a call and they get a text back within seconds</b>, day or night, asking if they would like to be booked in<br>\u2022 An AI answers common questions out of hours and books the easy ones<br>\u2022 Nothing sits on somebody's personal phone where no one else can see it" },
     { id: "industries", keys: ["industry", "industries", "my business", "my industry", "only work with", "who do you work with", "what kind of business", "estate agent", "estate agents", "plumber", "plumbing", "electrician", "roofer", "clinic", "dentist", "salon", "barber", "garage", "mechanic", "gym", "cleaner", "landscaper", "restaurant", "shop"], boost: 4,
       reply: "Any business where customers call, message or book. Home services, clinics and salons, property management, auto repair, gyms and studios, agencies and professional services. The system is the same each time, described and built the way your trade actually works. Real estate has its own page too: <a href=\"/real-estate.html\">real estate systems</a>." },
+    { id: "integrations", keys: ["integrate", "integrates", "integration", "integrations", "connect to", "connects to", "works with", "xero", "quickbooks", "sage", "accountant", "accounting", "stripe", "paypal", "zapier", "webhook", "api", "google calendar", "outlook", "sync with", "plug into"], boost: 5,
+      reply: "Most things connect. Directly: Stripe and PayPal for payments, Google and Outlook calendars, Facebook, Instagram and WhatsApp, and your website. Beyond those, Zapier and webhooks cover most tools, including accounting software like Xero, QuickBooks and Sage.<br>Whether <i>your</i> particular tool connects directly or through Zapier depends on the tool and your plan, so rather than guess: <a href=\"/book\">book a free 15 minute call</a> and Promise will check your exact setup before you commit to anything." },
     { id: "services", keys: ["service", "services", "what do you do", "what do you actually do", "what you do", "what do you offer", "what do i get", "how does it work", "how it works", "what is this", "what is included", "help with", "do you do"],
       reply: "What we build and run inside your own account:<br>\u2022 <b>One inbox</b> for calls, texts, WhatsApp, Instagram, Facebook, web chat and forms<br>\u2022 <b>Missed call text back</b> and after-hours AI answering<br>\u2022 <b>Online booking</b> with reminders for your customers and your team<br>\u2022 <b>Customer accounts</b> where they rebook, see invoices and earn points toward a free service<br>\u2022 <b>Newsletters, campaigns and win-backs</b> for customers who have gone quiet<br>\u2022 <b>Reviews, referrals, memberships and gift cards</b><br>Ask about any one of these and I'll go into detail." },
     { id: "ghl", keys: ["gohighlevel", "highlevel", "ghl", "what is", "crm"],
@@ -94,7 +96,7 @@
       reply: "Our <b>Agency / SaaS</b> package (" + usd(PRICES.agency) + ") covers SaaS mode, Stripe rebilling, a custom niche snapshot, client onboarding automation and your own branding and domain." },
     { id: "timeline", keys: ["how long", "how long will", "how long does", "how soon", "timeline", "lead time", "delivery time", "days", "weeks", "deadline", "turnaround", "when will it be ready", "when can you start"],
       reply: "Typical delivery: <b>Quick Start</b> about 7 days, <b>Growth System</b> 2–3 weeks, and <b>Agency / SaaS</b> 3–5 weeks, depending on scope." },
-    { id: "migration", keys: ["migrate", "migration", "move", "switch", "hubspot", "clickfunnels", "kajabi", "keap", "activecampaign", "import"],
+    { id: "migration", keys: ["migrate", "migration", "move", "switch", "hubspot", "clickfunnels", "kajabi", "keap", "activecampaign", "salesforce", "pipedrive", "zoho", "monday", "jobber", "servicetitan", "import"],
       reply: "Yes, we migrate contacts, pipelines, tags and automations from HubSpot, ClickFunnels, Kajabi, Keap, ActiveCampaign and others, with a test import first so nothing gets lost." },
     { id: "account", keys: ["own", "ownership", "my account", "subscription included", "need an account", "highlevel account", "license"],
       reply: "You keep your own GoHighLevel account and pay HighLevel directly, so you always own your account, data and snapshot. If you don't have one yet, we'll help you pick the right plan." },
@@ -107,9 +109,9 @@
     { id: "location", keys: ["where", "location", "country", "based", "worldwide", "international", "nigeria", "uk", "usa", "remote"],
       reply: "We're based in Lagos and London and work remotely with clients worldwide. You can pay online by card or by bank transfer in USD, GBP, EUR or NGN." },
     { id: "book", keys: ["book a call", "book a demo", "call", "meeting", "consult", "consultation", "strategy", "audit", "get started", "hire"],
-      reply: "Great! <a href=\"/book.html\">Pick a time here</a> to book a free 30 minute strategy call on Zoom or Google Meet. You get the call link straight away. Or <a href=\"" + waLink(WHATSAPP_GREETING + "booking a strategy call.", true) + "\" target=\"_blank\" rel=\"noopener\">message us on WhatsApp</a> and we'll set a time that suits you." },
+      reply: "Great! <a href=\"/book\">Pick a time here</a> to book a free 30 minute strategy call on Zoom or Google Meet. You get the call link straight away. Or <a href=\"" + waLink(WHATSAPP_GREETING + "booking a strategy call.", true) + "\" target=\"_blank\" rel=\"noopener\">message us on WhatsApp</a> and we'll set a time that suits you." },
     { id: "human", keys: ["human", "person", "talk to a person", "talk to someone", "speak to someone", "whatsapp", "contact you", "your email", "your phone", "your number", "reach you"],
-      reply: "Of course! Message us on <a href=\"" + waLink() + "\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>. We usually reply within 1 business day." },
+      reply: "Of course. The quickest is a <a href=\"/book\">free 15 minute call with Promise</a> \u2014 pick a time and you get the link straight away. Or message us on <a href=\"" + waLink() + "\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>, usually answered within 1 business day." },
     { id: "thanks", keys: ["thanks", "thank you", "thx", "cheers", "great", "awesome", "ok", "okay", "cool"],
       reply: "You're welcome! Anything else we can help with?" },
     { id: "bye", keys: ["bye", "goodbye", "see you", "later"],
@@ -139,7 +141,7 @@
   }
 
   function fallback(question) {
-    return "I'm not certain about that one. I can tell you about missed calls and one inbox, online booking and reminders, customer accounts and loyalty points, newsletters and campaigns, reviews and referrals, pricing or timelines \u2014 just ask. Or a real person can help. " +
+    return "That one is better answered by Promise himself than guessed at by me. <a href=\"/book\">Book a free 15 minute call</a> \u2014 pick a time and you get the link straight away. " +
       "<a class=\"vx-wa-inline\" href=\"" + waLink(WHATSAPP_GREETING + "this: " + question, true) + "\" target=\"_blank\" rel=\"noopener\">Ask on WhatsApp</a> " +
       "or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>.";
   }
