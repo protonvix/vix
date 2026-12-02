@@ -917,3 +917,10 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 .grp em{font-style:normal;color:var(--mute);font-weight:400;font-size:14.5px}
 .grp::before{content:"";width:100%;height:1px;background:var(--line);order:-1;margin-bottom:18px}
 .grp:first-of-type::before{display:none}
+.sptab-wrap{overflow-x:auto;margin:20px 0 8px;border:1px solid var(--line);border-radius:14px}
+.sptab{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+.sptab th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:12px 16px;background:var(--s2);border-bottom:1px solid var(--line)}
+.sptab td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.sptab tr:last-child td{border-bottom:0}
+.sptab td:last-child{color:var(--mute);white-space:nowrap}
+.prose .lead-p{font-size:17px;line-height:28px;color:var(--mute)}

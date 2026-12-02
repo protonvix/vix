@@ -103,7 +103,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot"><span>© 2026 Vix Assist. GoHighLevel is a trademark of HighLevel Inc. Vix Assist is an independent service and is not affiliated with HighLevel.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot"><span>© 2026 Vix Assist. GoHighLevel is a trademark of HighLevel Inc. Vix Assist is an independent service and is not affiliated with HighLevel.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 '''
@@ -302,14 +302,14 @@ page("pricing.html", "Pricing · Vix Assist",
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Everything built stays in your account.</p>', "monthly", "padding-top:0;border-top:0"),
   sec(head2("One off builds", "A full GoHighLevel build <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
       '''<div class="pctl rv"><div class="discount-banner" data-discount-banner hidden><span class="discount-pill" data-discount-percent></span><span data-discount-label></span></div><label class="currency-picker">Show prices in<select id="currency-select" aria-describedby="currency-note"></select></label></div>''' +
-      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay securely by card, bank transfer or USSD through Paystack, or by bank transfer in USD, GBP, EUR or NGN.</p>', "builds"),
+      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Paystack, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
   sec(head2("Websites", "A website that matches <em>the system behind it.</em>") + '<div class="extras">' +
       f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired to GoHighLevel</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
       f'<a class="ex rv" href="{DESIGN}/" target="_blank" rel="noopener"><span><b>E-commerce and home service websites</b><span>30 templates to start from</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a></div>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
     ("Is the GoHighLevel subscription included?", "No. You pay HighLevel directly for your own account, so you always own it. My prices cover building, running and improving your system."),
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
-    ("How can I pay?", "By card, bank transfer or USSD through Paystack, or by bank transfer to accounts in the US, UK, Europe and Nigeria."),
+    ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
     ("Monthly plan or one off build?", "If your account needs building from scratch, start with a one off build. If you want the system run and improved every month, choose a monthly plan. The free revenue audit tells you which."),
   ])),
@@ -396,16 +396,18 @@ page("gohighlevel-guides.html", "GoHighLevel Guides: Setup, Pipelines, Workflows
 
 # ---------------------------------------------------------------- Policies
 POL = [
+ ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "2 December 2026"),
  ("privacy", "Privacy policy", "What personal information Vix Assist collects, why, and the choices you have."),
  ("payment", "Payment policy", "How quotes, invoices, payment plans and payment methods work."),
  ("delivery", "Delivery policy", "How and when work is delivered, and what happens at handover."),
  ("refund", "Refund policy", "When refunds apply, how to ask for one, and how long it takes."),
 ]
-tabs = lambda cur: '<div class="talk-row rv" style="margin-bottom:48px">' + "".join(f'<a class="btn {"btn-p" if k == cur else "btn-g"} btn-sm" href="{k}.html">{t.replace(" policy", "")}</a>' for k, t, _ in POL) + "</div>"
-for key, title, desc in POL:
+tabs = lambda cur: '<div class="talk-row rv" style="margin-bottom:48px">' + "".join(f'<a class="btn {"btn-p" if k == cur else "btn-g"} btn-sm" href="{k}.html">{t.replace(" policy", "").replace("Security and your data", "Security")}</a>' for k, t, *_ in POL) + "</div>"
+for key, title, desc, *rest in POL:
+    updated = rest[0] if rest else "4 November 2026"
     body = open(os.path.join(CONTENT, key + ".html"), encoding="utf-8").read()
     page(f"{key}.html", f"{title} · Vix Assist", desc, key, "\n".join([
-      hero("Policies", title, desc, meta="Last updated 4 November 2026"),
+      hero("Policies", title, desc, meta=f"Last reviewed {updated}"),
       sec(tabs(key) + f'<div class="prose rv">{body}</div>', style="padding-top:0;border-top:0"),
     ]), foot=footer("Questions before <em>you start?</em>", ("Email me", "mailto:support@vixassist.com")))
 

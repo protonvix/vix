@@ -82,8 +82,10 @@
       reply: "Everything lands in one place:<br>\u2022 Calls, texts, WhatsApp, Instagram, Facebook, web chat and forms in a single thread per customer<br>\u2022 <b>Miss a call and they get a text back within seconds</b>, day or night, asking if they would like to be booked in<br>\u2022 An AI answers common questions out of hours and books the easy ones<br>\u2022 Nothing sits on somebody's personal phone where no one else can see it" },
     { id: "industries", keys: ["industry", "industries", "my business", "my industry", "only work with", "who do you work with", "what kind of business", "estate agent", "estate agents", "plumber", "plumbing", "electrician", "roofer", "clinic", "dentist", "salon", "barber", "garage", "mechanic", "gym", "cleaner", "landscaper", "restaurant", "shop"], boost: 4,
       reply: "Any business where customers call, message or book. Home services, clinics and salons, property management, auto repair, gyms and studios, agencies and professional services. The system is the same each time, described and built the way your trade actually works. Real estate has its own page too: <a href=\"/real-estate.html\">real estate systems</a>." },
-    { id: "integrations", keys: ["integrate", "integrates", "integration", "integrations", "connect to", "connects to", "works with", "xero", "quickbooks", "sage", "accountant", "accounting", "stripe", "paypal", "zapier", "webhook", "api", "google calendar", "outlook", "sync with", "plug into"], boost: 5,
+    { id: "integrations", anti: ["own the account", "i own", "ownership", "my own account"], keys: ["integrate", "integrates", "integration", "integrations", "connect to", "connects to", "works with", "xero", "quickbooks", "sage", "accountant", "accounting software", "stripe", "paypal", "zapier", "webhook", "api", "google calendar", "outlook", "sync with", "plug into"], boost: 5,
       reply: "Most things connect. Directly: Stripe and PayPal for payments, Google and Outlook calendars, Facebook, Instagram and WhatsApp, and your website. Beyond those, Zapier and webhooks cover most tools, including accounting software like Xero, QuickBooks and Sage.<br>Whether <i>your</i> particular tool connects directly or through Zapier depends on the tool and your plan, so rather than guess: <a href=\"/book\">book a free 15 minute call</a> and Promise will check your exact setup before you commit to anything." },
+    { id: "plan_compare", keys: ["cheaper", "cheapest", "least expensive", "lowest one", "middle one", "most expensive", "dearest", "biggest one", "top one", "difference between", "the difference", "compare", "which one", "which plan", "entry level", "basic one", "starter"], boost: 5,
+      reply: "The three, side by side:<br>\u2022 <b>Front Desk, $300</b> \u2014 every message answered: one inbox, missed call text back, online booking with reminders.<br>\u2022 <b>Customer Bridge, $500</b> \u2014 answered <i>and</i> remembered: adds quote chasing, customer accounts with points, newsletters and campaigns, reviews and referrals. Most people land here.<br>\u2022 <b>Company-wide, $670</b> \u2014 the same thing across several teams, branches or locations.<br>Not sure which fits? <a href=\"/book\">Book a free 15 minute call</a> and we will size it to your business." },
     { id: "services", keys: ["service", "services", "what do you do", "what do you actually do", "what you do", "what do you offer", "what do i get", "how does it work", "how it works", "what is this", "what is included", "help with", "do you do"],
       reply: "What we build and run inside your own account:<br>\u2022 <b>One inbox</b> for calls, texts, WhatsApp, Instagram, Facebook, web chat and forms<br>\u2022 <b>Missed call text back</b> and after-hours AI answering<br>\u2022 <b>Online booking</b> with reminders for your customers and your team<br>\u2022 <b>Customer accounts</b> where they rebook, see invoices and earn points toward a free service<br>\u2022 <b>Newsletters, campaigns and win-backs</b> for customers who have gone quiet<br>\u2022 <b>Reviews, referrals, memberships and gift cards</b><br>Ask about any one of these and I'll go into detail." },
     { id: "ghl", keys: ["gohighlevel", "highlevel", "ghl", "what is", "crm"],
@@ -98,7 +100,7 @@
       reply: "Typical delivery: <b>Quick Start</b> about 7 days, <b>Growth System</b> 2–3 weeks, and <b>Agency / SaaS</b> 3–5 weeks, depending on scope." },
     { id: "migration", keys: ["migrate", "migration", "move", "switch", "hubspot", "clickfunnels", "kajabi", "keap", "activecampaign", "salesforce", "pipedrive", "zoho", "monday", "jobber", "servicetitan", "import"],
       reply: "Yes, we migrate contacts, pipelines, tags and automations from HubSpot, ClickFunnels, Kajabi, Keap, ActiveCampaign and others, with a test import first so nothing gets lost." },
-    { id: "account", keys: ["own", "ownership", "my account", "subscription included", "need an account", "highlevel account", "license"],
+    { id: "account", anti: ["accountant", "accounting", "xero", "quickbooks", "sage"], keys: ["own", "ownership", "my account", "subscription included", "need an account", "highlevel account", "license"],
       reply: "You keep your own GoHighLevel account and pay HighLevel directly, so you always own your account, data and snapshot. If you don't have one yet, we'll help you pick the right plan." },
     { id: "training", keys: ["train", "training", "learn", "teach", "sop", "loom", "tutorial", "team"],
       reply: "Every project includes recorded walkthroughs and written SOPs, so your team understands everything after hand-over. Live training sessions are available too." },
@@ -108,7 +110,7 @@
       reply: "Our promise: we agree the scope in writing first. If anything in that scope doesn't work as described, we fix it at no extra charge." },
     { id: "location", keys: ["where", "location", "country", "based", "worldwide", "international", "nigeria", "uk", "usa", "remote"],
       reply: "We're based in Lagos and London and work remotely with clients worldwide. You can pay online by card or by bank transfer in USD, GBP, EUR or NGN." },
-    { id: "book", keys: ["book a call", "book a demo", "call", "meeting", "consult", "consultation", "strategy", "audit", "get started", "hire"],
+    { id: "book", anti: ["book themselves", "booking system", "online booking", "customers book", "book online", "booking page", "take bookings"], keys: ["book a call", "book a demo", "call", "meeting", "consult", "consultation", "strategy", "audit", "get started", "hire"],
       reply: "Great! <a href=\"/book\">Pick a time here</a> to book a free 30 minute strategy call on Zoom or Google Meet. You get the call link straight away. Or <a href=\"" + waLink(WHATSAPP_GREETING + "booking a strategy call.", true) + "\" target=\"_blank\" rel=\"noopener\">message us on WhatsApp</a> and we'll set a time that suits you." },
     { id: "human", keys: ["human", "person", "talk to a person", "talk to someone", "speak to someone", "whatsapp", "contact you", "your email", "your phone", "your number", "reach you"],
       reply: "Of course. The quickest is a <a href=\"/book\">free 15 minute call with Promise</a> \u2014 pick a time and you get the link straight away. Or message us on <a href=\"" + waLink() + "\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>, usually answered within 1 business day." },
@@ -119,25 +121,104 @@
   ];
 
 
-  // Score topics by keyword matches; whole-word match for short keywords.
-  function findTopic(text) {
-    var t = " " + text.toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ") + " ";
-    var best = null, bestScore = 0;
+  /* ---------- question matching ----------
+     Questions and keywords are both reduced to word stems and compared as whole
+     tokens. That means "bookings" still finds "book", while "accountant" can no
+     longer match the key "account" the way a raw substring search did. A phrase
+     is strong evidence, a loose word is weaker, a near-miss spelling is weaker
+     still, and a topic's "anti" list rules it out entirely. Below MIN_SCORE the
+     assistant admits it does not know and offers a call, rather than guessing. */
+  var MIN_SCORE = 3;
+  var STOP = {};
+  ("a an and are as at be been being but by can could did do does for from get got had has have how i if in is it its " +
+   "just like me my need of on or our should so than that the their them then there these they this those to want was " +
+   "we were what when where which who why will with would you your").split(" ").forEach(function (w) { STOP[w] = 1; });
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9\s'-]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* Deliberately small: enough to join singular/plural and -ing/-ed, nothing more.
+     Both sides go through it, so consistency matters more than linguistic purity. */
+  function stem(w) {
+    if (w.length < 4) return w;
+    w = w.replace(/ies$/, "y").replace(/(ch|sh|ss|x|z)es$/, "$1").replace(/([^aeious])s$/, "$1");
+    return w.replace(/ing$/, "").replace(/ed$/, "");
+  }
+
+  function tokens(s) {
+    return norm(s).split(" ").filter(function (w) { return w && !STOP[w]; }).map(stem);
+  }
+
+  /* true when two words are one edit apart, so a typo still finds its topic */
+  function near(a, b) {
+    if (a === b) return true;
+    if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
+
+  function findTopic(text, prev) {
+    var flat = norm(text), phrase = " " + flat + " ";
+    var toks = tokens(text), set = {};
+    toks.forEach(function (w) { set[w] = 1; });
+    var scored = [];
+    carriedOver = false;
+
     TOPICS.forEach(function (topic) {
+      /* one anti word and this topic is out, however well it otherwise scores */
+      if (topic.anti && topic.anti.some(function (k) { return phrase.indexOf(" " + k + " ") !== -1 || flat.indexOf(k) !== -1; })) return;
+
       var score = 0;
       topic.keys.forEach(function (k) {
-        if (t.indexOf(" " + k + " ") !== -1) score += k.split(" ").length * 2;
-        else if (k.length > 4 && t.indexOf(k) !== -1) score += 1;
+        var words = k.split(" ");
+        if (words.length > 1) {
+          /* score on the words that carry meaning, so a key of pure filler
+             such as "what is" cannot match every question that contains it */
+          var real = words.filter(function (w) { return !STOP[w]; });
+          if (!real.length) return;
+          if (phrase.indexOf(" " + k + " ") !== -1) { score += 4 * real.length; return; }
+          /* all the meaningful words present in any order still counts, which is
+             how "answer the phone" finds "nobody answers the phone after 5pm" */
+          var all = real.every(function (w) { return set[stem(w)]; });
+          if (all) score += 2 * real.length;
+          return;
+        }
+        var s = stem(k);
+        if (set[s]) { score += 3; return; }
+        for (var i = 0; i < toks.length; i++) {
+          if (near(toks[i], s)) { score += 1.5; return; }
+        }
       });
-      // Specialised topics win over general ones when they match at all.
+
       if (score && topic.boost) score += topic.boost;
-      // Any mention of TikTok should get a TikTok answer.
-      if (score && /^tiktok/.test(topic.id) && /\btik ?tok\b/.test(t)) score += 6;
-      // Small talk shouldn't win over a real question in the same message.
+      if (score && /^tiktok/.test(topic.id) && /\btik ?tok\b/.test(phrase)) score += 6;
+      /* small talk should never beat a real question in the same message */
       if (/^(greeting|thanks|bye)$/.test(topic.id)) score *= 0.5;
-      if (score > bestScore) { best = topic; bestScore = score; }
+      scored.push({ topic: topic, score: score });
     });
-    return best;
+
+    var best = null, bestScore = 0;
+    scored.forEach(function (x) { if (x.score > bestScore) { best = x.topic; bestScore = x.score; } });
+    if (bestScore >= MIN_SCORE) return best;
+
+    /* Nothing matched on the message's own words. If it points back at
+       something ("how does that work", "and the cheaper one?") it belongs to
+       whatever was just answered. A message that does carry a real keyword,
+       like "what does it cost", is a new question and never reaches here. */
+    if (prev && (REFERRING.test(flat) || WANTS_MORE.test(flat))) {
+      for (var i = 0; i < scored.length; i++) {
+        if (scored[i].topic.id === prev) { carriedOver = true; return scored[i].topic; }
+      }
+    }
+    return null;
   }
 
   function fallback(question) {
@@ -226,7 +307,51 @@
       })
       .replace(/\n/g, "<br>");
   }
-  function localAnswer(text) { var topic = findTopic(text); return topic ? topic.reply : fallback(text); }
+  /* ---------- following a conversation ----------
+     Visitors rarely ask one self-contained question. They ask "how much?",
+     then "what about the cheaper one?", then "how does that work?". Those
+     follow-ups carry almost no keywords of their own, so the assistant
+     remembers what it just answered and reads them against that. */
+  var lastTopicId = null, carriedOver = false;
+
+  /* a message that points back at something already said */
+  var REFERRING = /\b(it|that|this|they|them|those|these|the (other|cheaper|cheapest|first|second|last|big|bigger|biggest|small|smaller|dearer|expensive) one)\b/;
+
+  /* a message asking for more of the same */
+  var WANTS_MORE = /(^|\b)(tell me more|more detail|more about|know more|go on|what else|anything else|explain|elaborate|how does (that|it|this) work|how would that work|how so|like what|for example|such as|more\?*$|and\?*$)/;
+
+  /* the second layer: what someone asks for right after the first answer */
+  var DEEPER = {
+    inbox: "In practice it looks like this:<br>• Your numbers and accounts stay as they are, we connect them rather than replace them<br>• Every conversation sits in one thread per customer, so whoever picks it up can see the whole history<br>• A missed call fires the text back on its own, in your wording, within seconds<br>• Out of hours, the AI answers the questions it is confident about and books the easy ones, then hands anything else to you with a note<br>• Nothing lives on a personal phone, so when someone is off, the business does not lose the thread",
+    booking: "The detail:<br>• Your opening hours, job lengths, travel gaps and days off all go in, so the only slots offered are ones you can actually do<br>• Each team member has their own calendar, and jobs route by skill or area<br>• Customers can reschedule themselves rather than phoning you<br>• You can require a deposit before a slot is held, which cuts no-shows on its own<br>• It syncs with Google or Outlook, so your personal diary still blocks out time",
+    reminders: "How the sequence runs:<br>• Confirmation the moment they book<br>• A reminder the day before, and another a couple of hours ahead<br>• An on-my-way message when you set off<br>• If they do not show, a rebooking offer goes out the same day rather than a week later<br>• If they cancel, the slot is offered to your waitlist automatically<br>Every message is written with you first, in your wording, and you approve them before anything goes live.",
+    loyalty: "How the points work in practice:<br>• You decide what earns points: a visit, a referral, a review, spending over an amount<br>• You decide what they are worth and what they unlock<br>• The customer sees their balance when they log in, which is what makes them come back rather than search again<br>• It runs on its own once set up, with no card to print or app to install<br>Being straight with you: this part is custom-built rather than a switch we flip, so we scope it with you before quoting it.",
+    newsletter: "How we keep them worth opening:<br>• Written in your voice, about things your customers actually care about, not a template<br>• Segmented, so a first-timer and a ten-year customer do not get the same message<br>• Anyone who replies drops out of the automated run, so a real conversation is never interrupted by a mailshot<br>• Opt-outs and quiet hours handled properly<br>• You see open and reply rates each month, so it is judged on something real",
+    reviews_feature: "The order matters:<br>• After the job, the customer gets one short private question first, asking how it went<br>• Happy answers are taken to a public review, with a direct link so it takes one tap<br>• Unhappy answers come to you instead, so you hear about it before Google does<br>• The ones who leave five stars are the ones asked to refer a friend<br>That single private step is the difference between collecting reviews and collecting bad ones.",
+    services: "The five parts, in the order we usually build them:<br>• <b>The front door</b> first, because an unanswered message costs you today<br>• <b>Booking</b> next, so enquiries turn into something in the diary<br>• <b>Follow-through</b>: confirmations, reminders, the check-in after the job<br>• <b>Their own account</b>: rebooking, invoices, points<br>• <b>Staying in touch</b>: newsletters, campaigns, win-backs, reviews<br>You do not have to take all of it. Most people start with the first two and add the rest as they see it working.",
+    pricing: "What sits behind the price:<br>• It is built, run and improved every month, not handed over and forgotten<br>• No long contract. Cancel any month and everything built stays in your account<br>• The GoHighLevel subscription is paid by you directly to HighLevel, so the account is yours, not rented from us<br>• Phone numbers, texts and ad spend are separate third-party costs, usually small<br>• Every plan starts with a free audit, so you see the plan and the price before committing to anything",
+    integrations: "How connections are actually made:<br>• Direct where one exists, which is the case for payments, calendars and the big social channels<br>• Through Zapier or a webhook where it does not, which covers most accounting, job management and spreadsheet tools<br>• Tested with your real data before it goes live, never assumed<br>If your tool is unusual, that is exactly the sort of thing worth checking on a call before you commit."
+  };
+
+  function topicById(id) {
+    for (var i = 0; i < TOPICS.length; i++) { if (TOPICS[i].id === id) return TOPICS[i]; }
+    return null;
+  }
+
+  function localAnswer(text) {
+    var flat = norm(text);
+    /* "tell me more" about whatever we were just discussing */
+    if (lastTopicId && WANTS_MORE.test(flat) && DEEPER[lastTopicId]) return DEEPER[lastTopicId];
+
+    var topic = findTopic(text, lastTopicId);
+    if (!topic) return fallback(text);
+
+    /* carried over from the last answer: go deeper rather than repeat it */
+    if (carriedOver && DEEPER[topic.id]) return DEEPER[topic.id];
+
+    lastTopicId = topic.id;
+    return topic.reply;
+  }
   function ask(text) {
     text = text.trim();
     if (!text) return;
