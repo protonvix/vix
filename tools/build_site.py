@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "14"  # bump to bust caches for assist.css / site.js
+V = "15"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -64,9 +64,9 @@ def nav(cur=""):
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#leak">Revenue check</a>
+    <a href="/#system">The system</a>
     <a href="/#work">See the work</a>
-    <a href="/#retention">Client retention</a>
+    <a href="/#leak">What it costs you</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
     <a href="gohighlevel-guides"{c("guides")}>Guides</a>
     <a href="{DESIGN}/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -76,10 +76,9 @@ def nav(cur=""):
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#ecosystem">Our services</a>
-  <a href="/#leak">Revenue check</a>
+  <a href="/#system">The system</a>
+  <a href="/#leak">What it costs you</a>
   <a href="/#work">See the work</a>
-  <a href="/#retention">Client retention</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -92,13 +91,13 @@ def nav(cur=""):
 </div>
 '''
 
-def footer(cta_h="Stop losing clients <em>to faster agents.</em>", cta2=("Get a free revenue audit", "/#audit")):
+def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get a free revenue audit", "/#audit")):
     return f'''<footer>
   <div class="wrap">
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">GoHighLevel growth systems for real estate brokers, agents and investors. More closings from the leads you already have, and clients who stay. Run by Promise Felix.</p></div>
-      <div><h4>Real estate growth</h4><a href="/#ecosystem">Our services</a><a href="/#leak">Revenue leak calculator</a><a href="/#check">CRM health check</a><a href="/#work">See the work</a><a href="/#retention">Client retention</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -286,9 +285,9 @@ for key, name, sub, usd, items, hot in [
 <ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="pay/?p={key}">Pay and start</a><a class="tlink" style="align-self:center;font-size:14px" href="book.html">or book a free call first</a></div>''')
 
 MONTHLY = '''<div class="plans">
-<div class="plan rv"><span class="tg">Lead Response</span><h3>For agents who want every lead answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>Instant replies on every lead source</li><li><i class="ph-fill ph-check-circle"></i>Showing booking and reminders</li><li><i class="ph-fill ph-check-circle"></i>A clean pipeline you can trust</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Lead Response">Start with a free audit</a></div>
-<div class="plan hot rv"><span class="tg">Most chosen · Growth</span><h3>For teams that want more closings and repeat clients</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Lead Response, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Long term buyer and seller nurture</li><li><i class="ph-fill ph-check-circle"></i>Old lead and past client revival</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine</li><li><i class="ph-fill ph-check-circle"></i>AI lead qualifying and agent routing</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Growth">Start with a free audit</a></div>
-<div class="plan rv"><span class="tg">Brokerage</span><h3>For brokerages, multi office teams and investors</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Growth, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Systems rolled out across every agent</li><li><i class="ph-fill ph-check-circle"></i>New agent onboarding and snapshots</li><li><i class="ph-fill ph-check-circle"></i>Investor seller pipelines and texting</li><li><i class="ph-fill ph-check-circle"></i>Lead source and agent reporting</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Brokerage">Start with a free audit</a></div>
+<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>Instant replies on every lead source</li><li><i class="ph-fill ph-check-circle"></i>Showing booking and reminders</li><li><i class="ph-fill ph-check-circle"></i>A clean pipeline you can trust</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Lead Response">Start with a free audit</a></div>
+<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Long term buyer and seller nurture</li><li><i class="ph-fill ph-check-circle"></i>Old lead and past client revival</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine</li><li><i class="ph-fill ph-check-circle"></i>AI lead qualifying and agent routing</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Customer Bridge">Start with a free audit</a></div>
+<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Systems rolled out across every agent</li><li><i class="ph-fill ph-check-circle"></i>New agent onboarding and snapshots</li><li><i class="ph-fill ph-check-circle"></i>Investor seller pipelines and texting</li><li><i class="ph-fill ph-check-circle"></i>Lead source and agent reporting</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Brokerage">Start with a free audit</a></div>
 </div>'''
 
 page("pricing.html", "Pricing · Vix Assist",
@@ -539,9 +538,9 @@ page("real-estate.html", "GoHighLevel for Real Estate Teams, Brokerages and Inve
       ("ph-buildings", "Brokerages", "Snapshots and support across agents"), ("ph-house-line", "Investors and wholesalers", "Seller pipelines and texting"),
       ("ph-bank", "Mortgage brokers", "Long nurture and rate watch follow up"), ("ph-key", "Property managers", "Tenant enquiries, reminders and reviews"),
       ("ph-bed", "Short let hosts", "Guest messages, reminders and reviews"), ("ph-handshake", "New construction sales", "Site visit bookings and nurture")]) + "</div>"),
-  sec('<div class="trust"><div>' + head2("Working with a brokerage", "Your clients, your data, <em>your brand.</em>") + '''<div class="tlist">
+  sec('<div class="trust"><div>' + head2("Working together", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
-<div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For brokerages and teams, I sign your NDA before touching any client data.</span></div>
+<div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your clients on my own</b>Every campaign and message is approved by you before it goes live, in your brand and your voice.</span></div>
 <div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>Workflows, contacts and data live in your GoHighLevel. If we stop working together, you keep all of it.</span></div>
 <div class="ti rv"><i class="ph-fill ph-chart-bar" aria-hidden="true"></i><span><b>Weekly report and live dashboard</b>Every task and hour in your client dashboard, with a short report every Friday.</span></div>
@@ -570,20 +569,20 @@ WORK = open(os.path.join(ROOT, "tools", "content", "work_section.html"), encodin
 SEL = lambda name, opts: f'<select name="{name}">' + "".join(f'<option value="{v}"{" selected" if sel else ""}>{t}</option>' for v, t, sel in opts) + "</select>"
 LEAK = f'''<div class="leak rv" id="leak-box">
   <form class="leak-in" id="leak-form" onsubmit="return false">
-    <div class="two"><label>New leads per month<input name="leads" type="number" min="0" value="60" inputmode="numeric"></label><label>Your commission per closing ($)<input name="commission" type="number" min="0" step="500" value="9000" inputmode="numeric"></label></div>
-    <label>How many of your leads become closings today (%)<input name="rate" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
-    <label>How fast does a new lead get a reply?{SEL("speed", [("1", "Under 5 minutes, day and night", False), ("0.75", "Within an hour", True), ("0.55", "Same day", False), ("0.4", "Next day or later", False)])}</label>
-    <label>How long do you follow up with leads who are not ready?{SEL("follow", [("1", "12 months or more, automatically", False), ("0.75", "A few weeks", True), ("0.55", "Once or twice, then they go cold", False)])}</label>
-    <label>How often do past clients hear from you?{SEL("past", [("1", "Regularly, with referral asks", False), ("0.6", "Now and then", True), ("0.2", "Rarely after closing", False)])}</label>
+    <div class="two"><label>Calls and enquiries a month<input name="leads" type="number" min="0" value="60" inputmode="numeric"></label><label>What one customer is worth to you ($)<input name="commission" type="number" min="0" step="500" value="9000" inputmode="numeric"></label></div>
+    <label>How many become paying customers today (%)<input name="rate" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
+    <label>How fast does a new enquiry get a real reply?{SEL("speed", [("1", "Under 5 minutes, day and night", False), ("0.75", "Within an hour", True), ("0.55", "Same day", False), ("0.4", "Next day or later", False)])}</label>
+    <label>How long do you chase a quote before giving up?{SEL("follow", [("1", "Until they answer, automatically", False), ("0.75", "A few days", True), ("0.55", "Once or twice, then I let it go cold", False)])}</label>
+    <label>How often do past customers hear from you?{SEL("past", [("1", "Regularly, with referral asks", False), ("0.6", "Now and then", True), ("0.2", "Rarely after the job", False)])}</label>
   </form>
   <div class="leak-out" aria-live="polite">
-    <span class="eyebrow" style="color:rgba(255,255,255,.6)">Estimated commission you may be missing</span>
+    <span class="eyebrow" style="color:rgba(255,255,255,.6)">Walking past you every year</span>
     <b class="leak-total" id="leak-total">$0</b>
-    <p class="leak-sub">per year · about <b id="leak-month">$0</b> a month · <b id="leak-deals">0 closings</b></p>
+    <p class="leak-sub">per year · about <b id="leak-month">$0</b> a month · <b id="leak-deals">0 customers</b></p>
     <div class="leak-meter"><i id="leak-bar"></i></div>
     <p class="leak-note" id="leak-note"></p>
     <a class="btn btn-p" href="#audit">Show me where it's leaking <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-    <p class="leak-fine">An estimate, not a promise. It assumes faster replies and longer follow up let you keep more of each lead list's potential (up to double your current closing rate), and that well nurtured past clients send repeat and referral business. Change the numbers to match your business.</p>
+    <p class="leak-fine">An estimate, not a promise. It assumes faster replies and steady follow-up let you keep more of the enquiries you already attract, and that past customers you stay in touch with come back and refer.</p>
   </div>
 </div>'''
 
@@ -640,39 +639,79 @@ HOME_AUDIT = '''<div class="audit rv" id="contact">
   </div>
 </div>'''
 
-MODULES = ["Zillow leads", "Realtor.com", "Open houses", "Sign calls", "Facebook ads", "Showings", "Round robin", "Buyer nurture", "Seller nurture", "Database revival", "Home anniversaries", "Reviews", "Referrals", "A2P 10DLC", "Lead source reporting", "Investor pipelines"]
+MODULES = ["Missed call text back", "One inbox", "WhatsApp", "Instagram DMs", "Web chat", "Booking confirmations", "Reminders", "On-my-way texts", "Quote chasing", "Review requests", "Referral asks", "Win-back campaigns", "Service reminders", "After-hours AI", "Call routing", "Reporting"]
 mq = "".join(f"<span><i class=\"ph ph-check-circle\"></i>{m}</span>" for m in MODULES)
 
-page("index.html", "Vix Assist · GoHighLevel Growth Systems for Real Estate Brokers and Agents",
- "More closings from the leads you already pay for, and clients who come back and refer. GoHighLevel systems built and run for real estate brokers, teams, agents and investors.",
- "home", "\n".join([
-  f'''<section class="hero" aria-labelledby="h1">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · GoHighLevel growth for real estate</span></span>
-      <h1 id="h1">Your next closing is already in your CRM. <em>Stop letting competitors take it.</em></h1>
-      <p class="sub">I build and run the GoHighLevel system that answers every lead in seconds, follows up until they are ready, and keeps past clients coming back with referrals. More commission from the leads you already pay for.</p>
-      <div class="cta"><a class="btn btn-p" href="#leak">Find my revenue leak <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-tour><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch the 2 minute tour</button></div>
-      <div class="proofline"><span><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Team access, never your password</span><span><i class="ph-fill ph-file-lock" aria-hidden="true"></i>NDA on request</span><span><i class="ph-fill ph-arrows-clockwise" aria-hidden="true"></i>Cancel any month</span></div>
+
+FIXES = [
+  ("Another call went to voicemail.", "You were on a job. They are already calling the next company on the list.",
+   "They get a text in 9 seconds.", "The job gets booked while you are still finishing the last one.",
+   "Call missed|0:03 &hellip;|0:06 &hellip;|0:09 &hellip;|Replied &#10003;"),
+  ("You sent the quote. Then nothing.", "A week later you still do not know if it is a yes, a no, or a forgot.",
+   "Every quote chased for you.", "Politely, on a schedule, until they answer. You stop wondering.",
+   "Quote sent|Day 1 &middot; nudged|Day 3 &middot; chased|Day 7 &middot; chased|They replied &#10003;"),
+  ("Last year's customer forgot you.", "You did good work once. Nothing ever reminded them you exist.",
+   "They hear from you first.", "Check-ins, service reminders and review asks, on their schedule.",
+   "Job done|Month 3 &middot; check-in|Month 6 &middot; reminder|Month 11 &middot; offer|Booked again &#10003;"),
+]
+FH_CARDS = "".join(f'''<div class="fh-card rv" role="button" tabindex="0" aria-label="Show the fix" data-steps="{st}">
+<div class="fh-in">
+<div class="fh-face fh-front"><span class="fh-prob">Sound familiar?</span><span class="fh-ar">&darr;</span><span class="fh-sol">{pb}</span><p>{pl}</p></div>
+<div class="fh-face fh-back" aria-hidden="true"><span class="fh-prob">Here is the fix</span><span class="fh-sol">{fb}</span><div class="fh-tick"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div><p>{fl}</p></div>
+</div></div>''' for pb, pl, fb, fl, st in FIXES)
+
+FLIP_HERO = f'''<section class="fh" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="fh-head">
+      <span class="eyebrow">Customer support systems</span>
+      <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
+      <p class="sub">Find the one that is happening to you.</p>
     </div>
-    {RE_CONSOLE}
+    <div class="fh-cards">{FH_CARDS}</div>
+    <div class="fh-cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-tour><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch it work</button></div>
+    <div class="fh-by"><img src="brand/promise-sq.jpg" alt="Promise Felix, who builds and runs the system" width="54" height="54" loading="eager"><div><b>Built by Promise. Not a call centre.</b><span>Your own account &middot; Cancel any month &middot; NDA on request</span></div></div>
+    <p class="fh-hint">Hover or tap a card to see the fix</p>
   </div>
 </section>
-<div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", '<span aria-hidden="true">')}</div></div>''',
-  sec(head2("Where your commission disappears", "You don't lose deals to better agents. <em>You lose them to faster ones.</em>", "The first agent to reply usually wins the client. Most buyers are months away when they first enquire. And past clients forget you within a year.") + '''<div class="pain">
-<div class="pc rv"><p class="was">Portal leads wait hours for a call back.</p><p class="now">Every lead answered in seconds</p><p>Zillow, Realtor.com, ads and website leads get a personal text and email instantly, day or night, before another agent calls.</p></div>
-<div class="pc rv"><p class="was">Buyers who are not ready yet get forgotten.</p><p class="now">Follow up until they are ready</p><p>Months of helpful, personal follow up, so when they are ready to buy or sell, they come back to you.</p></div>
-<div class="pc rv"><p class="was">Past clients drift to another agent next time.</p><p class="now">Clients who stay and refer</p><p>Anniversaries, market updates and referral asks that keep you their agent for life.</p></div>
-</div>''', style="border-top:0"),
-  sec(head2("Revenue leak calculator", "How much is slow follow up <em>costing you?</em>", "Enter your numbers. See what your current process may be leaving on the table every year.", True) + LEAK, "leak"),
+<div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
+
+FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
+<div class="fb"><div class="fb-in">
+<div class="fb-face fb-front">
+<div class="fb-copy"><span class="eyebrow">Free 15 minute audit</span><h2>Find out what you are missing.</h2>
+<p>I look at how your business answers people today, your phone, your website and your inbox, and show you exactly where customers are slipping through.</p>
+<a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+<p class="note">No charge. Nothing to install. You keep the findings either way.</p>
+<button class="fb-turn" type="button" data-turn>&#9654; Watch the video</button></div>
+<figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix" width="780" height="980" loading="lazy"><figcaption>Promise Felix &middot; I build and run the system myself</figcaption></figure>
+</div>
+<div class="fb-face fb-back" aria-hidden="true"><div class="fb-binner">
+<div class="fb-vid"><p class="fb-soon"><b>The video is on its way</b>Two minutes on where customers leak out of a business, and what I put in place to stop it.</p></div>
+<div class="fb-copy"><span class="eyebrow">2 minutes</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What I actually do</h2>
+<p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
+<a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+<button class="fb-turn" type="button" data-turn>&larr; Back</button></div>
+</div></div>
+</div></div>
+</div></section>'''
+
+SYSTEM = sec(head2("The system", "All three, <em>in one place.</em>", "One system inside your own account. We build it, run it and improve it every month. You own it.", True) + boxes([
+  ("ph-door-open", "The Front Door", "Every call, text, WhatsApp, DM and form in one inbox. Missed calls texted back in seconds. Answered out of hours."),
+  ("ph-arrows-clockwise", "The Follow-Through", "Confirmations, reminders, on-my-way texts, a check-in after the job and a review asked at the right moment."),
+  ("ph-heart", "The Memory", "Every customer's history in one place. Quiet ones brought back, happy ones asked to refer, nobody forgotten."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Every month you get five numbers: reply time, messages answered, new reviews, repeat customers and customers brought back.</p>', "system")
+
+
+page("index.html", "Vix Assist · Customer Support and Management Systems That Keep Customers",
+ "Every call, message and enquiry answered in seconds, every quote chased, every customer remembered. Customer support and management systems built and run inside your own account.",
+ "home", "\n".join([
+  FLIP_HERO,
+  SYSTEM,
+  sec(head2("The number", "What is it <em>costing you?</em>", "Your figures, not ours. See what the gaps may be leaving on the table every year.", True) + LEAK, "leak"),
   WORK,
-  sec(head2("A lead's journey", "From portal lead to signed client, <em>without anyone lifting a finger.</em>", "This is the system I build inside your GoHighLevel. You see every step in your account.", True) +
-      '<ol class="journey">' + "".join(f'<li class="rv"><span class="jt">{t}</span><span class="ji"><i class="ph {ic}" aria-hidden="true"></i></span><div><h3>{h}</h3><p>{p}</p></div></li>' for t, ic, h, p in JOURNEY) + '</ol>', "journey"),
-  sec(head2("Client retention", "A new lead costs money. <em>A past client is free revenue.</em>", "Your past clients and sphere already trust you. The system keeps you top of mind, so their next move and their friends' moves come to you, not a competitor.") +
-      '<div class="eco">' + "".join(f'<article class="ec rv"><span class="ic"><i class="ph {i}" aria-hidden="true"></i></span><h3>{t}</h3><p>{d}</p></article>' for i, t, d in RETAIN) + "</div>", "retention"),
-  '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every lead answered. Every client remembered. Every referral asked for. That is how you grow without buying more leads.</p></div></section>',
-  sec(head2("CRM health check", "Is your current CRM <em>quietly losing you clients?</em>", "Eight honest questions. Answer them about your system as it is today.", True) + CHECK, "check"),
-  sec(head2("Our services", "Everything our team builds and runs <em>inside GoHighLevel.</em>", "Every service is set up in your own account, tested end to end and documented. Pick what you need, or let the free audit show where you are losing the most.") + boxes([
+  FLIP_BANNER,
+  '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every message answered. Every customer remembered. Every referral asked for. That is how you grow without buying more customers.</p></div></section>',
+  sec(head2("What we build", "Everything we set up and run <em>inside your own account.</em>", "Each piece is built, tested end to end and documented. Pick what you need, or let the free audit show where you are losing the most.") + boxes([
     ("ph-rocket-launch", "Done-for-you GoHighLevel setup", "A complete HighLevel build or rescue, fixed price, tested and handed over with walkthrough videos.", "gohighlevel-expert"),
     ("ph-lightning", "Speed to lead", "Instant text, email and missed call text back for every portal, ad and website lead.", "speed-to-lead"),
     ("ph-chats-circle", "Lead follow-up and nurture", "First week follow-up, then useful contact for months, in your voice, until they are ready.", "real-estate-lead-follow-up"),
@@ -690,16 +729,16 @@ page("index.html", "Vix Assist · GoHighLevel Growth Systems for Real Estate Bro
     ("ph-chart-line-up", "Lead source reporting", "See which sources and agents bring closings, so you spend where it works."),
   ]) + '<p style="margin-top:28px"><a class="btn btn-g" href="gohighlevel-guides">Read our GoHighLevel guides <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>', "ecosystem"),
   sec(head2("How we start", "Live in days. <em>Growing every month after.</em>") + steps([
-    ("Free revenue audit", "You give me team access. I review how leads are answered, followed up and kept, then send a written plan with clear priorities."),
-    ("Speed to lead in week one", "Instant replies, showing booking and reminders go live first, because that is where deals are won or lost."),
-    ("Grow every month", "Nurture, database revival, reviews and referrals are added and improved, with a report on what changed."),
+    ("Free audit", "You give me team access. I go through how people are answered, chased and remembered today, then send a written plan with clear priorities."),
+    ("The Front Door in week one", "Missed call text back, one inbox and instant replies go live first, because that is where customers are won or lost."),
+    ("Grow every month", "Follow-through, win-backs, reviews and referrals are added and improved, with a report on what changed."),
   ]), "how"),
   sec('<div class="trust"><div>' + head2("Working with a brokerage", "Your clients, your data, <em>your brand.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For brokerages and teams, I sign your NDA before touching any client data.</span></div>
-<div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your clients on my own</b>Every campaign is approved by you before it goes live, in your brand and your voice.</span></div>
+<div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your customers on my own</b>Every message is approved by you before it goes live, in your brand and your voice.</span></div>
 <div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>If we stop working together, you keep every workflow, contact and campaign.</span></div>
-<div class="ti rv"><i class="ph-fill ph-squares-four" aria-hidden="true"></i><span><b>Your own client dashboard</b>Every task, update and file in one place, with a direct line to me.</span></div>
+<div class="ti rv"><i class="ph-fill ph-squares-four" aria-hidden="true"></i><span><b>Your own dashboard</b>Every task, update and file in one place, with a direct line to me.</span></div>
 </div></div>''' + '''<div class="report static rv" aria-label="Example weekly report for a real estate team"><header><span><b>Weekly report</b><small>Example for a 6 agent team</small></span><span class="pill">On track</span></header>
 <div class="rrow"><i class="ph ph-lightning" aria-hidden="true"></i><span>Zillow and Realtor.com leads now answered in under 10 seconds</span><b>Live</b></div>
 <div class="rrow"><i class="ph ph-users-three" aria-hidden="true"></i><span>Round robin across 6 agents with claim alerts</span><b>Live</b></div>
@@ -707,20 +746,18 @@ page("index.html", "Vix Assist · GoHighLevel Growth Systems for Real Estate Bro
 <div class="rrow"><i class="ph ph-house-line" aria-hidden="true"></i><span>Home anniversary messages set for 312 past clients</span><b>Live</b></div>
 <div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review and referral request after every closing</span><b>Live</b></div>
 <p class="rnote">Example report · Next week: open house sign in flow and just listed campaign.</p></div></div>'''),
-  sec(head2("Pricing", "Less than the commission on <em>one extra closing a year.</em>", "Every plan starts with a free revenue audit. Prices in USD. No long contracts.", True) + MONTHLY +
+  sec(head2("Pricing", "Less than the value of <em>one customer a month.</em>", "Every plan starts with a free revenue audit. Prices in USD. No long contracts.", True) + MONTHLY +
       '<div class="extras"><div class="ex rv"><span><b>One off build or rescue</b><span>A full GoHighLevel build or repair, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Revenue audit</b><span>Written review and action plan</span></span><span class="p">Free</span></div></div>' +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Cancel any month. Everything built stays in your account.</p>', "pricing"),
-  sec(head2("Investors and wholesalers", "Seller leads need follow up <em>even more.</em>", "If you buy property, your pipeline runs on follow up. I build and run the system that keeps motivated sellers talking to you, not the next investor.") +
-      '<ul class="checks rv" style="columns:2;column-gap:40px">' + "".join(f'<li><i class="ph-fill ph-check-circle"></i><span>{x}</span></li>' for x in ["Seller pipelines from first contact to closing", "Texting with A2P registration and opt out handling", "Instant follow up on PPC, PPL and direct mail", "Offer follow up that runs for months", "Missed call text back and voicemail drops", "Buyer lists for dispositions"]) + "</ul>"),
   '<section id="client-reviews" data-reviews-home hidden><div class="wrap">' + head2("Client reviews", "What clients <em>say.</em>", center=True) + '<p class="rvw-home-avg" data-avg></p><div class="rvw-grid" data-cards style="margin-top:32px"></div><p style="text-align:center;margin-top:28px"><a class="btn btn-g" href="reviews.html">Read all reviews and comments <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div></section>',
   sec(head2("Questions", "Before you <em>decide.</em>", center=True) + faq([
-    ("I use Follow Up Boss, kvCORE or another CRM. Is this for me?", "Yes. I can move your leads and follow up into GoHighLevel, or connect your lead sources so GoHighLevel handles speed to lead, nurture and retention while your agents keep the tools they know. The free audit shows which makes more sense."),
-    ("How quickly will I see a difference?", "Instant replies and showing reminders are usually live in the first week, so you see faster conversations straight away. Nurture, revival and referral campaigns build results over the following months."),
-    ("Is texting my leads in the US compliant?", "I register your A2P 10DLC brand and campaign, add opt out handling and quiet hours, and only message people who enquired or opted in. Your compliance rules always come first."),
-    ("Will you talk to my clients?", "Only if you want me to. Every message goes out in your name and is approved by you. I never contact your clients on my own."),
-    ("Do I need my GoHighLevel password to give you access?", "No. You add me as a team user with the permissions you choose, and remove access any time in one click."),
-    ("What does it cost to try?", "The revenue audit is free and you get a written plan either way. Monthly plans have no long contract, and everything built stays in your account."),
+    ("My business is small. Is this for me?", "If customers call, message or fill in a form, it is for you. Front Desk is built for one person answering their own phone between jobs."),
+    ("Do I have to change my phone number?", "No. We work with the number your customers already know, so nothing on your van, your cards or your listings has to change."),
+    ("Will it sound like a robot?", "The words are yours. We write them with you, in your voice, and you approve every message before it goes live."),
+    ("I already use another system. Do I have to drop it?", "No. We connect what you have, or move you across cleanly. Either way your data stays yours."),
+    ("Do I need to hand over my password?", "No. You add us as a team user with the permissions you choose, and remove access in one click."),
+    ("What does it cost to try?", "The audit is free and you keep the findings either way. Monthly plans have no long contract, and everything we build stays in your own account."),
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
- ]), extra_js=RE_DATA.replace('<script src="assist.js?v=7"></script>', '<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=2" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>'),
+ ]), extra_js=RE_DATA.replace('<script src="assist.js?v=7"></script>', '<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>'),
  foot=footer())

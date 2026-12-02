@@ -1,4 +1,4 @@
-/* Vix Assist: revenue leak calculator and CRM health check (real estate) */
+/* Vix Assist: the customer-leak calculator and CRM health check */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -33,10 +33,10 @@
       var deals = lostDeals + lostReferrals;
       var total = deals * commission;
       animateTo(total);
-      out.deals.textContent = deals < 1 ? "less than one closing" : (Math.round(deals * 10) / 10) + " closings";
+      out.deals.textContent = deals < 1 ? "less than one customer" : (Math.round(deals * 10) / 10) + " customers";
       out.month.textContent = money(total / 12);
       out.bar.style.width = Math.min(100, Math.round((1 - capture) * 100)) + "%";
-      out.note.textContent = "Your current follow up keeps about " + Math.round(capture * 100) + "% of what your leads could become.";
+      out.note.textContent = "Your current process keeps about " + Math.round(capture * 100) + "% of the customers your enquiries could become.";
     }
     calc.addEventListener("input", run);
     calc.addEventListener("change", run);
