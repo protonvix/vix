@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Instrument Serif, SIL Open Font License — the site's own display face */
+      @font-face {
+        font-family: "Instrument Serif";
+        src: url("assets/fonts/instrument-serif.woff2") format("woff2");
+        font-weight: 400;
+        font-display: block;
+      }
+      /* taken from the live site's own CSS variables */
+      :root {
+        --paper: #f6f5f1;
+        --ink: #111113;
+        --mute: #66666e;
+        --green: #1f5a45;
+        --ok: #1f8a5b;
+        --line: #e4e1d9;
+        --serif: "Instrument Serif", Georgia, serif;
+        --sans: Inter, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--sans); }
+
+      .sc { position: absolute; inset: 0; padding: 120px 200px; }
+      .mid {
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 30px; text-align: center;
+      }
+      .big {
+        font-family: var(--serif); font-weight: 400; color: var(--ink);
+        font-size: 150px; line-height: 1; letter-spacing: -0.02em;
+      }
+      .say {
+        font-family: var(--serif); font-weight: 400; color: var(--ink);
+        font-size: 104px; line-height: 1.06; letter-spacing: -0.02em; max-width: 19ch;
+      }
+      .small { font-size: 58px; color: var(--mute); max-width: 36ch; line-height: 1.45; }
+      .eyebrow {
+        font-size: 32px; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--green); font-weight: 600;
+      }
+
+      /* the nine seconds */
+      .panel {
+        background: #fff; border: 1px solid var(--line); border-radius: 26px;
+        padding: 52px 64px; width: 1240px; display: flex; flex-direction: column;
+        gap: 22px; align-items: flex-start; box-shadow: 0 30px 70px -45px rgba(17, 17, 19, 0.5);
+      }
+      .count {
+        font-family: var(--serif); font-size: 168px; line-height: 1;
+        color: var(--ok); font-variant-numeric: tabular-nums;
+      }
+      .reply {
+        background: var(--ok); color: #fff; border-radius: 20px 20px 20px 6px;
+        padding: 30px 40px; font-size: 46px; line-height: 1.4; text-align: left;
+      }
+
+      /* the channels */
+      .chips { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; max-width: 1560px; }
+      .chip {
+        border: 1px solid var(--line); background: #fff; border-radius: 999px;
+        padding: 22px 44px; font-size: 46px; color: var(--ink);
+      }
+      .box {
+        border: 2px solid var(--green); border-radius: 22px; padding: 32px 72px;
+        font-size: 66px; color: var(--green); background: #fff;
+      }
+
+      /* the long tail */
+      .steps { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+      .step {
+        border: 1px solid var(--line); background: #fff; border-radius: 16px;
+        padding: 26px 40px; font-size: 44px; color: var(--ink);
+      }
+      .step b { color: var(--ok); font-weight: 600; }
+
+      /* the sign-off */
+      .mark { font-family: var(--serif); font-size: 190px; line-height: 1; color: var(--ink); }
+      .rule { width: 420px; height: 5px; background: var(--ink); border-radius: 2px; }
+      .by { font-size: 54px; color: var(--mute); }
+      #c2a { max-width: 30ch; }
+      .url { font-size: 48px; color: var(--green); font-weight: 600; letter-spacing: 0.02em; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="21"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <!-- the score runs the whole length; every cut lands on a beat -->
+      <audio id="score" class="clip" data-start="0" data-duration="21" data-track-index="1" data-track-kind="audio" src="assets/audio/score.wav"></audio>
+
+      <!-- 1 — the hook -->
+      <section class="sc clip" id="c1" data-start="0" data-duration="2.4" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m1">
+          <span class="big" id="c1a">7:40pm.</span>
+          <span class="say" id="c1b">Nobody picked up.</span>
+        </div>
+      </section>
+
+      <!-- 2 — the cost -->
+      <section class="sc clip" id="c2" data-start="2.4" data-duration="2.4" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m2">
+          <span class="say" id="c2a">They didn't leave a message.</span>
+          <span class="small" id="c2b">They called the next company.</span>
+        </div>
+      </section>
+
+      <!-- 3 — the reveal, in the site's own words -->
+      <section class="sc clip" id="c3" data-start="4.8" data-duration="3" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m3">
+          <span class="eyebrow" id="c3a">Vix Assist</span>
+          <span class="say" id="c3b">Stop losing customers you already have.</span>
+        </div>
+      </section>
+
+      <!-- 4 — the claim, shown -->
+      <section class="sc clip" id="c4" data-start="7.8" data-duration="4.2" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m4">
+          <span class="small" id="c4a">Miss a call and the reply goes out on its own.</span>
+          <div class="panel" id="c4p">
+            <span class="count" id="c4n">0:00</span>
+            <span class="reply" id="c4r">Sorry we missed you. Shall I book you in?</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 — the front door -->
+      <section class="sc clip" id="c5" data-start="12" data-duration="3" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m5">
+          <div class="chips">
+            <span class="chip ch">Calls</span>
+            <span class="chip ch">WhatsApp</span>
+            <span class="chip ch">Instagram</span>
+            <span class="chip ch">Web chat</span>
+            <span class="chip ch">Forms</span>
+          </div>
+          <span class="box" id="c5b">one inbox</span>
+        </div>
+      </section>
+
+      <!-- 6 — the part everyone skips -->
+      <section class="sc clip" id="c6" data-start="15" data-duration="3" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m6">
+          <span class="say" id="c6a">Booked. Reminded. Remembered.</span>
+          <div class="steps">
+            <span class="step st">Month 3 <b>check in</b></span>
+            <span class="step st">Month 6 <b>reminder</b></span>
+            <span class="step st">Month 11 <b>they return</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 — the sign-off -->
+      <section class="sc clip" id="c7" data-start="18" data-duration="3" data-track-index="0" data-track-kind="graphics">
+        <div class="mid" id="m7">
+          <span class="mark" id="c7a">Vix Assist</span>
+          <div class="rule" id="c7r"></div>
+          <span class="by" id="c7b">Built by Promise</span>
+          <span class="url" id="c7c">vixassist.com</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = { opacity: 0, y: 26 };
+      const OUT = { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" };
+
+      function show(sel, at, stagger) {
+        tl.fromTo(sel, IN, stagger ? Object.assign({}, OUT, { stagger: stagger }) : OUT, at);
+      }
+
+      /* on a cut, fading from zero leaves the first frame of the scene blank.
+         These rise into place already visible. */
+      function open_(sel, at, stagger) {
+        const o = { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" };
+        if (stagger) o.stagger = stagger;
+        tl.fromTo(sel, { opacity: 1, y: 22 }, o, at);
+      }
+
+      /* 1 — the hook. "7:40pm." is on screen at frame 0: that frame is the thumbnail. */
+      show("#c1b", 0.7);
+
+      open_("#c2a", 2.4);
+      show("#c2b", 2.8);
+
+      open_("#c3a", 4.8);
+      show("#c3b", 5.1);
+
+      open_("#c4a", 7.8);
+      show("#c4p", 8.1);
+      /* the counter is a function of timeline time, never a clock of its own */
+      const c = { v: 0 };
+      tl.fromTo(
+        c,
+        { v: 0 },
+        {
+          v: 9,
+          duration: 1.5,
+          ease: "none",
+          onUpdate: function () {
+            document.getElementById("c4n").textContent = "0:0" + Math.round(c.v);
+          },
+        },
+        8.6
+      );
+      tl.to("#c4n", { color: "#1F8A5B", duration: 0.2 }, 10.1);
+
+      open_(".ch", 12.0, 0.11);
+      show("#c5b", 12.9);
+
+      open_("#c6a", 15.0);
+      show(".st", 15.5, 0.16);
+
+      open_("#c7a", 18.0);
+      tl.fromTo("#c7r", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.45, ease: "power2.out" }, 18.55);
+      show("#c7b", 18.8);
+      show("#c7c", 18.85);
+
+      /* a slow push under every scene, so no frame is ever frozen */
+      [["#m1", 0, 2.4], ["#m2", 2.4, 2.4], ["#m3", 4.8, 3], ["#m4", 7.8, 4.2],
+       ["#m5", 12, 3], ["#m6", 15, 3], ["#m7", 18, 3]]
+        .forEach(function (s) {
+          tl.fromTo(s[0], { scale: 1 }, { scale: 1.028, duration: s[2], ease: "none" }, s[1]);
+        });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

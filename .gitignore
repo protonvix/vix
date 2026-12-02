@@ -19,3 +19,14 @@ bin-release/
 
 # Cloudflare Wrangler cache
 .wrangler/
+
+# Video working files — regenerable, or superseded intermediates
+film-src/.hyperframes/
+brag-output/film/.hyperframes/
+film-src/vix-explainer.mp4
+film-src/vix-whiteboard.mp4
+brag-output/work/*.png
+# Scores rebuild deterministically (seeded) from their own scripts:
+#   python3 film-src/audio/make_bed.py      -> bed.wav
+#   python3 brag-output/work/make_music.py  -> score.wav
+*.wav
