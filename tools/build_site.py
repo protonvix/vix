@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "16"  # bump to bust caches for assist.css / site.js
+V = "17"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -109,7 +109,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>{extra}
 <script src="chatbot.js?v=13" defer></script>
-<script src="/picker.js?v=1" defer></script>
+<script src="/picker.js?v=2" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>

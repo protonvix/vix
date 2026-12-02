@@ -1,8 +1,7 @@
 /* Regression test for the website chatbot's built-in answers.
    These are what visitors get whenever the AI is off or busy, so they matter.
 
-   Run it:
-     cd <repo root> && python3 -m http.server 8791 &
+   Run it (no server needed; serve.cjs fulfils requests from disk):
      node tools/test/chatbot.cjs
 
    Each case is a question and a word that must appear in a correct answer.
@@ -10,6 +9,7 @@
    should admit it and offer a call rather than guess. Add a case whenever a
    real visitor asks something it gets wrong. */
 const { chromium, devices } = require('playwright');
+const { serve, ORIGIN } = require('./serve.cjs');
 
 // question -> a word that MUST appear in a correct answer ('' = must hit the fallback)
 const CASES = [
@@ -44,12 +44,13 @@ const CASES = [
 (async () => {
   const b = await chromium.launch();
   const c = await b.newContext({ ...devices['iPhone 13'] });
-  await c.route(/googleapis|gstatic|unpkg/, r => r.abort());
+  const { root } = await serve(c);
+  console.log('serving ' + root.replace(process.cwd(), '.') + ' (no HTTP server)\n');
   const p = await c.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { try { localStorage.setItem('vx_promo', '1'); } catch (e) {} });
-  await p.goto('http://localhost:8791/index.html', { waitUntil: 'domcontentloaded' });
+  await p.addInitScript(() => { try { localStorage.setItem('vx_promo', '1'); localStorage.setItem('vix-picker', '1'); } catch (e) {} });
+  await p.goto(ORIGIN + '/index.html', { waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(1100);
   await p.click('.vx-chat-btn');
   await p.waitForTimeout(400);

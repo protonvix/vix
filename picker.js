@@ -46,6 +46,7 @@
     var node = el;
     setTimeout(function () { if (node && node.parentNode) node.parentNode.removeChild(node); }, 260);
     el = null;
+    document.documentElement.classList.remove("vxp-on");
     document.removeEventListener("keydown", onKey, true);
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     if (reason !== "form") seen();
@@ -69,6 +70,11 @@
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
       document.body.appendChild(el);
+      /* The sticky "Create an account" pill carries a z-index near the 32-bit
+         maximum, so it paints straight through this dialog and covers an
+         option. Rather than bid higher, stand the floating furniture down
+         while the dialog is up. */
+      document.documentElement.classList.add("vxp-on");
       requestAnimationFrame(function () { el.classList.add("open"); });
       document.addEventListener("keydown", onKey, true);
     }
