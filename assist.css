@@ -911,3 +911,9 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 .fh2-turn:hover{color:var(--ink)}
 .fh2-turn i{font-size:16px}
 .fh2-pic,.fh2-stack{cursor:pointer}
+.grp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:48px 0 20px;font-size:14px;font-weight:600;line-height:22px}
+.grp:first-of-type{margin-top:36px}
+.grp span{color:var(--ink);font-size:20px;font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+.grp em{font-style:normal;color:var(--mute);font-weight:400;font-size:14.5px}
+.grp::before{content:"";width:100%;height:1px;background:var(--line);order:-1;margin-bottom:18px}
+.grp:first-of-type::before{display:none}
