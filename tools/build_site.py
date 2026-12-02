@@ -729,7 +729,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 
 FILM = ('<div class="film" id="film">'
   '<video id="film-video" controls playsinline preload="none" width="1920" height="1080" '
-  'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a two minute whiteboard film">'
+  'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
   '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
   'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
   '</video></div>')
