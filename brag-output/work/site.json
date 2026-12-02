@@ -1,0 +1,65 @@
+{
+  "title": "Vix Assist · Customer Support and Management Systems That Keep Customers",
+  "description": "Every call, message and enquiry answered in seconds, every quote chased, every customer remembered. Customer support and management systems built and run inside your own account.",
+  "ogImage": "https://vixassist.com/brand/og-image.jpg",
+  "h1": "Stop losing customers you already have.",
+  "sub": "The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Nobody complains. They just go.",
+  "tokens": {
+    "--bg": "#F6F5F1",
+    "--ink": "#111113",
+    "--brand": "#1F5A45",
+    "--ok": "#1F8A5B",
+    "--mute": "#66666E",
+    "--line": "#E4E1D9",
+    "--serif": "\"Instrument Serif\",ui-serif,Georgia,\"Times New Roman\",serif",
+    "--sans": "Inter,ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif"
+  },
+  "fonts": [
+    "https://fonts.googleapis.com/",
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+  ],
+  "headings": [
+    "All three, in one place.",
+    "The Front Door",
+    "The Follow-Through",
+    "The Memory",
+    "What is it costing you?",
+    "Don't take my word for it. Watch how I build.",
+    "Find out what you are missing.",
+    "What I actually do",
+    "Everything your customers touch, in one system.",
+    "The front door Nobody waits, and nothing lands where no one is looking.",
+    "One inbox for every channel",
+    "Missed call text back",
+    "After-hours AI answering",
+    "Two-way texting",
+    "Booking They book themselves in, and nobody forgets.",
+    "Online booking",
+    "Reminders both ways",
+    "Team calendars and routing"
+  ],
+  "ctas": [
+    "Book a strategy call",
+    "Book a strategy call",
+    "Show me what I am missing",
+    "Watch the 2 minute film",
+    "Show me what I am missing",
+    "Watch the 2 minute film",
+    "Show me where it's leaking",
+    "Book my free audit"
+  ],
+  "plans": [
+    {
+      "name": "FRONT DESK",
+      "price": "$300 / month"
+    },
+    {
+      "name": "MOST CHOSEN · CUSTOMER BRIDGE",
+      "price": "$500 / month"
+    },
+    {
+      "name": "COMPANY-WIDE",
+      "price": "$670 / month"
+    }
+  ]
+}

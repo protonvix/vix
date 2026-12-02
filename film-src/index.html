@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Caveat, SIL Open Font License, bundled in assets/fonts */
+      @font-face {
+        font-family: "Caveat";
+        src: url("assets/fonts/caveat.woff2") format("woff2");
+        font-weight: 400 700;
+        font-display: block;
+      }
+      :root {
+        --board: #fcfbf7;
+        --ink: #1c1c1a;
+        --soft: #5f5f58;
+        --green: #1f5a45;
+        --red: #b43f12;
+        --font-hand: "Caveat", cursive;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--board); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-hand); }
+
+      .scene { position: absolute; inset: 0; padding: 80px 170px; }
+      .inner {
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 26px;
+      }
+      .ttl {
+        font-size: 112px; line-height: 1.04; color: var(--ink);
+        font-weight: 700; text-align: center; max-width: 20ch;
+      }
+      .ttl.sm { font-size: 94px; }
+      .note { font-size: 60px; color: var(--soft); text-align: center; max-width: 30ch; }
+      .note.green { color: var(--green); }
+
+      /* every stroke is drawn on, never faded in */
+      .draw { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+      .draw.thin { stroke-width: 3.5; }
+      .draw.red { stroke: var(--red); }
+      .draw.green { stroke: var(--green); }
+      .lbl { font-family: var(--font-hand); font-size: 46px; fill: var(--ink); }
+      .lbl.red { fill: var(--red); }
+      .lbl.green { fill: var(--green); }
+
+      .sign { font-size: 140px; font-weight: 700; color: var(--ink); line-height: 1; }
+      .sign-sub { font-size: 60px; color: var(--soft); }
+      .rule { height: 5px; width: 380px; background: var(--ink); border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <!-- the bed: original, written for this film; every scene cut lands on a beat -->
+      <audio id="bed" class="clip" data-start="0" data-duration="40" data-track-index="1" data-track-kind="audio" src="assets/audio/bed.wav"></audio>
+
+      <!-- 1 — the leaking bucket -->
+      <section class="clip scene" id="s1" data-start="0" data-duration="6" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in1">
+          <h2 class="ttl" id="s1t">Every business leaks customers.</h2>
+          <svg width="1320" height="400" viewBox="0 0 1320 400" aria-label="A bucket leaking from three holes, each labelled">
+            <path class="draw d1" pathLength="1" d="M250 96 L296 322 Q380 344 464 322 L510 96" />
+            <path class="draw d1" pathLength="1" d="M236 96 Q380 74 524 96 Q380 118 236 96 Z" />
+            <path class="draw red d2" pathLength="1" d="M316 246 q12 24 0 36 q-16 8 -20 -10 q-2 -14 20 -26" />
+            <path class="draw red d2" pathLength="1" d="M392 282 q12 24 0 36 q-16 8 -20 -10 q-2 -14 20 -26" />
+            <path class="draw red d2" pathLength="1" d="M462 242 q12 24 0 36 q-16 8 -20 -10 q-2 -14 20 -26" />
+            <path class="draw thin d3" pathLength="1" d="M498 240 L600 226" />
+            <path class="draw thin d3" pathLength="1" d="M420 312 L600 296" />
+            <path class="draw thin d3" pathLength="1" d="M344 292 L600 366" />
+            <text class="lbl red t3" x="614" y="240">the missed call</text>
+            <text class="lbl red t3" x="614" y="310">the quote nobody chased</text>
+            <text class="lbl red t3" x="614" y="380">never heard from again</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2 — they leave without a word -->
+      <section class="clip scene" id="s2" data-start="6" data-duration="5" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in2">
+          <h2 class="ttl" id="s2t">And almost none of them tell you.</h2>
+          <svg width="980" height="300" viewBox="0 0 980 300" aria-label="A customer walking away towards another company">
+            <circle class="draw e1" pathLength="1" cx="140" cy="76" r="34" />
+            <path class="draw e1" pathLength="1" d="M140 110 L140 196" />
+            <path class="draw e1" pathLength="1" d="M140 132 L96 172" />
+            <path class="draw e1" pathLength="1" d="M140 132 L186 166" />
+            <path class="draw e1" pathLength="1" d="M140 196 L106 262" />
+            <path class="draw e1" pathLength="1" d="M140 196 L180 256" />
+            <path class="draw thin e2" pathLength="1" d="M250 156 L580 156" />
+            <path class="draw thin e2" pathLength="1" d="M540 130 L582 156 L540 182" />
+            <path class="draw green e3" pathLength="1" d="M620 86 L944 86 L944 226 L620 226 Z" />
+            <text class="lbl green t3b" x="648" y="166">the next company</text>
+          </svg>
+          <p class="note" id="s2n">They don't complain. They just go.</p>
+        </div>
+      </section>
+
+      <!-- 3 — every channel into one door -->
+      <section class="clip scene" id="s3" data-start="11" data-duration="6" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in3">
+          <h2 class="ttl" id="s3t">So we build one front door.</h2>
+          <svg width="1180" height="410" viewBox="0 0 1180 410" aria-label="Calls, messages and forms converging into one inbox">
+            <text class="lbl tf" x="10" y="58">calls</text>
+            <text class="lbl tf" x="10" y="140">WhatsApp</text>
+            <text class="lbl tf" x="10" y="222">messages</text>
+            <text class="lbl tf" x="10" y="304">web chat</text>
+            <text class="lbl tf" x="10" y="386">forms</text>
+            <path class="draw thin f2" pathLength="1" d="M250 44 Q470 44 606 180" />
+            <path class="draw thin f2" pathLength="1" d="M250 126 Q470 126 606 188" />
+            <path class="draw thin f2" pathLength="1" d="M250 208 Q470 208 606 196" />
+            <path class="draw thin f2" pathLength="1" d="M250 290 Q470 290 606 204" />
+            <path class="draw thin f2" pathLength="1" d="M250 372 Q470 372 606 212" />
+            <path class="draw green f3" pathLength="1" d="M646 116 L1040 116 L1040 288 L646 288 Z" />
+            <text class="lbl green tg" x="700" y="214">one inbox</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4 — nine seconds -->
+      <section class="clip scene" id="s4" data-start="17" data-duration="6" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in4">
+          <h2 class="ttl sm" id="s4t">Answered in nine seconds.</h2>
+          <svg width="1000" height="320" viewBox="0 0 1000 320" aria-label="A clock beside the automatic reply that goes out">
+            <circle class="draw g1" pathLength="1" cx="140" cy="160" r="106" />
+            <path class="draw g1" pathLength="1" d="M140 160 L140 94" />
+            <path class="draw green g2" pathLength="1" d="M140 160 L202 190" />
+            <path class="draw thin g3" pathLength="1" d="M282 160 L352 160" />
+            <path class="draw thin g3" pathLength="1" d="M326 138 L354 160 L326 182" />
+            <path class="draw green g4" pathLength="1" d="M392 56 L962 56 L962 212 L512 212 L458 266 L462 212 L392 212 Z" />
+            <text class="lbl green tg2" x="424" y="122">Sorry we missed you,</text>
+            <text class="lbl green tg2" x="424" y="180">shall I book you in?</text>
+          </svg>
+          <p class="note green" id="s4n">Day or night, even mid-job.</p>
+        </div>
+      </section>
+
+      <!-- 5 — the booking lands itself -->
+      <section class="clip scene" id="s5" data-start="23" data-duration="6" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in5">
+          <h2 class="ttl sm" id="s5t">They book themselves in.</h2>
+          <svg width="700" height="370" viewBox="0 0 700 370" aria-label="A calendar with one slot ticked and booked">
+            <path class="draw h1" pathLength="1" d="M80 56 L620 56 L620 340 L80 340 Z" />
+            <path class="draw h1" pathLength="1" d="M80 126 L620 126" />
+            <path class="draw thin h1" pathLength="1" d="M170 28 L170 82" />
+            <path class="draw thin h1" pathLength="1" d="M530 28 L530 82" />
+            <path class="draw thin h2" pathLength="1" d="M260 126 L260 340" />
+            <path class="draw thin h2" pathLength="1" d="M440 126 L440 340" />
+            <path class="draw thin h2" pathLength="1" d="M80 198 L620 198" />
+            <path class="draw thin h2" pathLength="1" d="M80 270 L620 270" />
+            <path class="draw green h3" pathLength="1" d="M288 222 L326 252 L410 176" />
+            <text class="lbl green th" x="276" y="322">booked</text>
+          </svg>
+          <p class="note" id="s5n">Straight into your calendar, reminders set.</p>
+        </div>
+      </section>
+
+      <!-- 6 — and they come back -->
+      <section class="clip scene" id="s6" data-start="29" data-duration="5" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in6">
+          <h2 class="ttl sm" id="s6t">Then they are remembered.</h2>
+          <svg width="1120" height="250" viewBox="0 0 1120 250" aria-label="Check-ins at month three, six and eleven, and the customer returns">
+            <path class="draw j1" pathLength="1" d="M70 146 L1050 146" />
+            <path class="draw green j2" pathLength="1" d="M280 114 L280 178" />
+            <path class="draw green j2" pathLength="1" d="M580 114 L580 178" />
+            <path class="draw green j2" pathLength="1" d="M880 114 L880 178" />
+            <text class="lbl tj" x="206" y="228">month 3</text>
+            <text class="lbl tj" x="506" y="228">month 6</text>
+            <text class="lbl tj" x="800" y="228">month 11</text>
+            <text class="lbl green tj" x="196" y="86">check in</text>
+            <text class="lbl green tj" x="496" y="86">reminder</text>
+            <text class="lbl green tj" x="796" y="86">they return</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 7 — the signature -->
+      <section class="clip scene" id="s7" data-start="34" data-duration="6" data-track-index="0" data-track-kind="graphics">
+        <div class="inner" id="in7">
+          <span class="sign" id="s7a">Vix Assist</span>
+          <div class="rule" id="s7r"></div>
+          <span class="sign-sub" id="s7b">Built by Promise</span>
+          <p class="note" id="s7c" style="margin-top: 10px">vixassist.com</p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      /* A stroke is drawn on, never faded in: dash the whole path, then pull the
+         gap back to nothing. pathLength="1" normalises every shape to one unit,
+         so the same two numbers work whatever its real length. */
+      function drawOn(sel, at, dur, stagger) {
+        tl.fromTo(
+          sel,
+          { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: dur, ease: "none", stagger: stagger || 0 },
+          at
+        );
+      }
+      /* Written words land the way a marker puts them down: quickly, in place. */
+      function writeOn(sel, at, stagger) {
+        tl.fromTo(
+          sel,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: stagger || 0 },
+          at
+        );
+      }
+
+      /* 1 — the bucket. Its title is on screen at frame 0: that frame is the thumbnail. */
+      drawOn(".d1", 0.25, 1.1, 0.4);
+      drawOn(".d2", 1.7, 0.45, 0.28);
+      drawOn(".d3", 2.8, 0.4, 0.22);
+      writeOn(".t3", 3.1, 0.42);
+
+      /* 2 — walking away */
+      writeOn("#s2t", 6.1);
+      drawOn(".e1", 6.5, 0.4, 0.13);
+      drawOn(".e2", 7.4, 0.45, 0.1);
+      drawOn(".e3", 8.0, 0.6);
+      writeOn(".t3b", 8.5);
+      writeOn("#s2n", 9.0);
+
+      /* 3 — one front door */
+      writeOn("#s3t", 11.1);
+      writeOn(".tf", 11.5, 0.17);
+      drawOn(".f2", 12.5, 0.5, 0.12);
+      drawOn(".f3", 13.6, 0.7);
+      writeOn(".tg", 14.4);
+
+      /* 4 — nine seconds */
+      writeOn("#s4t", 17.1);
+      drawOn(".g1", 17.5, 0.55, 0.12);
+      drawOn(".g2", 18.3, 0.35);
+      drawOn(".g3", 18.8, 0.3, 0.1);
+      drawOn(".g4", 19.3, 0.8);
+      writeOn(".tg2", 20.1, 0.28);
+      writeOn("#s4n", 20.9);
+
+      /* 5 — the booking */
+      writeOn("#s5t", 23.1);
+      drawOn(".h1", 23.5, 0.5, 0.14);
+      drawOn(".h2", 24.4, 0.35, 0.1);
+      drawOn(".h3", 25.2, 0.5);
+      writeOn(".th", 25.8);
+      writeOn("#s5n", 26.3);
+
+      /* 6 — the long tail */
+      writeOn("#s6t", 29.1);
+      drawOn(".j1", 29.5, 0.7);
+      drawOn(".j2", 30.3, 0.28, 0.22);
+      writeOn(".tj", 31.0, 0.17);
+
+      /* 7 — the signature */
+      writeOn("#s7a", 34.2);
+      tl.fromTo("#s7r", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 34.8);
+      writeOn("#s7b", 35.3);
+      writeOn("#s7c", 35.9);
+
+      /* a slow push under every scene, so no frame is ever frozen */
+      [["#in1", 0, 6], ["#in2", 6, 5], ["#in3", 11, 6], ["#in4", 17, 6],
+       ["#in5", 23, 6], ["#in6", 29, 5], ["#in7", 34, 6]].forEach(function (s) {
+        tl.fromTo(s[0], { scale: 1 }, { scale: 1.03, duration: s[2], ease: "none" }, s[1]);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
