@@ -924,3 +924,19 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 .sptab tr:last-child td{border-bottom:0}
 .sptab td:last-child{color:var(--mute);white-space:nowrap}
 .prose .lead-p{font-size:17px;line-height:28px;color:var(--mute)}
+
+/* --- step-through controls (replaces the old timed film bar) --- */
+.film-dots{flex:1 1 auto}
+.film-dots i{cursor:pointer;height:4px;border-radius:2px;transition:background-color .25s}
+.film-dots i::after{display:none}
+.film-dots i.done{background:#7FD6AE}
+.film-dots i:focus-visible{outline:2px solid #7FD6AE;outline-offset:3px}
+.film-btn:disabled{opacity:.3;cursor:default}
+.film-btn:disabled:hover{background:rgba(255,255,255,.12)}
+.film-cap{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fs p{max-width:46ch}
+.fs h3{max-width:20ch}
+@media (max-width:620px){
+  .film{aspect-ratio:auto;min-height:420px}
+  .fs h3{font-size:24px}
+}

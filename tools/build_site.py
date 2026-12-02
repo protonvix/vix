@@ -701,7 +701,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <span class="eyebrow">Customer support systems</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Nobody complains. They just go.</p>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch the 2 minute film</button></div>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
             <p class="fh2-meta">Your own account &middot; Cancel any month &middot; NDA on request</p>
             <button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
           </div>
@@ -714,7 +714,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <h1>Every message answered <em>in nine seconds.</em></h1>
             <p class="sub">Day or night, whoever they message you on. Then chased until they reply, booked into your calendar, and reminded months later so they come back.</p>
             <div class="fh2-proof"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-play-circle" aria-hidden="true"></i>Watch the 2 minute film</button></div>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
             <button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button>
           </div>
           <div class="fh2-stack"><div class="fh2-chan"><b>All in one inbox</b><span>Calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div></div>
@@ -728,53 +728,49 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
 
 FILM_SCENES = [
- ("4800", "Three leaks. Most owners only ever notice the third.",
-  '<span class="kick">Where they go</span><h3>Every business leaks customers.</h3>'
+ ('<h3>Every business leaks customers.</h3>'
   '<div class="fs-rows">'
   '<div class="fs-row"><span>Called at 7:40pm</span><b>No answer</b></div>'
   '<div class="fs-row"><span>Quote sent on Monday</span><b>Never chased</b></div>'
   '<div class="fs-row"><span>Job finished in March</span><b>Never heard from again</b></div>'
   '</div>'),
- ("4800", "This is why it can feel like your marketing stopped working.",
-  '<span class="kick">The quiet part</span><h3>And almost none of them tell you.</h3>'
-  '<p>They do not complain. They call the next company on the list, and you never find out they were there at all.</p>'),
- ("5200", "One inbox. Nothing arrives somewhere nobody is looking.",
-  '<span class="kick">What we build &middot; one</span><h3>So we build you a front door.</h3>'
+ ('<h3>And almost none of them tell you.</h3>'
+  '<p>They do not complain. They call the next company on the list, and you never find out they were there.</p>'),
+ ('<h3>First, a front door.</h3>'
   '<div class="fs-chan"><span>Phone calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div>'
-  '<p>Everything lands in one place, and one person is responsible for it.</p>'),
- ("5200", "Day or night. Even while you are under a sink.",
-  '<span class="kick">What we build &middot; two</span><h3>Answered in nine seconds.</h3>'
+  '<p>Every channel in one inbox, with one person responsible for answering it.</p>'),
+ ('<h3>Answered in nine seconds.</h3>'
   '<div class="fs-box"><span class="fs-clock">0:09</span>'
-  '<div class="fs-bubble">Hi Sam, sorry we missed you just now. Shall I get you booked in this week?</div></div>'),
- ("4800", "No phone tag. It arrives in your calendar already confirmed.",
-  '<span class="kick">What we build &middot; three</span><h3>They book themselves in.</h3>'
+  '<div class="fs-bubble">Hi Sam, sorry we missed you just now. Shall I get you booked in this week?</div></div>'
+  '<p>Day or night, whether you are on a job or asleep.</p>'),
+ ('<h3>They book themselves in.</h3>'
   '<div class="fs-box"><div class="fs-slot">Tuesday 9:00</div>'
-  '<div class="fs-slot taken">Tuesday 11:30 &middot; booked by Sam &#10003;</div></div>'),
- ("4800", "The part almost every business skips.",
-  '<span class="kick">What we build &middot; four</span><h3>Then they are remembered.</h3>'
+  '<div class="fs-slot taken">Tuesday 11:30 &middot; booked by Sam &#10003;</div></div>'
+  '<p>Straight into your calendar, with the reminders already set.</p>'),
+ ('<h3>Then they are remembered.</h3>'
   '<div class="fs-time"><span class="lit">Month 3 &middot; check-in</span><span class="lit">Month 6 &middot; reminder</span><span class="lit">Month 11 &middot; offer</span></div>'
-  '<p>Quiet customers brought back, happy ones asked to refer. Nobody forgotten.</p>'),
- ("6000", "That is the whole offer. No charge, nothing to install.",
-  '<span class="kick">Your turn</span><h3>Fifteen minutes. No charge.</h3>'
-  '<p>I go through how your business answers people today, your phone, your website and your inbox, and show you exactly where customers are slipping through. You keep the findings either way.</p>'
+  '<p>Quiet customers brought back, happy ones asked to refer.</p>'),
+ ('<h3>Fifteen minutes. No charge.</h3>'
+  '<p>We go through how your business answers people today and show you where customers are slipping through. You keep what we find either way.</p>'
   '<a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'),
 ]
-FILM = ('<div class="film" id="film" aria-label="How Vix Assist works"><div class="film-stage">'
-  + "".join(f'<section class="fs" data-ms="{ms}" data-cap="{cap}">{body}</section>' for ms, cap, body in FILM_SCENES)
+FILM = ('<div class="film" id="film" aria-label="How it works"><div class="film-stage">'
+  + "".join(f'<section class="fs">{body}</section>' for body in FILM_SCENES)
   + '</div><div class="film-bar">'
-  + '<button class="film-btn" type="button" data-film-play aria-label="Play">&#9654;</button>'
+  + '<button class="film-btn" type="button" data-film-prev aria-label="Previous step">&#8249;</button>'
   + '<div class="film-dots">' + "<i></i>" * len(FILM_SCENES) + '</div>'
-  + '<p class="film-cap" data-film-cap></p></div></div>')
+  + '<p class="film-cap"><span data-film-step></span></p>'
+  + '<button class="film-btn" type="button" data-film-next aria-label="Next step">&#8250;</button>'
+  + '</div></div>')
 
 PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-h" hidden><div class="promo-box">'
-  '<div class="promo-head"><div><h2 id="promo-h">Before you scroll, two minutes</h2>'
-  '<p>Why businesses lose customers they already have, and what we put in place to stop it.</p></div>'
+  '<div class="promo-head"><div><h2 id="promo-h">How it works</h2>'
+  '<p>Where businesses lose customers they already have, and what we put in place to stop it. Seven steps, at your pace.</p></div>'
   '<button class="promo-x" type="button" data-promo-close aria-label="Close">&times;</button></div>'
   + FILM +
   '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
-  '<button class="promo-skip" type="button" data-promo-close>No thanks, I will keep looking</button></div>'
+  '<button class="promo-skip" type="button" data-promo-close>Close</button></div>'
   '</div></div>')
-
 
 FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
 <div class="fb"><div class="fb-in">
@@ -787,8 +783,8 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
 <figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix" width="780" height="980" loading="lazy"><figcaption>Promise Felix &middot; I build and run the system myself</figcaption></figure>
 </div>
 <div class="fb-face fb-back" aria-hidden="true"><div class="fb-binner">
-<div class="fb-vid"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>Watch the two minute film</b><span>Why businesses lose customers, and what we build to stop it</span></button></div>
-<div class="fb-copy"><span class="eyebrow">2 minutes</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What I actually do</h2>
+<div class="fb-vid"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>See how it works</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
+<div class="fb-copy"><span class="eyebrow">Seven steps</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What I actually do</h2>
 <p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
 <a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
 <button class="fb-turn" type="button" data-turn>&larr; Back</button></div>
