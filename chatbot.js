@@ -39,17 +39,17 @@
   // Each topic: keywords that trigger it, and the reply (trusted HTML).
   var TOPICS = [
     { id: "why", boost: 6, keys: ["why choose", "why should", "why you", "why vix", "what makes you different", "different from", "better than", "why work with", "choose you", "choose vix"],
-      reply: "Why businesses choose Vix Assist:<br>• We focus on what makes you money: every lead answered fast, followed up until ready, and past clients coming back with referrals.<br>• Fixed price agreed before any work starts.<br>• You own everything: your account, data and campaigns. No lock-in.<br>• Every automation is tested and handed over with video walkthroughs.<br>• Direct access to the person building your system, plus your own client dashboard.<br>Start with a <a href=\"/book.html\">free strategy call</a> and get a written plan, no obligation." },
+      reply: "Why businesses choose Vix Assist:<br>\u2022 We fix where you actually lose money: calls nobody answers, quotes nobody chases, and customers who are never heard from again.<br>\u2022 Fixed price agreed before any work starts.<br>\u2022 You own everything: your account, your data, your customers. No lock-in.<br>\u2022 Everything is tested and handed over with video walkthroughs.<br>\u2022 You deal directly with Promise, the person building it." },
     { id: "crm_problem", boost: 6, keys: ["leads go cold", "losing leads", "lose leads", "slow follow", "no follow", "don't come back", "dont come back", "clients leave", "customers leave", "competitor", "competitors", "retain", "retention", "repeat clients", "referrals", "messy crm", "crm problem", "customer relationship"],
-      reply: "Here's how we fix the most common customer relationship problems:<br>• <b>Slow replies:</b> every lead gets a personal text within seconds, day or night.<br>• <b>Leads going cold:</b> follow-up that runs for months until they're ready.<br>• <b>Old leads unused:</b> campaigns that restart conversations.<br>• <b>Past clients drifting away:</b> useful check-ins so they come back and refer you.<br>• <b>Messy pipeline:</b> clear stages and alerts so nothing slips.<br>Try the <a href=\"/#leak\">revenue leak calculator</a> or <a href=\"/book.html\">book a free call</a> and we'll show you where you're losing the most." },
+      reply: "Here's how we fix the most common customer problems:<br>\u2022 <b>Missed calls:</b> a text goes back within seconds, day or night, asking if they'd like to be booked in.<br>\u2022 <b>Quotes going quiet:</b> chased politely until they answer yes or no.<br>\u2022 <b>No-shows:</b> reminders both ways, a rebooking offer, and a waitlist that fills the empty slot.<br>\u2022 <b>Customers who never return:</b> service reminders, check-ins and win-back campaigns.<br>\u2022 <b>No reviews:</b> a review ask at the right moment, with a private feedback question first so unhappy customers reach you instead of Google." },
     { id: "greeting", keys: ["hi", "hello", "hey", "good morning", "good afternoon", "good evening", "howdy"],
-      reply: "Hi there! 👋 I help real estate brokers, teams and agents win more closings from the leads they already have, and keep past clients coming back. Ask me about pricing, how it works or the free revenue audit." },
+      reply: "Hi there! \ud83d\udc4b I help businesses answer every call and message, get customers booked in, and keep them coming back. Ask me anything: what we build, what it costs, how long it takes, or whether it would suit your business." },
     { id: "pricing", keys: ["price", "pricing", "cost", "how much", "package", "packages", "plan", "plans", "quote", "fee", "fees", "rate", "rates", "charge", "budget", "expensive", "cheap"],
-      reply: "Monthly growth plans:<br>• <b>Lead Response</b>: $300/month<br>• <b>Growth</b>: $500/month (most chosen)<br>• <b>Brokerage</b>: $670/month<br>Prefer a one off build? Fixed price builds start from " + off(PRICES.quick) + " with the founding client discount. Every plan starts with a <b>free revenue audit</b>. <a href=\"/pricing.html\">See pricing</a>." },
+      reply: "Monthly growth plans:<br>• <b>Front Desk</b>: $300/month<br>• <b>Customer Bridge</b>: $500/month (most chosen)<br>• <b>Company-wide</b>: $670/month<br>Prefer a one off build? Fixed price builds start from " + off(PRICES.quick) + " with the founding client discount. Every plan starts with a <b>free revenue audit</b>. <a href=\"/pricing.html\">See pricing</a>." },
     { id: "discount", keys: ["discount", "promo", "coupon", "founding", "sale", "cheaper", "percent off", "20%"],
       reply: "Founding clients get <b>" + PRICES.discount + "% off every package</b>. In return, we ask for an honest review and permission to share your results once your system is live. <a href=\"/pricing.html\">See discounted prices</a>." },
     { id: "retainer", keys: ["retainer", "monthly", "monthly plan", "monthly support", "ongoing", "maintenance", "support plan", "per month", "subscription"],
-      reply: "Monthly plans are <b>$300</b> (Lead Response), <b>$500</b> (Growth) or <b>$670</b> (Brokerage). Your system is built, run and improved every month, with a results report. No long contract. <a href=\"/pricing.html\">Compare plans</a>." },
+      reply: "Monthly plans are <b>$300</b> (Front Desk), <b>$500</b> (Customer Bridge) or <b>$670</b> (Company-wide). Your system is built, run and improved every month, with a results report. No long contract. <a href=\"/pricing.html\">Compare plans</a>." },
     { id: "payment", keys: ["installment", "installments", "instalment", "instalments", "half", "part payment", "pay later", "pay small small", "pay", "payment", "payoneer", "cleva", "wise", "bank", "transfer", "invoice", "card", "paypal", "deposit", "paystack", "ussd", "opay", "checkout", "account number"],
       reply: "You can pay securely on our website:<br>• <b>Card, bank transfer, USSD or OPay</b> in naira through Paystack<br>• <b>Direct bank transfer</b> to our <b>USD, GBP, EUR or NGN</b> accounts (details shown at checkout)<br>For GoHighLevel packages, tap <b>Pay &amp; start now</b> on the <a href=\"/pricing.html\">pricing page</a>. For custom projects we send you a secure payment link.<br>You can pay <b>in full</b>, <b>half now and half on delivery</b>, or in <b>instalments</b> (2–4 payments within 45 days). Your project starts after the first payment, and finished files are released once you've paid in full." },
     { id: "currency", keys: ["currency", "naira", "ngn", "pounds", "gbp", "euro", "eur", "dollar", "usd", "cedi", "rand", "exchange"],
@@ -68,8 +68,22 @@
         : "Our free website design offer ended on 4 December 2026, but I'd still love to design your website. <a href=\"https://design.vixassist.com/\" target=\"_blank\" rel=\"noopener\">Get a fixed quote</a>." },
     { id: "dashboard", boost: 6, keys: ["dashboard", "portal", "client area", "log in", "login", "sign in", "track", "progress", "my project", "project status", "password", "deliveries", "download my"],
       reply: "Every paying client gets a private <b>client dashboard</b> to follow each stage of their project, read updates, download files and message us. You'll get your link by email right after payment. Already set up? <a href=\"/portal/\">Log in to your dashboard</a>. Lost access? Message us on WhatsApp for a new link." },
-    { id: "services", keys: ["service", "services", "what do you do", "help with", "do you do"],
-      reply: "For real estate brokers, teams and agents I build and run, inside GoHighLevel:<br>• Instant replies to every Zillow, Realtor.com, ad and website lead<br>• Lead qualifying AI and showing booking with reminders<br>• Agent routing (round robin)<br>• Long term buyer and seller nurture<br>• Old lead and past client revival<br>• Home anniversary and market update campaigns<br>• Reviews and referrals after every closing<br>• A2P 10DLC texting compliance<br><a href=\"/#ecosystem\">See everything</a> or try the <a href=\"/#leak\">revenue leak calculator</a>." },
+    { id: "booking", keys: ["booking", "bookings", "book themselves", "book online", "online booking", "booking page", "booking link", "booking system", "appointment", "appointments", "self service booking", "calendar", "diary", "slots"], boost: 4,
+      reply: "Yes. Your customers book themselves in:<br>\u2022 A booking page and a widget on your own website<br>\u2022 They only see slots that are genuinely free<br>\u2022 It lands straight in your calendar, with the right person assigned<br>\u2022 You can take a deposit or payment at the time of booking<br>No phone tag, and no double bookings. <a href=\"/#ecosystem\">See the full list</a>." },
+    { id: "reminders", keys: ["reminder", "reminders", "remind", "no show", "no-show", "noshow", "confirmation", "confirmations", "missed appointment", "forget their appointment", "never turn up", "do not turn up", "don't turn up", "dont turn up", "didn't show", "didnt show", "did not show", "turn up"], boost: 4,
+      reply: "Reminders run both ways:<br>\u2022 <b>Your customer</b> gets a confirmation, a reminder before the day, and an on-my-way message<br>\u2022 <b>You and your team</b> get the day's list<br>\u2022 A no-show gets an automatic rebooking offer<br>\u2022 A cancellation is offered to your waitlist before the slot goes cold" },
+    { id: "loyalty", keys: ["loyalty", "points", "reward", "rewards", "bonus", "bonuses", "free service", "gift card", "gift cards", "voucher", "vouchers", "membership", "memberships", "customer account", "customer portal", "referral programme", "referral program"], boost: 4,
+      reply: "Your customers get their own account:<br>\u2022 They log in to see past jobs, invoices and upcoming bookings, and rebook in two taps<br>\u2022 <b>Points</b> for visits, referrals and reviews, which earn a free service at a threshold you choose<br>\u2022 Memberships and monthly plans, with the billing running itself<br>\u2022 Gift cards and vouchers<br>\u2022 A referral programme where both people get something<br>One honest note: the points system is custom-built rather than a switch we flip, so it is scoped with you first." },
+    { id: "newsletter", keys: ["newsletter", "newsletters", "campaign", "campaigns", "email marketing", "mailing list", "bulk sms", "mailshot", "promotion", "promotions", "offers"], boost: 4,
+      reply: "Yes, both:<br>\u2022 <b>Newsletters</b> your customers actually open, written in your voice and sent without you having to remember<br>\u2022 <b>Campaigns to a segment</b>: first-timers, lapsed customers, big spenders, one service or one area<br>\u2022 <b>Win-backs</b> for anyone who has gone quiet for a few months<br>\u2022 <b>Service and renewal reminders</b> timed to when they are actually due" },
+    { id: "reviews_feature", keys: ["review", "reviews", "google review", "google reviews", "reputation", "feedback", "testimonial", "star rating"], boost: 3,
+      reply: "Reviews are asked for automatically, at the moment people are happiest:<br>\u2022 A review request after the job is done<br>\u2022 A <b>private feedback question first</b>, so an unhappy customer reaches you instead of Google<br>\u2022 Referral asks to the ones who leave you five stars<br>\u2022 All of it tracked, so you can see your rating moving" },
+    { id: "inbox", keys: ["inbox", "one inbox", "all messages", "missed call", "missed calls", "missing calls", "miss calls", "i miss calls", "cannot answer", "can't answer", "cant answer", "on a job", "on site", "phone rings", "text back", "instagram", "facebook", "messenger", "dms", "channels", "answer the phone", "after hours", "out of hours", "voicemail"], boost: 4,
+      reply: "Everything lands in one place:<br>\u2022 Calls, texts, WhatsApp, Instagram, Facebook, web chat and forms in a single thread per customer<br>\u2022 <b>Miss a call and they get a text back within seconds</b>, day or night, asking if they would like to be booked in<br>\u2022 An AI answers common questions out of hours and books the easy ones<br>\u2022 Nothing sits on somebody's personal phone where no one else can see it" },
+    { id: "industries", keys: ["industry", "industries", "my business", "my industry", "only work with", "who do you work with", "what kind of business", "estate agent", "estate agents", "plumber", "plumbing", "electrician", "roofer", "clinic", "dentist", "salon", "barber", "garage", "mechanic", "gym", "cleaner", "landscaper", "restaurant", "shop"], boost: 4,
+      reply: "Any business where customers call, message or book. Home services, clinics and salons, property management, auto repair, gyms and studios, agencies and professional services. The system is the same each time, described and built the way your trade actually works. Real estate has its own page too: <a href=\"/real-estate.html\">real estate systems</a>." },
+    { id: "services", keys: ["service", "services", "what do you do", "what do you actually do", "what you do", "what do you offer", "what do i get", "how does it work", "how it works", "what is this", "what is included", "help with", "do you do"],
+      reply: "What we build and run inside your own account:<br>\u2022 <b>One inbox</b> for calls, texts, WhatsApp, Instagram, Facebook, web chat and forms<br>\u2022 <b>Missed call text back</b> and after-hours AI answering<br>\u2022 <b>Online booking</b> with reminders for your customers and your team<br>\u2022 <b>Customer accounts</b> where they rebook, see invoices and earn points toward a free service<br>\u2022 <b>Newsletters, campaigns and win-backs</b> for customers who have gone quiet<br>\u2022 <b>Reviews, referrals, memberships and gift cards</b><br>Ask about any one of these and I'll go into detail." },
     { id: "ghl", keys: ["gohighlevel", "highlevel", "ghl", "what is", "crm"],
       reply: "GoHighLevel is an all-in-one platform for CRM, funnels, websites, email & SMS marketing, calendars, reviews and automation. We set it up so leads are captured, followed up and booked automatically." },
     { id: "automation", keys: ["automation", "automate", "workflow", "workflows", "follow up", "follow-up", "nurture", "missed call", "text back", "reminder", "no show"],
@@ -78,7 +92,7 @@
       reply: "We set up GoHighLevel's Conversation AI and Voice AI to answer FAQs, qualify leads and book appointments 24/7 across SMS, web chat, Facebook, Instagram and phone." },
     { id: "saas", keys: ["saas", "white label", "whitelabel", "agency", "rebilling", "resell", "snapshot"],
       reply: "Our <b>Agency / SaaS</b> package (" + usd(PRICES.agency) + ") covers SaaS mode, Stripe rebilling, a custom niche snapshot, client onboarding automation and your own branding and domain." },
-    { id: "timeline", keys: ["how long", "how long will", "how long does", "timeline", "time", "days", "weeks", "fast", "quick", "deadline", "turnaround", "when"],
+    { id: "timeline", keys: ["how long", "how long will", "how long does", "how soon", "timeline", "lead time", "delivery time", "days", "weeks", "deadline", "turnaround", "when will it be ready", "when can you start"],
       reply: "Typical delivery: <b>Quick Start</b> about 7 days, <b>Growth System</b> 2–3 weeks, and <b>Agency / SaaS</b> 3–5 weeks, depending on scope." },
     { id: "migration", keys: ["migrate", "migration", "move", "switch", "hubspot", "clickfunnels", "kajabi", "keap", "activecampaign", "import"],
       reply: "Yes, we migrate contacts, pipelines, tags and automations from HubSpot, ClickFunnels, Kajabi, Keap, ActiveCampaign and others, with a test import first so nothing gets lost." },
@@ -92,9 +106,9 @@
       reply: "Our promise: we agree the scope in writing first. If anything in that scope doesn't work as described, we fix it at no extra charge." },
     { id: "location", keys: ["where", "location", "country", "based", "worldwide", "international", "nigeria", "uk", "usa", "remote"],
       reply: "We're based in Lagos and London and work remotely with clients worldwide. You can pay online by card or by bank transfer in USD, GBP, EUR or NGN." },
-    { id: "book", keys: ["book", "call", "meeting", "consult", "consultation", "strategy", "appointment", "schedule", "audit", "start", "get started", "hire"],
+    { id: "book", keys: ["book a call", "book a demo", "call", "meeting", "consult", "consultation", "strategy", "audit", "get started", "hire"],
       reply: "Great! <a href=\"/book.html\">Pick a time here</a> to book a free 30 minute strategy call on Zoom or Google Meet. You get the call link straight away. Or <a href=\"" + waLink(WHATSAPP_GREETING + "booking a strategy call.", true) + "\" target=\"_blank\" rel=\"noopener\">message us on WhatsApp</a> and we'll set a time that suits you." },
-    { id: "human", keys: ["human", "person", "real", "agent", "talk", "speak", "whatsapp", "contact", "email", "phone", "number", "reach"],
+    { id: "human", keys: ["human", "person", "talk to a person", "talk to someone", "speak to someone", "whatsapp", "contact you", "your email", "your phone", "your number", "reach you"],
       reply: "Of course! Message us on <a href=\"" + waLink() + "\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>. We usually reply within 1 business day." },
     { id: "thanks", keys: ["thanks", "thank you", "thx", "cheers", "great", "awesome", "ok", "okay", "cool"],
       reply: "You're welcome! Anything else we can help with?" },
@@ -102,17 +116,6 @@
       reply: "Thanks for stopping by! If you think of anything else, we're one WhatsApp message away. 👋" }
   ];
 
-  var QUICK = [
-    ["Why choose Vix Assist?", "Why should a company choose Vix Assist?"],
-    ["Fix my follow-up", "Our leads go cold and clients don't come back. How can you help?"],
-    ["Pricing", "How much does it cost?"],
-    ["Services", "What services do you offer?"],
-    ["🎁 Free website design", "Is the free website design offer real?"],
-    ["How to pay", "How can I pay?"],
-    ["Book a call", "I want to book a call"],
-    ["My dashboard", "How do I access my client dashboard?"],
-    ["Talk to a person", "I want to talk to a person"]
-  ];
 
   // Score topics by keyword matches; whole-word match for short keywords.
   function findTopic(text) {
@@ -136,7 +139,7 @@
   }
 
   function fallback(question) {
-    return "We're not sure about that one, but a real person on our team can help. " +
+    return "I'm not certain about that one. I can tell you about missed calls and one inbox, online booking and reminders, customer accounts and loyalty points, newsletters and campaigns, reviews and referrals, pricing or timelines \u2014 just ask. Or a real person can help. " +
       "<a class=\"vx-wa-inline\" href=\"" + waLink(WHATSAPP_GREETING + "this: " + question, true) + "\" target=\"_blank\" rel=\"noopener\">Ask on WhatsApp</a> " +
       "or email <a href=\"mailto:" + EMAIL + "\">" + EMAIL + "</a>.";
   }
@@ -154,7 +157,6 @@
     ".vx-msg.vx-user{color:#fff!important;-webkit-text-fill-color:#fff}" +
     ".vx-form input{background:#fff!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a}" +
     ".vx-form input::placeholder{color:#7c849c!important;-webkit-text-fill-color:#7c849c}" +
-    ".vx-quick button{color:#3a63e6!important;-webkit-text-fill-color:#3a63e6}";
   document.head.appendChild(lock);
 
   // ===== Build the widget =====
@@ -168,7 +170,6 @@
         '<button type="button" class="vx-close" aria-label="Close chat">&times;</button>' +
       '</div>' +
       '<div class="vx-log" aria-live="polite"></div>' +
-      '<div class="vx-quick"></div>' +
       '<form class="vx-form">' +
         '<label class="vx-sr" for="vx-input">Type your message</label>' +
         '<input id="vx-input" type="text" autocomplete="off" maxlength="300" placeholder="Type your question…">' +
@@ -185,7 +186,6 @@
 
   var panel = root.querySelector(".vx-panel");
   var log = root.querySelector(".vx-log");
-  var quick = root.querySelector(".vx-quick");
   var form = root.querySelector(".vx-form");
   var input = root.querySelector("#vx-input");
   var chatBtn = root.querySelector(".vx-chat-btn");
@@ -251,14 +251,6 @@
       .catch(function () { typing.classList.remove("vx-typing"); history.pop(); typing.innerHTML = localAnswer(text); log.scrollTop = log.scrollHeight; });
   }
 
-  if (!offerLive) QUICK = QUICK.filter(function (q) { return !/^🎁/.test(q[0]); });
-  QUICK.forEach(function (q) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.textContent = q[0];
-    b.addEventListener("click", function () { ask(q[1]); });
-    quick.appendChild(b);
-  });
 
   function setOpen(open) {
     panel.hidden = !open;
@@ -268,7 +260,7 @@
     if (open) {
       if (!started) {
         started = true;
-        addMessage("bot", "Hi! 👋 Welcome to Vix Assist. Ask us anything about our services, pricing, payment or timelines, or tap a topic below." + (offerLive ? "<br>🎁 We're designing websites <b>free</b> until 4 Dec." : "") + "", true);
+        addMessage("bot", "Hi! 👋 I'm the Vix Assist assistant. Ask me anything — what we build, what it costs, how long it takes, or whether it would suit your business." + (offerLive ? "<br>🎁 We're designing websites <b>free</b> until 4 Dec." : "") + "", true);
       }
       setTimeout(function () { input.focus(); }, 50);
     }
