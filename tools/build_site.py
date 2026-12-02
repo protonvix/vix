@@ -727,45 +727,16 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
 
-FILM_SCENES = [
- ('<h3>Every business leaks customers.</h3>'
-  '<div class="fs-rows">'
-  '<div class="fs-row"><span>Called at 7:40pm</span><b>No answer</b></div>'
-  '<div class="fs-row"><span>Quote sent on Monday</span><b>Never chased</b></div>'
-  '<div class="fs-row"><span>Job finished in March</span><b>Never heard from again</b></div>'
-  '</div>'),
- ('<h3>And almost none of them tell you.</h3>'
-  '<p>They do not complain. They call the next company on the list, and you never find out they were there.</p>'),
- ('<h3>First, a front door.</h3>'
-  '<div class="fs-chan"><span>Phone calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div>'
-  '<p>Every channel in one inbox, with one person responsible for answering it.</p>'),
- ('<h3>Answered in nine seconds.</h3>'
-  '<div class="fs-box"><span class="fs-clock">0:09</span>'
-  '<div class="fs-bubble">Hi Sam, sorry we missed you just now. Shall I get you booked in this week?</div></div>'
-  '<p>Day or night, whether you are on a job or asleep.</p>'),
- ('<h3>They book themselves in.</h3>'
-  '<div class="fs-box"><div class="fs-slot">Tuesday 9:00</div>'
-  '<div class="fs-slot taken">Tuesday 11:30 &middot; booked by Sam &#10003;</div></div>'
-  '<p>Straight into your calendar, with the reminders already set.</p>'),
- ('<h3>Then they are remembered.</h3>'
-  '<div class="fs-time"><span class="lit">Month 3 &middot; check-in</span><span class="lit">Month 6 &middot; reminder</span><span class="lit">Month 11 &middot; offer</span></div>'
-  '<p>Quiet customers brought back, happy ones asked to refer.</p>'),
- ('<h3>Fifteen minutes. No charge.</h3>'
-  '<p>We go through how your business answers people today and show you where customers are slipping through. You keep what we find either way.</p>'
-  '<a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'),
-]
-FILM = ('<div class="film" id="film" aria-label="How it works"><div class="film-stage">'
-  + "".join(f'<section class="fs">{body}</section>' for body in FILM_SCENES)
-  + '</div><div class="film-bar">'
-  + '<button class="film-btn" type="button" data-film-prev aria-label="Previous step">&#8249;</button>'
-  + '<div class="film-dots">' + "<i></i>" * len(FILM_SCENES) + '</div>'
-  + '<p class="film-cap"><span data-film-step></span></p>'
-  + '<button class="film-btn" type="button" data-film-next aria-label="Next step">&#8250;</button>'
-  + '</div></div>')
+FILM = ('<div class="film" id="film">'
+  '<video id="film-video" controls playsinline preload="none" width="1920" height="1080" '
+  'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a two minute whiteboard film">'
+  '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
+  'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
+  '</video></div>')
 
 PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-h" hidden><div class="promo-box">'
   '<div class="promo-head"><div><h2 id="promo-h">How it works</h2>'
-  '<p>Where businesses lose customers they already have, and what we put in place to stop it. Seven steps, at your pace.</p></div>'
+  '<p>Where businesses lose customers they already have, and what we put in place to stop it. Forty seconds.</p></div>'
   '<button class="promo-x" type="button" data-promo-close aria-label="Close">&times;</button></div>'
   + FILM +
   '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
@@ -783,7 +754,7 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
 <figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix" width="780" height="980" loading="lazy"><figcaption>Promise Felix &middot; I build and run the system myself</figcaption></figure>
 </div>
 <div class="fb-face fb-back" aria-hidden="true"><div class="fb-binner">
-<div class="fb-vid"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>See how it works</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
+<div class="fb-vid" style="background-image:url(assets/video/how-it-works-poster.jpg);background-size:cover;background-position:center"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>Watch the 40 second film</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
 <div class="fb-copy"><span class="eyebrow">Seven steps</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What I actually do</h2>
 <p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
 <a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
@@ -841,5 +812,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=1" defer></script>'),
+ ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=2" defer></script>'),
  foot=footer())
