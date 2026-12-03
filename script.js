@@ -87,7 +87,7 @@
   }
 
   // Contact form
-  // Set FORM_ENDPOINT to a HighLevel inbound webhook, Formspree, or your own API.
+  // Set FORM_ENDPOINT to an inbound webhook, Formspree, or your own API.
   // Leave it empty to fall back to opening the visitor's email client.
   var FORM_ENDPOINT = "";
   var CONTACT_EMAIL = "support@vixassist.com";

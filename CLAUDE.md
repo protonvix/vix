@@ -1,7 +1,9 @@
 # Vix Assist
 
-GoHighLevel customer support and management systems. Sites: vixassist.com
-(this repo) and design.vixassist.com (`protonvix/privix`). Owner: Promise Felix.
+Three things, in this order: marketing that brings customers in, websites built
+and rebuilt to keep them, and the customer management system behind both.
+Sites: vixassist.com (this repo) and design.vixassist.com (`protonvix/privix`).
+Owner: Promise Felix. Audience is the US, UK, Canada and Australia.
 
 ## Safety policy — read this first, every session
 
@@ -42,6 +44,16 @@ The short version:
 - `functions/` stays at the repository root and is never copied into `dist/`.
   Pages compiles it from the root; a copy inside `dist/` would be served as
   plain JavaScript and publish the API source.
+- **Never name the supplier.** GoHighLevel / HighLevel / GHL must not appear on
+  any main-path page, in the chatbot, in the booking form or in the AI's system
+  prompt. Competitors use the same platform, so the tools are recommended on the
+  call instead. Two deliberate exceptions, both legal disclosure, both to stay:
+  the sub-processor list in `privacy.html` and the one in `security.html`. The
+  12 SEO guide pages (`tools/content/guides.py`) are a separate cluster that
+  keeps the name and keeps ranking; they are not linked from the nav or footer.
+  Not naming a supplier is fine. Claiming Promise built the software is not, and
+  the chatbot is told never to deny the platform either.
+- `tools/test/chatbot.cjs` asserts the name appears in no answer. Keep that test.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

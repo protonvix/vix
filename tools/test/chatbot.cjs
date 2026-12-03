@@ -39,7 +39,36 @@ const CASES = [
   ['who is promise',                                ''],
   ['what is the weather in lagos',                  ''],
   ['can you build me a mobile app for ios',         ''],
+
+  /* The three pillars. Added when the site was repositioned around marketing,
+     websites and the customer system; before that the bot had no answer at all
+     for the first of the three and sent every marketing question to a call. */
+  ['do you do marketing',                           'three things'],
+  ['can you get me more customers',                 'three things'],
+  ['do you do seo',                                 'searches'],
+  ['do you run ads',                                'numbers justify'],
+  ['can you do tiktok for me',                      'Short video'],
+  ['do you build websites',                         'rebuilds'],
+  ['can you rebuild my website',                    'rebuilds'],
+
+  /* The four things Promise asked for that the site had never mentioned. */
+  ['do you send emails to people who visit my site', 'fill in nothing'],
+  ['what about people who leave without buying',     'fill in nothing'],
+  ['do you do coupons',                              'first visit'],
+  ['what about discount vouchers',                   'first visit'],
+  ['do you track what customers buy',                'how often'],
+  ['do you share what makes my business better',     'never find out'],
+
+  /* The supplier's name must never appear in an answer, however it is asked.
+     Checked by the leak test below, not by a keyword: these only assert that
+     the question gets a real answer rather than a shrug. */
+  ['do you use gohighlevel',                        'not tied to one platform'],
+  ['what platform do you build on',                 'not tied to one platform'],
+  ['what software is it built on',                  'not tied to one platform'],
 ];
+
+/* No answer may ever name the supplier. */
+const FORBIDDEN = /gohighlevel|highlevel|\bghl\b/i;
 
 (async () => {
   const b = await chromium.launch();
@@ -55,7 +84,7 @@ const CASES = [
   await p.click('.vx-chat-btn');
   await p.waitForTimeout(400);
 
-  let pass = 0, fail = 0;
+  let pass = 0, fail = 0; const leaks = [];
   for (const [q, want] of CASES) {
     await p.fill('#vx-input', q);
     await p.press('#vx-input', 'Enter');
@@ -63,11 +92,15 @@ const CASES = [
     const els = await p.$$('.vx-msg.vx-bot');
     const text = (await els[els.length - 1].innerText()).replace(/\n/g, ' ');
     const isFallback = /better answered by Promise himself/.test(text);
-    const ok = want === '' ? isFallback : (!isFallback && text.toLowerCase().includes(want.toLowerCase()));
+    const leaked = FORBIDDEN.test(text);
+    if (leaked) leaks.push(q + ' -> ' + text.slice(0, 80));
+    const ok = !leaked && (want === '' ? isFallback : (!isFallback && text.toLowerCase().includes(want.toLowerCase())));
     ok ? pass++ : fail++;
     console.log((ok ? 'PASS ' : 'FAIL ') + q.padEnd(46) + '| ' + (isFallback ? '[offers a call]' : text.slice(0, 58)));
   }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  console.log(leaks.length ? 'SUPPLIER NAME LEAKED in ' + leaks.length + ' answer(s):\n  ' + leaks.join('\n  ')
+                           : 'supplier name: never named in any answer');
   console.log('errors: ' + JSON.stringify(errs));
   await b.close();
 })();

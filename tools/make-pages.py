@@ -13,7 +13,7 @@ PAGES = {}
 
 PAGES["about"] = dict(
     title="About us",
-    desc="Vix Assist, founded by Promise Felix, builds GoHighLevel automation, websites and TikTok growth for businesses in Nigeria, the UK and worldwide.",
+    desc="Vix Assist, founded by Promise Felix, brings customers in, builds the websites they land on, and runs the customer systems that keep them. For businesses in the US, UK, Canada, Australia and worldwide.",
     eyebrow="About Vix Assist",
     h1="We help businesses sell more, <em>on autopilot</em>",
     intro="Vix Assist was founded by Promise Felix to help businesses stop losing customers to slow replies, outdated websites and missed follow-ups. We work with clients in Nigeria, the UK and worldwide.",
@@ -23,7 +23,7 @@ PAGES["about"] = dict(
 
 <h2>What we do</h2>
 <ul>
-<li><b>GoHighLevel setup and automation:</b> CRM, pipelines, funnels, calendars, workflows, reviews and AI assistants, built and tested for you.</li>
+<li><b>Customer systems:</b> CRM, pipelines, booking calendars, workflows, reviews, loyalty and AI assistants, built and tested for you.</li>
 <li><b>Website design and redesign:</b> modern, fast websites that win trust at first glance, including interactive 3D experiences.</li>
 <li><b>TikTok marketing:</b> four quality videos a week, account management, and every lead sent to your CRM.</li>
 <li><b>SaaS mode, migrations and support:</b> white-label launches for agencies, moves from other CRMs, and monthly help.</li>
@@ -32,7 +32,7 @@ PAGES["about"] = dict(
 <h2>How we work</h2>
 <ul>
 <li><b>Fixed price first.</b> You know the full cost before any work starts.</li>
-<li><b>You own everything.</b> Your GoHighLevel account, data, website and content belong to you.</li>
+<li><b>You own everything.</b> The software account is in your name, and your data, website and content belong to you.</li>
 <li><b>Documented and recorded.</b> Every system comes with walkthrough videos and written instructions.</li>
 <li><b>Direct access.</b> You talk to the people doing the work, on WhatsApp, email or video call.</li>
 </ul>
@@ -63,7 +63,7 @@ PAGES["privacy"] = dict(
 <h2>How we use it</h2>
 <ul>
 <li>To reply to your enquiry and prepare your quote.</li>
-<li>To set up, build, launch and support your GoHighLevel system, website or marketing.</li>
+<li>To set up, build, launch and support your customer system, website or marketing.</li>
 <li>To send invoices and keep financial records required by law.</li>
 </ul>
 <p>We don't sell or rent your information, and we don't add you to marketing lists without your permission.</p>
@@ -86,8 +86,8 @@ PAGES["privacy"] = dict(
 <h2>Website previews</h2>
 <p>We sometimes design a free preview of a new website for a business we'd like to work with. Previews use only public business information, such as the business name and contact number, are clearly labelled as previews and are hidden from search engines. To have a preview removed, message us and we'll take it down within 2 business days.</p>
 
-<h2>Your GoHighLevel account</h2>
-<p>When we work inside your GoHighLevel account, we only access what we need for your project. Your contacts and data stay in your account and belong to you. We recommend removing our access once the project is handed over.</p>
+<h2>Your software account</h2>
+<p>When we work inside your own software account, we only access what we need for your project. Your contacts and data stay in your account and belong to you. We recommend removing our access once the project is handed over.</p>
 """,
 )
 
@@ -96,7 +96,7 @@ PAGES["payment"] = dict(
     desc="How quotes, deposits, invoices and payments work at Vix Assist.",
     eyebrow="Policies",
     h1="Payment policy",
-    intro="We keep payments simple and transparent for every service: GoHighLevel builds, websites, TikTok marketing and support. You get a fixed quote before any work starts, and you never pay for anything you didn't agree to.",
+    intro="We keep payments simple and transparent for every service: customer systems, websites, marketing and support. You get a fixed quote before any work starts, and you never pay for anything you didn't agree to.",
     body=f"""
 <h2>Quotes</h2>
 <p>After you send your brief, we send a written fixed quote that lists exactly what's included: pages, features, revisions and timeline. Quotes are valid for 30 days. Work that isn't in the quote is only added after you approve a separate price.</p>
@@ -124,7 +124,7 @@ PAGES["payment"] = dict(
 <p>Invoices are due within 7 days. If a payment is late, we pause work until it arrives, and the delivery date moves by the same amount of time.</p>
 
 <h2>Third-party costs</h2>
-<p>Your GoHighLevel subscription is paid directly to HighLevel, so you always own the account. Your domain name, hosting, phone numbers, SMS and email credits, ad spend, premium plugins and other third-party services are also paid separately or listed in your quote. They're registered in your name wherever possible, so you own them. Most renew every year, and we remind you before renewal.</p>
+<p>Your software subscription is paid by you directly to the provider, so the account is always in your name and you own it. Your domain name, hosting, phone numbers, SMS and email credits, ad spend, premium plugins and other third-party services are also paid separately or listed in your quote. They're registered in your name wherever possible, so you own them. Most renew every year, and we remind you before renewal.</p>
 
 <h2>Ownership</h2>
 <p>Once the final payment is made, everything we build (automations, snapshots, websites, designs and files) belongs to you.</p>
@@ -136,14 +136,14 @@ PAGES["payment"] = dict(
 
 PAGES["delivery"] = dict(
     title="Delivery policy",
-    desc="How and when Vix Assist delivers GoHighLevel builds, websites and TikTok marketing.",
+    desc="How and when Vix Assist delivers customer systems, websites and marketing.",
     eyebrow="Policies",
     h1="Delivery policy",
     intro="All of our work is delivered digitally. Nothing is shipped. This page explains timelines, what we need from you, and what happens at launch.",
     body=f"""
 <h2>Timelines</h2>
 <ul>
-<li><b>GoHighLevel Quick Start:</b> about 7 days.</li>
+<li><b>Quick Start system:</b> about 7 days.</li>
 <li><b>Growth systems:</b> 2 to 3 weeks.</li>
 <li><b>Agency and SaaS launches:</b> 3 to 5 weeks, depending on scope.</li>
 <li><b>Websites:</b> homepage design within 5 to 7 business days, full site usually 2 to 4 weeks after the design is approved.</li>
@@ -152,13 +152,13 @@ PAGES["delivery"] = dict(
 <p>Your exact delivery date is written in your quote.</p>
 
 <h2>What we need from you</h2>
-<p>Access to your GoHighLevel account (or help setting one up), your logo, photos, offers, prices and any logins we need. Timelines start once we have these. If something arrives late, the delivery date moves by the same amount of time.</p>
+<p>Access to your software account (or help setting one up), your logo, photos, offers, prices and any logins we need. Timelines start once we have these. If something arrives late, the delivery date moves by the same amount of time.</p>
 
 <h2>Testing and approval</h2>
 <p>Every automation is tested end to end with real test leads before launch. Websites are shared on a private preview link first. Nothing goes live until you approve it.</p>
 
 <h2>Revisions</h2>
-<p>Website quotes include 2 rounds of design changes and 1 round on the finished site. GoHighLevel builds include adjustments within the agreed scope. Extra changes are quoted separately.</p>
+<p>Website quotes include 2 rounds of design changes and 1 round on the finished site. System builds include adjustments within the agreed scope. Extra changes are quoted separately.</p>
 
 <h2>Launch and handover</h2>
 <p>We go live with you, then hand over recorded video walkthroughs and written instructions for every system, so your team knows exactly how it works.</p>
@@ -191,7 +191,7 @@ PAGES["refund"] = dict(
 <p>If we can't deliver what's in your quote, and we haven't fixed it within 14 days of you telling us, we refund everything you've paid for the work that wasn't delivered. If the delay is caused by missing content, late payments or approvals on your side, this doesn't apply.</p>
 
 <h2>Third-party costs</h2>
-<p>Your GoHighLevel subscription, domain names, hosting, SMS credits, ad spend and other services bought from other companies can't be refunded by us, but they stay in your name and remain yours to use.</p>
+<p>Your software subscription, domain names, hosting, SMS credits, ad spend and other services bought from other companies can't be refunded by us, but they stay in your name and remain yours to use.</p>
 
 <h2>Monthly services</h2>
 <p>You can cancel monthly services at any time, and they stop at the end of the month you've paid for. Months already paid are not refunded.</p>
@@ -248,10 +248,9 @@ SHELL = """<!doctype html>
 <footer class="foot">
   <div class="wrap foot-bottom" style="margin-top:0;border-top:0;padding-top:0">
     <p>© 2026 Vix Assist · {links}</p>
-    <p>GoHighLevel and HighLevel are trademarks of HighLevel, Inc. This site is independent and not affiliated with HighLevel, Inc.</p>
   </div>
 </footer>
-<script src="chatbot.js?v=20261104c"></script>
+<script src="chatbot.js?v=20261203a"></script>
 </body>
 </html>
 """

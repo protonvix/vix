@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "23"  # bump to bust caches for assist.css / site.js
+V = "24"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -19,7 +19,7 @@ WA = "447723149573"
 # Old pages kept online for existing links, but kept out of Google so the site reads as a
 # real estate growth service for clients worldwide rather than a local design studio.
 NOINDEX = {"tiktok.html", "free-design.html", "va-services.html", "web-design.html"}
-ORG_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Vix Assist","url":"https://vixassist.com/","logo":"https://vixassist.com/brand/vix-icon-1024.png","image":"https://vixassist.com/brand/og-image.jpg","description":"Customer support and management systems: every call and message answered in seconds, online booking with reminders, customer accounts with loyalty points, newsletters and win-back campaigns.","email":"support@vixassist.com","priceRange":"$$","currenciesAccepted":"USD, GBP, EUR, CAD, AUD","areaServed":{"@type":"Place","name":"Worldwide"},"availableLanguage":"English","knowsAbout":["Customer support systems","Customer management","Appointment booking and reminders","Customer loyalty and retention","GoHighLevel"],"sameAs":["https://www.linkedin.com/in/promise-felix-a491a7233/"]}</script>"""
+ORG_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Vix Assist","url":"https://vixassist.com/","logo":"https://vixassist.com/brand/vix-icon-1024.png","image":"https://vixassist.com/brand/og-image.jpg","description":"Customer support and management systems: every call and message answered in seconds, online booking with reminders, customer accounts with loyalty points, newsletters and win-back campaigns.","email":"support@vixassist.com","priceRange":"$$","currenciesAccepted":"USD, GBP, EUR, CAD, AUD","areaServed":{"@type":"Place","name":"Worldwide"},"availableLanguage":"English","knowsAbout":["Customer support systems","Customer management","Appointment booking and reminders","Customer loyalty and retention","Email marketing","Website design"],"sameAs":["https://www.linkedin.com/in/promise-felix-a491a7233/"]}</script>"""
 
 EXTRA_LD = {}
 
@@ -64,25 +64,25 @@ def nav(cur=""):
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#system">The system</a>
+    <a href="/#marketing">Marketing</a>
+    <a href="/#system">Customer system</a>
+    <a href="/#websites">Websites</a>
     <a href="/#work">See the work</a>
-    <a href="/#leak">What it costs you</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
-    <a href="gohighlevel-guides"{c("guides")}>Guides</a>
-    <a href="{DESIGN}/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
   </nav>
   <a class="btn btn-p btn-sm nav-cta" href="book.html">Book a strategy call</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span><span></span></button>
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#system">The system</a>
-  <a href="/#leak">What it costs you</a>
+  <a href="/#marketing">Marketing</a>
+  <a href="/#system">Customer system</a>
+  <a href="/#websites">Websites</a>
   <a href="/#work">See the work</a>
+  <a href="/#leak">What it costs you</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
-  <a href="gohighlevel-guides">GoHighLevel guides</a>
   <a class="sub" href="reviews.html?experience=site#write">Rate this website</a>
   <a class="sub" href="{DESIGN}/" target="_blank" rel="noopener">Websites</a>
   <a class="sub" href="book.html?account=1">Create an account</a>
@@ -97,19 +97,19 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
-      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok promotion</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>What we do</h4><a href="/#marketing">Bring customers in</a><a href="/#websites">Build the website</a><a href="/#system">Keep the customers</a><a href="/#ecosystem">Everything we build</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot"><span>© 2026 Vix Assist. GoHighLevel is a trademark of HighLevel Inc. Vix Assist is an independent service and is not affiliated with HighLevel.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot"><span>© 2026 Vix Assist. Customer support and management systems, built and run by Promise Felix.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 '''
 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>{extra}
-<script src="chatbot.js?v=13" defer></script>
-<script src="/picker.js?v=3" defer></script>
+<script src="chatbot.js?v=14" defer></script>
+<script src="/picker.js?v=4" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>
@@ -193,10 +193,10 @@ BOOK = '<a class="btn btn-p" href="book.html">Book a strategy call <i class="ph 
 
 # ---------------------------------------------------------------- VA services
 page("va-services.html", "Virtual Assistant Services · Vix Assist",
- "One assistant for your GoHighLevel account and the work around it: inbox, calendar, support, data, research, admin, content and more, on the same monthly hours.",
+ "One assistant for your customer system and the work around it: inbox, calendar, support, data, research, admin, content and more, on the same monthly hours.",
  "va", "\n".join([
   hero("Virtual assistance", "One assistant for the system <em>and the work around it.</em>",
-       "Your monthly hours are not limited to GoHighLevel. Hand over the admin, support and marketing tasks that eat your week, and keep one person accountable for all of it.",
+       "Your monthly hours are not limited to the system. Hand over the admin, support and marketing tasks that eat your week, and keep one person accountable for all of it.",
        BOOK + '<a class="btn btn-g" href="pricing.html">See monthly plans</a>'),
   sec(boxes([
     ("ph-envelope-open", "Inbox management", "Sorting, labelling, drafting replies and chasing follow ups so nothing important waits."),
@@ -211,7 +211,7 @@ page("va-services.html", "Virtual Assistant Services · Vix Assist",
   ]), style="padding-top:0;border-top:0"),
   sec(head2("How it works", "Same plan, same assistant, <em>no extra contracts.</em>") + steps([
     ("Tell me the tasks", "Share what takes your time each week. I suggest what to hand over first."),
-    ("Pick your hours", "Choose 10, 20 or 35 hours a month. GoHighLevel and general tasks come from the same hours."),
+    ("Pick your hours", "Choose 10, 20 or 35 hours a month. System work and general tasks come from the same hours."),
     ("Track everything", "Every task and hour shows in your client dashboard, with a short report each Friday."),
   ])),
   sec(cta_band("Ready to hand something over?", "Book a free call and bring your task list.")),
@@ -219,44 +219,44 @@ page("va-services.html", "Virtual Assistant Services · Vix Assist",
 
 # ---------------------------------------------------------------- TikTok
 page("tiktok.html", "TikTok Marketing · Vix Assist",
- "TikTok content, posting and account management that brings customers, not just views. Planned for your niche, with every lead sent into GoHighLevel.",
+ "TikTok content, posting and account management that brings customers, not just views. Planned for your niche, with every lead sent into your customer system.",
  "tiktok", "\n".join([
   hero("TikTok marketing", "TikTok content that brings <em>customers, not just views.</em>",
-       "Four planned videos a week, posted and managed for you, with every enquiry routed into your GoHighLevel pipeline so views turn into bookings.",
+       "Four planned videos a week, posted and managed for you, with every enquiry routed into your pipeline so views turn into bookings.",
        '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book a call</a>'),
   sec(boxes([
     ("ph-lightbulb", "Niche and trend research", "What your buyers watch, which hooks work in your market, and a calendar built from it."),
     ("ph-video-camera", "Scripts and editing", "Hooks, captions, B roll and sounds. You film, or I plan the shoot for you."),
     ("ph-upload-simple", "Four uploads a week", "Posted at the right times, with covers and captions that fit your brand."),
     ("ph-chats-circle", "Comments and DMs", "Daily replies so interested viewers become conversations."),
-    ("ph-funnel", "Leads into GoHighLevel", "Enquiries land in your pipeline with an instant reply and a booking link."),
+    ("ph-funnel", "Leads into the system", "Enquiries land in your pipeline with an instant reply and a booking link."),
     ("ph-chart-line-up", "Monthly report", "Views, followers, enquiries and bookings, and what changes next month."),
   ]), style="padding-top:0;border-top:0"),
   sec(head2("Packages", "Pick the level of help <em>you need.</em>", "Every package is quoted to your niche and goals before anything starts.", True) + quote_plans([
     ("Editing only", "You film, I edit and polish", ["Up to 4 edited videos a week", "Captions, hooks and B roll", "Trending sounds and covers", "Fast turnaround"], False),
     ("Growth management", "Done for you TikTok growth", ["4 videos planned, edited and posted weekly", "Niche research and content calendar", "Daily comment and DM replies", "Profile and link in bio set up", "Monthly report"], True),
-    ("Growth and ads", "Organic growth plus paid reach", ["Everything in Growth management", "Spark Ads campaigns", "Reels and Shorts repurposing", "Leads routed into GoHighLevel"], False),
+    ("Growth and ads", "Organic growth plus paid reach", ["Everything in Growth management", "Spark Ads campaigns", "Reels and Shorts repurposing", "Leads routed into your pipeline"], False),
   ]) + '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No bots, no bought followers, no fake engagement. Real content for real buyers.</p>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
     ("Do I have to appear on camera?", "No. Many accounts grow with product shots, screen recordings or voiceovers. I plan the format around what you're comfortable with."),
     ("How soon will I see results?", "Most accounts need four to eight weeks of consistent posting before reach settles. The monthly report shows exactly what is working."),
     ("Can you post on Instagram and YouTube too?", "Yes. The same videos can be repurposed to Reels and Shorts on the Growth and ads package."),
-    ("How do TikTok leads reach me?", "Enquiries go into your GoHighLevel pipeline with an instant reply, so no message sits unanswered."),
+    ("How do TikTok leads reach me?", "Enquiries go into your pipeline with an instant reply, so no message sits unanswered."),
   ])),
   sec(brief_form("TikTok page", "TikTok marketing enquiry", ["Growth management", "Editing only", "Growth and ads", "Not sure yet"], "Tell me about <em>your account.</em>", "Share your niche and goals. I'll come back with a plan and a fixed monthly quote.")),
  ]), foot=footer("Turn your views into <em>booked customers.</em>", ("Ask for a quote", "#enquire")))
 
 # ---------------------------------------------------------------- Web design
 page("web-design.html", "Website Design · Vix Assist",
- "Fast, modern websites that make your business look established and turn visitors into enquiries. New sites, redesigns, fixes and GoHighLevel funnels.",
+ "Fast, modern websites that make your business look established and turn visitors into enquiries. New sites, redesigns, fixes and landing pages.",
  "web", "\n".join([
   hero("Website design", "Websites that make your business <em>look established.</em>",
-       "New websites, redesigns and fixes, built fast and mobile first, and connected to your GoHighLevel account so every enquiry gets an answer.",
+       "New websites, redesigns and fixes, built fast and mobile first, and connected to your customer system so every enquiry gets an answer.",
        '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="free-design.html">Free design offer</a>'),
   sec(boxes([
     ("ph-paint-brush", "New website or redesign", "A custom design around your brand, with copy written to turn visitors into enquiries."),
     ("ph-wrench", "Fixes and speed", "Broken pages, forms and layouts fixed on custom code, WordPress, Shopify, Wix or Webflow."),
-    ("ph-lightning", "GoHighLevel sites and funnels", "Landing pages and funnels built inside GoHighLevel and wired to your pipeline."),
+    ("ph-lightning", "Landing pages and funnels", "Single-purpose pages built to capture one thing and wired straight into your pipeline."),
   ]), style="padding-top:0;border-top:0"),
   sec(head2("Concept work", "The standard every site <em>is built to.</em>", "Concept designs created to show the quality and approach. The businesses shown are fictional.") +
       '<div class="work-grid">' + "".join(f'<figure class="work rv" style="margin:0"><div class="shot"><img src="portfolio/{img}" alt="{alt}" loading="lazy"></div><small>Concept</small><h3>{t}</h3><p>{p}</p></figure>' for img, alt, t, p in [
@@ -265,19 +265,19 @@ page("web-design.html", "Website Design · Vix Assist",
       ]) + "</div>"),
   sec(head2("Packages", "Three packages, <em>each quoted to you.</em>", "Fixed price agreed in writing before work starts.", True) + quote_plans([
     ("Starter website", "For new brands getting online", ["Up to 5 pages", "Mobile first custom design", "Contact form and WhatsApp button", "Google and basic SEO set up", "1 round of revisions"], False),
-    ("Business growth", "For brands ready to convert", ["Up to 12 pages", "Conversion copywriting", "Online booking and chatbot", "Forms into GoHighLevel", "Speed, SEO and analytics", "3 rounds of revisions"], True),
+    ("Business growth", "For brands ready to convert", ["Up to 12 pages", "Conversion copywriting", "Online booking and chatbot", "Forms into your customer system", "Speed, SEO and analytics", "3 rounds of revisions"], True),
     ("Brand and ecommerce", "For established brands and stores", ["Unlimited pages", "Brand refresh and logo", "Online store and payments", "Multi currency and language", "Priority support after launch"], False),
   ])),
   sec(head2("Process", "From idea to live in <em>four steps.</em>") + '<div class="steps" style="grid-template-columns:repeat(4,1fr)">' + "".join(f'<div class="st rv"><span class="n">{n:02d}</span><h3>{t}</h3><p>{p}</p></div>' for n, (t, p) in enumerate([
     ("Discovery and quote", "A short call or form, then a fixed quote."), ("Design", "You review the homepage design before anything is built."),
     ("Build and test", "Built, tested on every screen size, and connected to your tools."), ("Launch and support", "Domain connected, live, and supported after launch.")], 1)) + "</div>"),
-  sec(brief_form("Web design page", "Website enquiry", ["Starter website", "Business growth", "Brand and ecommerce", "Website redesign", "Website fix", "GoHighLevel funnel or site", "Not sure yet"], "Tell me about <em>your website.</em>", "Share what you need and a link to your current site if you have one. I'll reply with a fixed quote.")),
+  sec(brief_form("Web design page", "Website enquiry", ["Starter website", "Business growth", "Brand and ecommerce", "Website redesign", "Website fix", "A landing page or funnel", "Not sure yet"], "Tell me about <em>your website.</em>", "Share what you need and a link to your current site if you have one. I'll reply with a fixed quote.")),
  ]), foot=footer("A website your brand is <em>proud of.</em>", ("Ask for a quote", "#enquire")))
 
 # ---------------------------------------------------------------- Pricing
 PKG = []
 for key, name, sub, usd, items, hot in [
-    ("quickstart", "Quick start", "For businesses new to GoHighLevel", 499, ["Sub account set up and branding", "1 pipeline and custom fields", "1 funnel or landing page", "5 core automations", "Calendar and phone set up", "Recorded training"], False),
+    ("quickstart", "Quick start", "For businesses with no system yet", 499, ["Sub account set up and branding", "1 pipeline and custom fields", "1 funnel or landing page", "5 core automations", "Calendar and phone set up", "Recorded training"], False),
     ("growth", "Growth system", "A complete lead to client system", 689, ["Everything in Quick start", "Customer journey mapping", "Up to 3 funnels or a website", "20+ automations and nurture", "Conversation AI", "Reputation and reporting", "30 days of support"], True),
     ("agency", "Agency and SaaS", "For agencies scaling with white label", 876, ["Agency account architecture", "SaaS mode and Stripe rebilling", "Custom niche snapshot", "Client onboarding automation", "Custom domain and app branding", "60 days of priority support"], False)]:
     lis = "".join(f'<li><i class="ph-fill ph-check-circle"></i>{x}</li>' for x in items)
@@ -292,21 +292,21 @@ MONTHLY = '''<div class="plans">
 </div>'''
 
 page("pricing.html", "Pricing · Vix Assist",
- "Clear prices for real estate GoHighLevel growth systems: monthly plans, fixed price builds, and quotes for websites.",
+ "Clear prices for real estate customer systems: monthly plans, fixed price builds, and quotes for websites.",
  "pricing", "\n".join([
   hero("Pricing", "Clear prices. <em>No surprises.</em>",
        "Monthly growth systems for agents, teams and brokerages, fixed price builds, and quotes for websites. Every price is agreed before any work starts.",
        '<a class="btn btn-p" href="#monthly">Monthly plans</a><a class="btn btn-g" href="#builds">One off builds</a>'),
   sec(head2("Monthly", "Systems that win and keep clients, <em>run for you every month.</em>", "Every plan starts with a free revenue audit. Prices in USD. Cancel any month.") + MONTHLY +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Everything built stays in your account.</p>', "monthly", "padding-top:0;border-top:0"),
-  sec(head2("One off builds", "A full GoHighLevel build <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
+  sec(head2("One off builds", "The whole system built <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
       '''<div class="pctl rv"><div class="discount-banner" data-discount-banner hidden><span class="discount-pill" data-discount-percent></span><span data-discount-label></span></div><label class="currency-picker">Show prices in<select id="currency-select" aria-describedby="currency-note"></select></label></div>''' +
       '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Paystack, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
   sec(head2("Websites", "A website that matches <em>the system behind it.</em>") + '<div class="extras">' +
-      f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired to GoHighLevel</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
+      f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired into your system</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
       f'<a class="ex rv" href="{DESIGN}/" target="_blank" rel="noopener"><span><b>E-commerce and home service websites</b><span>30 templates to start from</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a></div>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
-    ("Is the GoHighLevel subscription included?", "No. You pay HighLevel directly for your own account, so you always own it. My prices cover building, running and improving your system."),
+    ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. My prices cover building, running and improving the system on top of it."),
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
     ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
@@ -316,23 +316,23 @@ page("pricing.html", "Pricing · Vix Assist",
 
 # ---------------------------------------------------------------- About
 page("about.html", "About · Vix Assist",
- "Vix Assist is run by Promise Felix, who builds and runs GoHighLevel growth systems that help real estate brokers, teams and agents win and keep more clients.",
+ "Vix Assist is run by Promise Felix, who builds and runs the customer systems that help real estate brokers, teams and agents win and keep more clients.",
  "about", "\n".join([
   hero("About", "I'm Promise. I help real estate teams <em>keep the clients they already paid for.</em>",
-       "Vix Assist builds and runs the GoHighLevel systems that answer every lead in seconds, follow up until they are ready, and keep past clients coming back with referrals.",
+       "Vix Assist builds and runs the systems that answer every lead in seconds, follow up until they are ready, and keep past clients coming back with referrals.",
        BOOK + f'<a class="btn btn-g" href="{LINKEDIN}" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>LinkedIn</a>'),
-  sec('<div class="grid2"><div class="prose rv"><h2>Why this exists</h2><p>Most agents do not have a lead problem. They have a follow up problem. A buyer enquires at night and the first agent to reply wins them. A seller who is six months away gets forgotten. A happy client from two years ago uses someone else, simply because nobody stayed in touch.</p><p>GoHighLevel can fix all of that, but only when it is built properly and looked after every week. That is the job I do, so brokers and agents can focus on showings, negotiations and closings.</p></div>'
+  sec('<div class="grid2"><div class="prose rv"><h2>Why this exists</h2><p>Most agents do not have a lead problem. They have a follow up problem. A buyer enquires at night and the first agent to reply wins them. A seller who is six months away gets forgotten. A happy client from two years ago uses someone else, simply because nobody stayed in touch.</p><p>All of that is fixable, but only with a system built properly and looked after every week. That is the job I do, so brokers and agents can focus on showings, negotiations and closings.</p></div>'
       '<div class="tlist rv"><div class="ti"><i class="ph-fill ph-seal-check" aria-hidden="true"></i><span><b>Fixed price first</b>You know the full cost before any work starts.</span></div><div class="ti"><i class="ph-fill ph-key" aria-hidden="true"></i><span><b>You own everything</b>Your account, data and campaigns stay yours.</span></div><div class="ti"><i class="ph-fill ph-video" aria-hidden="true"></i><span><b>Documented and recorded</b>Every system comes with walkthrough videos and written notes.</span></div><div class="ti"><i class="ph-fill ph-chat-circle-text" aria-hidden="true"></i><span><b>Direct access</b>You talk to the person building your system, on WhatsApp, email or video call.</span></div></div></div>', style="padding-top:0;border-top:0"),
   sec('<div class="prose rv"><h2>Honest by design</h2><p>Vix Assist is a young business, so you will not find fake reviews or borrowed client logos here. Instead, the work is shown openly on this website, every price is fixed up front, and you can follow every task in your own client dashboard.</p><p>I work remotely with brokers, teams, agents and investors anywhere in the world, across time zones, in English. Email <a href="mailto:support@vixassist.com">support@vixassist.com</a>, message me on <a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp</a>, or <a href="book.html">book a call</a>.</p></div>'),
  ]))
 
 # ---------------------------------------------------------------- Reviews
-REVIEW_OPTS = "".join(f'<option value="{k}">{v}</option>' for k, v in [('call', 'Strategy call'), ('ghl', 'GoHighLevel setup'), ('automation', 'Follow-up automation'), ('website', 'Website design'), ('support', 'Ongoing support'), ('onboarding', 'Onboarding and payments'), ('site', 'This website (design and ease of use)'), ('other', 'Other')])
+REVIEW_OPTS = "".join(f'<option value="{k}">{v}</option>' for k, v in [('call', 'Strategy call'), ('ghl', 'System setup'), ('automation', 'Follow-up automation'), ('website', 'Website design'), ('support', 'Ongoing support'), ('onboarding', 'Onboarding and payments'), ('site', 'This website (design and ease of use)'), ('other', 'Other')])
 page("reviews.html", "Client Reviews · Vix Assist",
- "Honest reviews and comments from Vix Assist clients about strategy calls, GoHighLevel setups, follow-up automation and websites. Every review comes from a real client.",
+ "Honest reviews and comments from Vix Assist clients about strategy calls, system builds, follow-up automation and websites. Every review comes from a real client.",
  "reviews", "\n".join([
   hero("Client reviews", "What working with Vix Assist <em>is really like.</em>",
-       "Every review here is written by a real person about a real experience: a strategy call, a GoHighLevel build, a website or ongoing support. Nothing is edited, and anyone can join the conversation in the comments.",
+       "Every review here is written by a real person about a real experience: a strategy call, a system build, a website or ongoing support. Nothing is edited, and anyone can join the conversation in the comments.",
        '<a class="btn btn-p" href="#write">Write a review <i class="ph ph-pencil-simple" aria-hidden="true"></i></a><a class="btn btn-g" href="#all">Read reviews</a>'),
   sec('<div class="rvw-top"><div><div class="rvw-sum rv" id="rvw-sum"><p class="rvw-sumtxt">Loading reviews…</p></div>'
       '<ul class="checks rv" style="margin-top:24px"><li><i class="ph-fill ph-check-circle"></i><span><b>Real clients only.</b> Reviews are checked before they go live, so spam and fake reviews never appear.</span></li><li><i class="ph-fill ph-check-circle"></i><span><b>Verified badges</b> show reviews written by clients logged in to their Vix Assist dashboard.</span></li><li><i class="ph-fill ph-check-circle"></i><span><b>Never edited.</b> Good or bad, reviews are published as written. I reply to every one.</span></li></ul>'
@@ -460,7 +460,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
  ]), extra_js='\n<script src="offer.js?v=2" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim it", "#claim")))
 
 # ---------------------------------------------------------------- Real estate
-RE_CONSOLE = '''<div class="c3d"><div class="console" id="console" aria-label="Example real estate GoHighLevel pipeline being managed" role="img">
+RE_CONSOLE = '''<div class="c3d"><div class="console" id="console" aria-label="Example real estate pipeline being managed" role="img">
   <div class="c-top"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.yourcrm.com / buyer and seller pipeline</span><span class="live">Live demo</span></div>
   <div class="c-body">
     <div class="c-side" aria-hidden="true"><span><i class="ph ph-squares-four"></i>Dashboard</span><span><i class="ph ph-chats-circle"></i>Conversations</span><span><i class="ph ph-calendar-check"></i>Showings</span><span><i class="ph ph-address-book"></i>Contacts</span><span class="on"><i class="ph ph-funnel-simple"></i>Pipeline</span><span><i class="ph ph-tree-structure"></i>Automation</span><span><i class="ph ph-house-line"></i>Listings</span><span><i class="ph ph-star"></i>Reviews</span><span><i class="ph ph-chart-line-up"></i>Lead sources</span></div>
@@ -485,10 +485,10 @@ window.VX_CONSOLE = {
   toasts: [["Lead revival campaign live", "1,240 old leads re-engaged"], ["Open house sign ins synced", "48 contacts tagged and nurtured"], ["A2P 10DLC approved", "US texting is live"], ["Agent round robin on", "Leads shared across 6 agents"], ["Just listed campaign sent", "Past clients and sphere notified"]]
 };
 </script>
-<script src="assist.js?v=7"></script>'''
+<script src="assist.js?v=9"></script>'''
 
 JOURNEY = [
-  ("0:00", "ph-lightning", "A Zillow lead comes in at 9:47pm", "The lead lands in GoHighLevel, tagged by source and assigned to the right agent."),
+  ("0:00", "ph-lightning", "A Zillow lead comes in at 9:47pm", "The lead lands in the system, tagged by source and assigned to the right agent."),
   ("0:09", "ph-chat-text", "They get a text in nine seconds", "A friendly, personal text goes out before they call the next agent on the list."),
   ("2:00", "ph-robot", "The AI qualifies them", "Budget, area, timeline and pre approval, asked politely and saved to the contact."),
   ("4:00", "ph-calendar-check", "A showing is booked", "Straight into the agent's calendar, with the address and notes attached."),
@@ -498,14 +498,14 @@ JOURNEY = [
 ]
 
 page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Brokerages and Investors · Vix Assist",
- "A dedicated GoHighLevel virtual assistant for real estate: every buyer and seller lead answered in seconds, showings booked, old leads revived and reviews collected after closing.",
+ "A dedicated virtual assistant for real estate: every buyer and seller lead answered in seconds, showings booked, old leads revived and reviews collected after closing.",
  "re", "\n".join([
   f'''<section class="hero" aria-labelledby="h1">
   <div class="wrap hero-grid">
     <div>
-      <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · GoHighLevel for real estate</span></span>
+      <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · Customer systems for real estate</span></span>
       <h1 id="h1">Every buyer and seller lead answered in seconds. <em>Booked for a showing.</em></h1>
-      <p class="sub">I build and run the GoHighLevel system behind your team: instant replies to Zillow and portal leads, booked showings, follow up that never stops, and reviews after every closing. You and your agents just show up and sell.</p>
+      <p class="sub">I build and run the system behind your team: instant replies to Zillow and portal leads, booked showings, follow up that never stops, and reviews after every closing. You and your agents just show up and sell.</p>
       <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book a free strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
       <div class="proofline"><span><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Team access, never your password</span><span><i class="ph-fill ph-file-lock" aria-hidden="true"></i>NDA on request</span><span><i class="ph-fill ph-clock" aria-hidden="true"></i>US, Canada and Australia hours</span></div>
     </div>
@@ -517,9 +517,9 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
 <div class="pc rv"><p class="was">Buyers who are not ready yet get forgotten.</p><p class="now">Follow up that never stops</p><p>Long nurture for buyers and sellers who are 3, 6 or 12 months out, so they come back to you.</p></div>
 <div class="pc rv"><p class="was">Thousands of old leads sit untouched in the CRM.</p><p class="now">Your database turned into deals</p><p>Revival campaigns that start conversations with old leads, past clients and your sphere.</p></div>
 </div>''', style="border-top:0"),
-  sec(head2("A lead's journey", "From portal lead to showing, <em>without anyone lifting a finger.</em>", "This is the system I build inside your GoHighLevel. You see every step in your account.", True) +
+  sec(head2("A lead's journey", "From portal lead to showing, <em>without anyone lifting a finger.</em>", "This is the system I build for your team. You see every step of it in your own account.", True) +
       '<ol class="journey">' + "".join(f'<li class="rv"><span class="jt">{t}</span><span class="ji"><i class="ph {ic}" aria-hidden="true"></i></span><div><h3>{h}</h3><p>{p}</p></div></li>' for t, ic, h, p in JOURNEY) + '</ol>', "journey"),
-  sec(head2("What I build and run", "Everything a real estate team needs <em>inside GoHighLevel.</em>") + boxes([
+  sec(head2("What I build and run", "Everything a real estate team needs, <em>in one place.</em>") + boxes([
     ("ph-lightning", "Speed to lead", "Instant text, email and missed call text back for every portal, ad and website lead."),
     ("ph-robot", "Lead qualifying AI", "Conversation AI that asks budget, area, timeline and pre approval, then books the showing."),
     ("ph-calendar-check", "Showings and appointments", "Booking links, agent calendars, confirmations and reminders that cut no shows."),
@@ -545,7 +545,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your clients on my own</b>Every campaign and message is approved by you before it goes live, in your brand and your voice.</span></div>
-<div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>Workflows, contacts and data live in your GoHighLevel. If we stop working together, you keep all of it.</span></div>
+<div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>Workflows, contacts and data live in an account in your own name. If we stop working together, you keep all of it.</span></div>
 <div class="ti rv"><i class="ph-fill ph-chart-bar" aria-hidden="true"></i><span><b>Weekly report and live dashboard</b>Every task and hour in your client dashboard, with a short report every Friday.</span></div>
 </div></div>''' + '''<div class="report static rv" aria-label="Example weekly report for a real estate team"><header><span><b>Weekly report</b><small>Example for a 6 person team</small></span><span class="pill">On track</span></header>
 <div class="rrow"><i class="ph ph-lightning" aria-hidden="true"></i><span>Connected Zillow and Realtor.com leads to instant text and email</span><b>2h</b></div>
@@ -557,14 +557,14 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
   sec(head2("Pricing", "Plans for agents, teams <em>and brokerages.</em>", "Every plan starts with a free account audit. Prices in USD. Cancel any month.", True) + MONTHLY.replace(">For one location getting set up properly<", ">For solo agents getting set up properly<").replace(">Growth VA for busy businesses<", ">For busy teams with steady lead flow<").replace(">For agencies and multi location teams<", ">For brokerages, investors and multi office teams<").replace('href="/#audit"', 'href="#enquire"') +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>One off full builds from $499. See <a class="tlink" href="pricing.html#builds">fixed price builds</a>.</p>'),
   sec(head2("Questions", "Real estate <em>questions.</em>", center=True) + faq([
-    ("I use Follow Up Boss, kvCORE or another CRM. Can you still help?", "Yes. I can move your leads and follow up into GoHighLevel, or connect your lead sources so GoHighLevel handles the speed to lead and nurture while your agents keep the tools they know. The free audit maps the best option."),
-    ("Can you connect Zillow, Realtor.com and my Facebook ads?", "Yes. Portal and ad leads are routed into GoHighLevel, tagged by source and answered instantly. Exact steps depend on how each portal sends leads, which I check during the audit."),
+    ("I use Follow Up Boss, kvCORE or another CRM. Can you still help?", "Yes. I can move your leads and follow up into the new system, or leave your CRM where it is and connect your lead sources so the speed to lead and the nurture run alongside it while your agents keep the tools they know. The free audit maps the best option."),
+    ("Can you connect Zillow, Realtor.com and my Facebook ads?", "Yes. Portal and ad leads are routed into the system, tagged by source and answered instantly. Exact steps depend on how each portal sends leads, which I check during the audit."),
     ("Is texting my leads in the US compliant?", "I register your A2P 10DLC brand and campaign, add opt out handling and quiet hours to every campaign, and only text people who have enquired or opted in. Your compliance rules always come first."),
     ("Will you talk to my clients?", "Only if you want me to. By default I build and manage the system and every message goes out in your name, approved by you. I never contact your clients on my own."),
     ("Do you make cold calls?", "No. I focus on the systems that make sure no lead you already paid for is wasted: instant replies, follow up, booked showings and revival."),
     ("How fast can this be live?", "Speed to lead and showing reminders are usually live within the first week. Nurture, revival and reporting follow in the first month."),
   ])),
-  sec(brief_form("Real estate page", "Real estate GoHighLevel audit request", ["Solo agent", "Real estate team", "Brokerage", "Investor or wholesaler", "Mortgage broker", "Property manager", "Other"], "Get a free real estate <em>account audit.</em>", "Tell me about your team and lead sources. I'll review your GoHighLevel and send a written plan with the first fixes that will bring in more showings.")),
+  sec(brief_form("Real estate page", "Real estate account audit request", ["Solo agent", "Real estate team", "Brokerage", "Investor or wholesaler", "Mortgage broker", "Property manager", "Other"], "Get a free real estate <em>account audit.</em>", "Tell me about your team and lead sources. I'll review how leads are handled today and send a written plan with the first fixes that will bring in more showings.")),
  ]), extra_js=RE_DATA, foot=footer("Never lose another lead <em>to a faster agent.</em>", ("Get a free audit", "#enquire")))
 
 # ---------------------------------------------------------------- Homepage (real estate growth)
@@ -648,10 +648,22 @@ mq = "".join(f"<span><i class=\"ph ph-check-circle\"></i>{m}</span>" for m in MO
 
 
 FEATURE_GROUPS = [
+ ("Bringing them in", "The part that fills the diary. Nobody keeps customers they never got.", [
+   ("ph-magnifying-glass", "Found where they search", "Your business showing up when somebody nearby searches for what you do, with the listing filled in properly and the reviews behind it."),
+   ("ph-video", "Content that pulls", "Short video planned, filmed and posted for you, and every comment or message it earns routed straight into the inbox instead of dying in an app."),
+   ("ph-door-open", "They looked and left", "Someone opens your site, fills in nothing and goes. A day later they get one useful email, not a hard sell, and a reason to come back. Most businesses never send it."),
+   ("ph-target", "Paid ads, only where they pay", "Run when the numbers justify it and stopped when they do not, with the spend and what it returned on the same report."),
+ ]),
+ ("The website itself", "Built, or rebuilt, to hold on to the people marketing brings.", [
+   ("ph-browser", "Built around keeping them", "Not a brochure. A site designed to turn a visit into a booking, a booking into a customer, and a customer into one who comes back."),
+   ("ph-calendar-plus", "Booking on the page", "They book from the page they are already on. No phone call, no form that goes to an inbox nobody reads."),
+   ("ph-chat-circle-dots", "Answered while they are still there", "Chat on the site that replies straight away and keeps the conversation when they leave, so it carries on by text."),
+   ("ph-gauge", "Fast on a phone", "Most of your visitors are on a phone on a bad connection. The site is built for that first."),
+ ]),
  ("The front door", "Nobody waits, and nothing lands where no one is looking.", [
    ("ph-tray", "One inbox for every channel", "Calls, texts, WhatsApp, Instagram, Facebook, web chat and forms in a single thread per customer."),
-   ("ph-phone-incoming", "Missed call text back", "Miss a call and they get a reply in seconds asking if they would like to be booked in.", "speed-to-lead"),
-   ("ph-robot", "After-hours AI answering", "Answers the common questions at 11pm, books the easy ones, and flags the rest for you.", "gohighlevel-ai-employee"),
+   ("ph-phone-incoming", "Missed call text back", "Miss a call and they get a reply in seconds asking if they would like to be booked in."),
+   ("ph-robot", "After-hours answering", "Answers the common questions at 11pm, books the easy ones, and flags the rest for you."),
    ("ph-chats-circle", "Two-way texting", "Real conversations from one place, so nothing lives on someone's personal phone."),
  ]),
  ("Booking", "They book themselves in, and nobody forgets.", [
@@ -664,30 +676,33 @@ FEATURE_GROUPS = [
  ("Their own account", "A reason to come back to you rather than search again.", [
    ("ph-user-circle", "Customer self-service portal", "They log in to see past jobs, invoices, upcoming bookings and rebook in two taps, without phoning you."),
    ("ph-medal", "Points that earn free service", "Every visit, referral or review adds points. At a threshold they earn something real from you. Built to your rules."),
+   ("ph-ticket", "Coupons, bonuses and free extras", "A coupon after a first visit, a bonus at a milestone, something free when it will matter most. Your rules, redeemed properly, and measured so you see what it brought back rather than what it cost."),
    ("ph-repeat", "Memberships and plans", "Turn one-off customers into a monthly plan, with the billing and the reminders running themselves."),
    ("ph-gift", "Gift cards and vouchers", "Sell a voucher, send a goodwill credit after a problem, and have it redeem properly."),
    ("ph-share-network", "Referral programme", "They refer a friend, both get something, and you can see exactly who sent whom."),
  ]),
  ("Staying in touch", "The part almost every business skips.", [
+   ("ph-chart-donut", "What they actually buy", "What each customer buys, how often, what they spend and when they go quiet. That is what decides who gets which newsletter and which offer, instead of sending everyone the same thing."),
    ("ph-newspaper", "Newsletters", "A regular email your customers actually open, written in your voice, sent without you remembering."),
    ("ph-megaphone", "Campaigns and segments", "Send the right offer to the right group: first-timers, lapsed, big spenders, one service, one area."),
+   ("ph-lightbulb", "Telling them what they are missing", "Every business does things its customers never find out about: the guarantee, the service nobody mentions, the thing you do better than anyone nearby. Those reach them, at the moment they matter."),
    ("ph-wrench", "Service and renewal reminders", "Due for a service, a check-up, a refill or a renewal, and they hear from you before they think to look elsewhere."),
    ("ph-cake", "Birthdays and anniversaries", "A message on the day they became a customer, or on their birthday, with something small attached."),
-   ("ph-arrows-clockwise", "Win-back campaigns", "Quiet for six months? A campaign that restarts the conversation without sounding desperate.", "database-reactivation"),
+   ("ph-arrows-clockwise", "Win-back campaigns", "Quiet for six months? A campaign that restarts the conversation without sounding desperate."),
    ("ph-star", "Reviews and feedback", "Review asks at the right moment, and a private feedback question first so an unhappy customer reaches you, not Google."),
  ]),
  ("Under the bonnet", "The unglamorous parts that make the rest work.", [
    ("ph-identification-card", "One customer record", "Every job, message, invoice, review and visit on one timeline, so whoever picks up knows the history."),
    ("ph-chart-line-up", "Reporting that means something", "Reply time, messages answered, repeat rate, customers brought back, and revenue per customer."),
-   ("ph-shield-check", "Texting compliance", "Opt-outs, quiet hours and the registration texting needs, handled properly in the US and the UK.", "a2p-10dlc-gohighlevel"),
-   ("ph-flow-arrow", "Automations built around you", "The sequences above, wired to the way your business actually runs.", "gohighlevel-workflows"),
-   ("ph-headset", "Someone who keeps it running", "A specialist who watches it every month, fixes what breaks and improves what is working.", "gohighlevel-virtual-assistant"),
+   ("ph-shield-check", "Texting compliance", "Opt-outs, quiet hours and the registration texting needs, handled properly in the US and the UK."),
+   ("ph-flow-arrow", "Automations built around you", "The sequences above, wired to the way your business actually runs."),
+   ("ph-headset", "Someone who keeps it running", "A specialist who watches it every month, fixes what breaks and improves what is working."),
  ]),
 ]
 GROUPS = "".join(
   f'<h3 class="grp"><span>{name}</span><em>{blurb}</em></h3>' + boxes(items)
   for name, blurb, items in FEATURE_GROUPS
-) + '<p style="margin-top:28px"><a class="btn btn-g" href="gohighlevel-guides">Read our guides <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
+) + '<p style="margin-top:28px"><a class="btn btn-g" href="book.html">Talk it through on a call <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
 
 
 FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
@@ -781,17 +796,52 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">
 </div></div>
 </div></section>'''
 
-SYSTEM = sec(head2("The system", "All three, <em>in one place.</em>", "One system inside your own account. We build it, run it and improve it every month. You own it.", True) + boxes([
+PILLARS = sec(head2("What we do",
+    "Three things. <em>In that order.</em>",
+    "Bring customers in. Build the place they land. Keep them once they are yours. Most businesses pay for the first and never do the other two, which is why the first one never pays for itself.", True)
+  + '''<div class="eco">
+<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Bring them in</h3><p>Being found when somebody searches, short video that actually gets watched, ads only where the numbers justify them, and a follow-up for every visitor who looked and left.</p><a class="ec-more" href="#marketing">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; Build the website</h3><p>New, or a rebuild of what you have, designed to turn a visit into a booking rather than just look tidy. Booking, chat and the whole system wired into the page.</p><a class="ec-more" href="#websites">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; Keep the customers</h3><p>The management system behind it: every message answered, every booking reminded, every customer remembered, and a reason to come back before they think to look elsewhere.</p><a class="ec-more" href="#system">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+</div>''', "what-we-do")
+
+MARKETING = sec(head2("One &middot; Bringing them in",
+    "Customers for the website, <em>not just traffic.</em>",
+    "Getting found, getting watched, and following up with the people who were already interested enough to visit.", True) + boxes([
+  ("ph-magnifying-glass", "Found where they are searching", "Your business showing up for the searches that end in a booking, with the map listing filled in properly and the reviews behind it. The free channel most businesses leave half-built."),
+  ("ph-video", "Short video that gets watched", "Planned, filmed and posted for you, and every comment, DM or message it earns routed into the same inbox as everything else instead of dying inside an app."),
+  ("ph-door-open", "The visitor who looked and left", "Most people open a website, fill in nothing and go. They get one genuinely useful email a day later, not a hard sell, and a reason to come back. Almost nobody sends it, which is why it works."),
+  ("ph-target", "Paid ads, only where they pay", "Run when the numbers justify them and switched off when they do not, with the spend and what it returned on the same monthly report as everything else."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>We will tell you if marketing is not your problem. If people are already contacting you and going quiet, spending more to get more of them is the expensive way to stay where you are.</p>', "marketing")
+
+WEBSITES = sec(head2("Two &middot; The website",
+    "Built to keep them, <em>not just to look right.</em>",
+    "A new site, or a rebuild of the one you have, designed around the thing that actually pays: a visit becoming a booking, and a booking becoming a customer who comes back.", True) + boxes([
+  ("ph-browser", "Built around retention", "Not a brochure with your logo on it. Every page has one job, and the job is getting the next step taken while they are still interested."),
+  ("ph-calendar-plus", "They book from the page", "No phone call, no contact form landing in an inbox nobody checks. They pick a slot that is genuinely free and it appears in your calendar."),
+  ("ph-chat-circle-dots", "Answered while they are still there", "Chat on the site that replies straight away, and keeps the thread when they close the tab so the conversation carries on by text."),
+  ("ph-gauge", "Fast on a bad phone connection", "Most of your visitors are on a phone, outside, in a hurry. The site is built for that first and the desktop version follows."),
+  ("ph-arrows-clockwise", "Rebuilds, not rewrites", "If what you have works, we keep it and fix what is losing people. You will get told which of the two it is before any money changes hands."),
+  ("ph-plugs", "Wired into the system", "The website, the booking, the inbox and the customer records are one thing, not four things that need a person copying between them."),
+]), "websites")
+
+SYSTEM = sec(head2("Three &middot; The customer system",
+    "Every customer remembered, <em>automatically.</em>",
+    "The management system behind the website, built inside your own account. We build it, run it and improve it every month. You own it.", True) + boxes([
   ("ph-door-open", "The Front Door", "Every call, text, WhatsApp, DM and form in one inbox. Missed calls texted back in seconds. Answered out of hours."),
   ("ph-arrows-clockwise", "The Follow-Through", "Confirmations, reminders, on-my-way texts, a check-in after the job and a review asked at the right moment."),
-  ("ph-heart", "The Memory", "Every customer's history in one place. Quiet ones brought back, happy ones asked to refer, nobody forgotten."),
+  ("ph-heart", "The Memory", "What each customer buys and when they go quiet. Quiet ones brought back with an offer that fits, happy ones asked to refer, nobody forgotten."),
 ]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Every month you get five numbers: reply time, messages answered, new reviews, repeat customers and customers brought back.</p>', "system")
+
 
 
 page("index.html", "Vix Assist · Customer Support and Management Systems That Keep Customers",
  "Every call, message and enquiry answered in seconds, every quote chased, every customer remembered. Customer support and management systems built and run inside your own account.",
  "home", "\n".join([
   FLIP_HERO,
+  PILLARS,
+  MARKETING,
+  WEBSITES,
   SYSTEM,
   FILM_SECTION,
   sec(head2("The number", "What is it <em>costing you?</em>", "Your figures, not ours. See what the gaps may be leaving on the table every year.", True) + LEAK, "leak"),
@@ -818,7 +868,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
 <div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review and referral request after every job</span><b>Live</b></div>
 <p class="rnote">Example report · Next month: win-back campaign for quiet customers and the first newsletter.</p></div></div>'''),
   sec(head2("Pricing", "Less than the value of <em>one customer a month.</em>", "Every plan starts with a free revenue audit. Prices in USD. No long contracts.", True) + MONTHLY +
-      '<div class="extras"><div class="ex rv"><span><b>One off build or rescue</b><span>A full GoHighLevel build or repair, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Revenue audit</b><span>Written review and action plan</span></span><span class="p">Free</span></div></div>' +
+      '<div class="extras"><div class="ex rv"><span><b>One off build or rescue</b><span>The whole system built or repaired, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Revenue audit</b><span>Written review and action plan</span></span><span class="p">Free</span></div></div>' +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Cancel any month. Everything built stays in your account.</p>', "pricing"),
   '<section id="client-reviews" data-reviews-home hidden><div class="wrap">' + head2("Client reviews", "What clients <em>say.</em>", center=True) + '<p class="rvw-home-avg" data-avg></p><div class="rvw-grid" data-cards style="margin-top:32px"></div><p style="text-align:center;margin-top:28px"><a class="btn btn-g" href="reviews.html">Read all reviews and comments <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div></section>',
   sec(head2("Questions", "Before you <em>decide.</em>", center=True) + faq([
@@ -831,5 +881,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>'),
+ ]), extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>'),
  foot=footer())

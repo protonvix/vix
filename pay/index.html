@@ -199,7 +199,7 @@
   if (pk) {
     VX.api("pay/package?p=" + encodeURIComponent(pk)).then(function (d) {
       var p = d.package;
-      $("pkg-name").innerHTML = VX.esc(p.name).replace("GoHighLevel ", "GoHighLevel <em>") + "</em>";
+      $("pkg-name").innerHTML = VX.esc(p.name).replace(/ (\S+)$/, " <em>$1</em>");
       $("pkg-feats").innerHTML = p.features.map(function (f) { return '<li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>' + VX.esc(f) + "</li>"; }).join("");
       $("pkg-total").textContent = VX.money(p.amount, p.currency);
       $("pkg-was").textContent = "($" + (p.usd % 1 ? p.usd.toFixed(2) : p.usd) + " after " + p.discount + "% founding-client discount, was $" + p.usdList + ")";
