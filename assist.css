@@ -972,7 +972,9 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 .fs p{max-width:46ch}
 .fs h3{max-width:20ch}
 @media (max-width:620px){
-  .film{aspect-ratio:auto;min-height:420px}
+  /* The old step-through panel needed a floor of 420px. The real video that
+     replaced it does not, and with the 16/9 below the floor drove the WIDTH
+     from the forced height: 747px of film inside a 358px dialog on a phone. */
   .fs h3{font-size:24px}
 }
 
