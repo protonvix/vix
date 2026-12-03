@@ -22,10 +22,10 @@ is the only one that slows down.
 |---|---|---|---|
 | **s1** | 6.0s | "Every business leaks customers. The missed call. The quote nobody chased. Never heard from again." | under 5.8s |
 | **s2** | 5.0s | "And almost none of them tell you. They don't complain. They just go." | under 4.8s |
-| **s3** | 6.0s | "So we build one front door. Calls, WhatsApp, messages, web chat and forms, all landing in one inbox." | under 5.8s |
+| **s3** | 6.0s | "So we build one front door. Every one of them lands in the same inbox." | under 5.8s |
 | **s4** | 6.0s | "Every one answered in about nine seconds. Day or night. Even when you're mid job." | under 5.8s |
 | **s5** | 6.0s | "They book themselves in. Straight into your calendar, with the reminders already set." | under 5.8s |
-| **s6** | 5.0s | "And then they're remembered. Month three, month six, month eleven, until they come back." | under 4.8s |
+| **s6** | 5.0s | "And then they're remembered, right up until they come back." | under 4.8s |
 | **s7** | 6.0s | "Vix Assist. Customer support and management systems. Built by Promise." | under 5.8s |
 
 Short beat of silence before and after each line — don't clip your own first
