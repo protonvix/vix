@@ -1,6 +1,6 @@
 /* Service picker.
-   Ten seconds into a visit, once the reader has actually started moving down
-   the page, ask the one question that routes them: what are you here for?
+   Three seconds into a visit, once the reader has actually started moving
+   down the page, ask the one question that routes them: what are you here for?
    Picking a service opens a short form carrying that choice, then sends them
    to that page. Closing the list offers the same form, more gently.
 
@@ -10,7 +10,7 @@
   "use strict";
 
   var KEY = "vix-picker";
-  var DELAY = 10000;          // ten seconds of attention, not ten of wall clock
+  var DELAY = 3000;           // three seconds of attention, not three of wall clock
   var SCROLL_MIN = 120;       // and they have to have moved
 
   // Don't interrupt someone mid-transaction.
@@ -208,8 +208,18 @@
   /* ---------- when to ask ---------- */
   var onPage = 0, scrolled = 0, fired = false, tick = null;
 
+  /* Something else already has their attention: the chat, the promo, the
+     tour, the open menu. Three seconds in, the chat is the common one — a
+     visitor who taps it straight away is mid-conversation when the timer
+     comes up. Wait rather than cancel: the moment they are free, we ask. */
+  function busy() {
+    return !!document.querySelector(
+      ".vx-is-open, .promo.open, .tour-ov.open, .menu-open .mpanel, dialog[open]"
+    ) || document.documentElement.classList.contains("menu-open");
+  }
+
   function maybe() {
-    if (fired || onPage < DELAY || scrolled < SCROLL_MIN) return;
+    if (fired || onPage < DELAY || scrolled < SCROLL_MIN || busy()) return;
     fired = true;
     clearInterval(tick);
     window.removeEventListener("scroll", onScroll);

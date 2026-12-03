@@ -109,7 +109,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>{extra}
 <script src="chatbot.js?v=13" defer></script>
-<script src="/picker.js?v=2" defer></script>
+<script src="/picker.js?v=3" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>
