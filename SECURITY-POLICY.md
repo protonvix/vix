@@ -143,6 +143,46 @@ Said plainly, so it is never mistaken for more than it is:
 
 ---
 
+## 9. The repository is not the website
+
+Learned the hard way on 3 December 2026. Both sites published their whole
+repository, so every file merged was public the moment it landed: the site
+builder, `CLAUDE.md`, this policy, and a committed crash log. An
+`.assetsignore` file listed what should not be published, but it was a
+Cloudflare Workers file and the sites run on Pages, which never reads it. The
+protection had never worked, and nothing said so.
+
+The rules that follow from it:
+
+1. **Publishing is by allowlist, never by blocklist.** `tools/publish.mjs`
+   assembles `dist/` from a named list. A file is private until something
+   explicitly says it is public, so the next directory added is safe by
+   default rather than public by accident.
+2. **Never copy `functions/` into the published directory.** Cloudflare Pages
+   compiles it from the repository root. A copy inside `dist/` would be served
+   as plain JavaScript and publish the API source.
+3. **Check the live site, not the configuration.** A config file that claims to
+   exclude something proves nothing. Fetch the paths and read what comes back.
+   That is how this was found, and a passing check is not evidence.
+4. **A claim in the interface is a claim in the policy.** If a form tells
+   someone where their details go, that sentence must match what the code
+   actually does, and must agree with the privacy policy. Check the handler,
+   not the intention.
+
+### Where each site stands
+
+- **vixassist.com** (`protonvix/vix`): `tools/publish.mjs` is written and the
+  built directory verified. It takes effect once the Pages project's build
+  output directory is pointed at `dist`. Until then `_redirects` blocks the
+  source paths, which is a patch, not the fix.
+- **design.vixassist.com** (`protonvix/privix`): `_redirects` blocks the source
+  paths. The allowlist publisher is still to be built here, so this site is on
+  the patch alone.
+
+Neither line is a promise that the work is finished. They say what is true
+today, and both should read "publishing by allowlist" before this section is
+considered closed.
+
 ## Scan log
 
 | Date | What was scanned | Result |

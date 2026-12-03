@@ -431,7 +431,7 @@ p { margin: 0 0 1em; }
 .vx-quick button { flex: none; font: inherit; font-size: .8rem; font-weight: 600; color: var(--primary-600); background: rgba(79, 124, 255, .08); border: 1px solid rgba(79, 124, 255, .25); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .vx-quick button:hover { background: rgba(79, 124, 255, .16); }
 .vx-form { display: flex; gap: 8px; padding: 10px 12px; background: #fff; }
-.vx-form input { flex: 1; min-width: 0; font: inherit; font-size: .95rem; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-alt); color: var(--text); }
+.vx-form input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-alt); color: var(--text); }
 .vx-form input:focus { outline: none; border-color: var(--primary); background: #fff; }
 .vx-form button { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--primary); cursor: pointer; display: grid; place-items: center; }
 .vx-form button svg { width: 18px; height: 18px; fill: #fff; }

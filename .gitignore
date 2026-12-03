@@ -30,3 +30,9 @@ brag-output/work/*.png
 #   python3 film-src/audio/make_bed.py      -> bed.wav
 #   python3 brag-output/work/make_music.py  -> score.wav
 *.wav
+
+# The assembled site. Rebuilt by tools/publish.mjs on every deploy.
+dist/
+
+# HyperFrames render output: the kept master is film-src/how-it-works-vo.mp4
+film-src/renders/

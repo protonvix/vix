@@ -4,14 +4,14 @@
    "how does that work?". Those follow-ups carry almost no keywords, so
    this checks the assistant reads them against what it just answered.
 
-   Run it:
-     cd <repo root> && python3 -m http.server 8791 &
+   Run it (no server needed; serve.cjs fulfils requests from disk):
      node tools/test/chatbot-followups.cjs
 
    Each conversation is a list of [message, word the answer must contain].
    Every conversation starts from a fresh chat. */
 
 const { chromium, devices } = require('playwright');
+const { serve, ORIGIN } = require('./serve.cjs');
 
 const CONVERSATIONS = [
   [
@@ -56,11 +56,11 @@ const CONVERSATIONS = [
 
   for (const convo of CONVERSATIONS) {
     const c = await b.newContext({ ...devices['iPhone 13'] });
-    await c.route(/googleapis|gstatic|unpkg/, r => r.abort());
+    const { root } = await serve(c);
     const p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(() => { try { localStorage.setItem('vx_promo', '1'); } catch (e) {} });
-    await p.goto('http://localhost:8791/index.html', { waitUntil: 'domcontentloaded' });
+    await p.addInitScript(() => { try { localStorage.setItem('vx_promo', '1'); localStorage.setItem('vix-picker', '1'); } catch (e) {} });
+    await p.goto(ORIGIN + '/index.html', { waitUntil: 'domcontentloaded' });
     await p.waitForTimeout(1000);
     await p.click('.vx-chat-btn');
     await p.waitForTimeout(350);

@@ -58,3 +58,71 @@
     b.addEventListener("click", function () { openPromo(b); });
   });
 })();
+
+/* The film in the page, which starts itself when you scroll to it.
+
+   Browsers refuse to start a video with sound unless a person asked for it,
+   so this starts muted and says so. One tap turns the sound on. The film
+   carries its own words on screen, so it still reads silent.
+
+   It pauses when it leaves the screen, so it is never playing to nobody and
+   never two films at once. */
+(function () {
+  "use strict";
+  var v = document.querySelector("[data-film-auto]");
+  if (!v || !("IntersectionObserver" in window)) return;
+
+  var box = v.closest(".film"),
+      btn = box && box.querySelector("[data-film-sound]"),
+      wanted = false,     // has a person asked for the sound?
+      touched = false;    // have they taken the controls themselves?
+
+  // Someone who asked for less motion, or is paying for data, gets the poster
+  // and the play button, not a film that starts on its own.
+  var still = (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+              (navigator.connection && navigator.connection.saveData === true);
+
+  function label(on) {
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.querySelector("i").className = "ph-fill " + (on ? "ph-speaker-simple-high" : "ph-speaker-simple-x");
+    btn.querySelector("span").textContent = on ? "Sound on" : "Tap for sound";
+  }
+
+  if (btn) {
+    btn.addEventListener("click", function () {
+      wanted = !wanted;
+      v.muted = !wanted;
+      label(wanted);
+      if (wanted && v.paused) { try { v.play(); } catch (e) {} }
+    });
+  }
+
+  /* Once they work the controls themselves, stop second-guessing them.
+     Watching for play/pause events would not do: the browser fires those for
+     our own play() call too, and marks them trusted, so the film would stand
+     itself down the moment it started. Watch for the hand instead. */
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    v.addEventListener(ev, function () { touched = true; });
+  });
+
+  /* "On screen enough to watch": half the film showing, or enough of it to
+     fill half the window when the film is taller than the window is. A bare
+     ratio alone strands anyone on a short screen. */
+  function enough(en) {
+    var shown = en.intersectionRect.height;
+    return en.intersectionRatio >= 0.5 || shown >= window.innerHeight * 0.5;
+  }
+
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (still || touched) return;
+      if (en.isIntersecting && enough(en)) {
+        var r = v.play();
+        if (r && r.catch) r.catch(function () {});   // a refusal is fine; the poster stays
+      } else if (!v.paused) {
+        try { v.pause(); } catch (e) {}
+      }
+    });
+  }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(v);
+})();

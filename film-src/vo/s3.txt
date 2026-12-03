@@ -1,1 +1,1 @@
-So we build one front door. Calls, WhatsApp, messages, web chat and forms, all landing in one inbox.
+So we build one front door. Every one of them lands in the same inbox.

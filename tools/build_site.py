@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "15"  # bump to bust caches for assist.css / site.js
+V = "23"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -67,7 +67,6 @@ def nav(cur=""):
     <a href="/#system">The system</a>
     <a href="/#work">See the work</a>
     <a href="/#leak">What it costs you</a>
-    <a href="real-estate.html"{c("re")}>Real estate</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
     <a href="gohighlevel-guides"{c("guides")}>Guides</a>
     <a href="{DESIGN}/" target="_blank" rel="noopener">Websites <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
@@ -80,7 +79,6 @@ def nav(cur=""):
   <a href="/#system">The system</a>
   <a href="/#leak">What it costs you</a>
   <a href="/#work">See the work</a>
-  <a href="real-estate.html">Real estate</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -99,7 +97,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
-      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
+      <div><h4>The system</h4><a href="/#system">Front Door, Follow-Through, Memory</a><a href="/#leak">What it is costing you</a><a href="/#ecosystem">What we build</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok promotion</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a><a href="gohighlevel-guides">GoHighLevel guides</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -111,6 +109,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>{extra}
 <script src="chatbot.js?v=13" defer></script>
+<script src="/picker.js?v=3" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
 </html>
@@ -396,8 +395,8 @@ page("gohighlevel-guides.html", "GoHighLevel Guides: Setup, Pipelines, Workflows
 
 # ---------------------------------------------------------------- Policies
 POL = [
- ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "2 December 2026"),
- ("privacy", "Privacy policy", "What personal information Vix Assist collects, why, and the choices you have."),
+ ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "3 December 2026"),
+ ("privacy", "Privacy policy", "What personal information Vix Assist collects, why, and the choices you have.", "3 December 2026"),
  ("payment", "Payment policy", "How quotes, invoices, payment plans and payment methods work."),
  ("delivery", "Delivery policy", "How and when work is delivered, and what happens at handover."),
  ("refund", "Refund policy", "When refunds apply, how to ask for one, and how long it takes."),
@@ -727,12 +726,31 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
 
-FILM = ('<div class="film" id="film">'
-  '<video id="film-video" controls playsinline preload="none" width="1920" height="1080" '
-  'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
-  '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
-  'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
-  '</video></div>')
+def film(vid, autoplay=False):
+    """The whiteboard film. autoplay=True is the one in the page, which starts
+       itself when it is scrolled to; the modal copy waits to be asked."""
+    extra = ' data-film-auto muted preload="metadata"' if autoplay else ' preload="none"'
+    return ('<div class="film' + (' film-auto' if autoplay else '') + '" id="' + vid + '-box">'
+      '<video id="' + vid + '" controls playsinline width="1920" height="1080"' + extra + ' '
+      'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
+      '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
+      'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
+      '</video>'
+      + ('<button class="film-sound" type="button" data-film-sound aria-pressed="false">'
+         '<i class="ph-fill ph-speaker-simple-x" aria-hidden="true"></i>'
+         '<span>Tap for sound</span></button>' if autoplay else '')
+      + '</div>')
+
+FILM = film("film-video")
+
+# The film in the page itself. Browsers will not start a video with sound
+# without a click, so it starts muted and says plainly how to turn the sound
+# on. The whiteboard carries its own words on screen, so it still reads with
+# the sound off.
+FILM_SECTION = sec(head2("How it works",
+    "Forty seconds. <em>Then you will get it.</em>",
+    "Where businesses lose customers they already have, and what we put in place to stop it.", True)
+  + film("film-inline", True), "how-it-works")
 
 PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-h" hidden><div class="promo-box">'
   '<div class="promo-head"><div><h2 id="promo-h">How it works</h2>'
@@ -775,6 +793,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
  "home", "\n".join([
   FLIP_HERO,
   SYSTEM,
+  FILM_SECTION,
   sec(head2("The number", "What is it <em>costing you?</em>", "Your figures, not ours. See what the gaps may be leaving on the table every year.", True) + LEAK, "leak"),
   WORK,
   FLIP_BANNER,
@@ -812,5 +831,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=2" defer></script>'),
+ ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>'),
  foot=footer())

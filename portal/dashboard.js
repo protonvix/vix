@@ -116,6 +116,13 @@
     html += '<section class="card c12 help" id="sec-reviews"><div><h2><i class="ph ph-star" aria-hidden="true"></i>How are we doing?</h2><p class="muted">Review each delivery as it arrives, the project as a whole, or how easy our website is to use. Your reviews show a <b>Verified client</b> badge and appear on vixassist.com once approved.</p></div><div class="acts">' +
       (reviewedProject ? '<span class="note ok"><i class="ph-fill ph-check-circle" aria-hidden="true"></i> Project reviewed</span>' : '<button class="btn btn-p" type="button" data-rv-d="" data-rv-t="' + esc(p.title) + '"><i class="ph ph-pencil-simple" aria-hidden="true"></i>Review this project</button>') +
       '<button class="btn btn-g" type="button" data-rv-site><i class="ph ph-browser" aria-hidden="true"></i>Rate our website</button><a class="btn btn-g" href="/reviews.html#all" target="_blank" rel="noopener">Read reviews</a></div></section>';
+    // What else we can run for them. Each goes to that service's own page,
+    // carrying the account so the enquiry arrives already identified.
+    html += '<section class="card c12 help" id="sec-more"><div><h2><i class="ph ph-squares-four" aria-hidden="true"></i>Want us to run more for you?</h2><p class="muted">Add a service to your account. Each one is quoted to your business before anything starts, and nothing changes on what you already have.</p></div><div class="acts">' +
+      '<a class="btn btn-p" href="/real-estate.html?from=portal"><i class="ph ph-buildings" aria-hidden="true"></i>Real estate customer management</a>' +
+      '<a class="btn btn-g" href="/tiktok.html?from=portal"><i class="ph ph-tiktok-logo" aria-hidden="true"></i>TikTok promotion</a>' +
+      '<a class="btn btn-g" href="https://design.vixassist.com/" target="_blank" rel="noopener"><i class="ph ph-browser" aria-hidden="true"></i>A website</a>' +
+      '<a class="btn btn-g" href="/va-services.html?from=portal"><i class="ph ph-user-focus" aria-hidden="true"></i>A virtual assistant</a></div></section>';
     html += '<section class="card c12 help" id="sec-help"><div><h2>Need anything?</h2><p class="muted">Message us here, on WhatsApp or by email. A real person replies.</p></div><div class="acts"><a class="btn btn-wa" href="https://wa.me/447723149573" target="_blank" rel="noopener"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp UK</a><a class="btn btn-g" href="https://wa.me/message/WV3WLO4FC656K" target="_blank" rel="noopener">WhatsApp Nigeria</a><a class="btn btn-g" href="mailto:support@vixassist.com">Email us</a></div></section>';
     return html + "</div>";
   }
