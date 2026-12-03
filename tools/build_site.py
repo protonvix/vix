@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "17"  # bump to bust caches for assist.css / site.js
+V = "20"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -726,12 +726,31 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
 
-FILM = ('<div class="film" id="film">'
-  '<video id="film-video" controls playsinline preload="none" width="1920" height="1080" '
-  'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
-  '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
-  'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
-  '</video></div>')
+def film(vid, autoplay=False):
+    """The whiteboard film. autoplay=True is the one in the page, which starts
+       itself when it is scrolled to; the modal copy waits to be asked."""
+    extra = ' data-film-auto muted preload="metadata"' if autoplay else ' preload="none"'
+    return ('<div class="film' + (' film-auto' if autoplay else '') + '" id="' + vid + '-box">'
+      '<video id="' + vid + '" controls playsinline width="1920" height="1080"' + extra + ' '
+      'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
+      '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
+      'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
+      '</video>'
+      + ('<button class="film-sound" type="button" data-film-sound aria-pressed="false">'
+         '<i class="ph-fill ph-speaker-simple-x" aria-hidden="true"></i>'
+         '<span>Tap for sound</span></button>' if autoplay else '')
+      + '</div>')
+
+FILM = film("film-video")
+
+# The film in the page itself. Browsers will not start a video with sound
+# without a click, so it starts muted and says plainly how to turn the sound
+# on. The whiteboard carries its own words on screen, so it still reads with
+# the sound off.
+FILM_SECTION = sec(head2("How it works",
+    "Forty seconds. <em>Then you will get it.</em>",
+    "Where businesses lose customers they already have, and what we put in place to stop it.", True)
+  + film("film-inline", True), "how-it-works")
 
 PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-h" hidden><div class="promo-box">'
   '<div class="promo-head"><div><h2 id="promo-h">How it works</h2>'
@@ -774,6 +793,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
  "home", "\n".join([
   FLIP_HERO,
   SYSTEM,
+  FILM_SECTION,
   sec(head2("The number", "What is it <em>costing you?</em>", "Your figures, not ours. See what the gaps may be leaving on the table every year.", True) + LEAK, "leak"),
   WORK,
   FLIP_BANNER,
@@ -811,5 +831,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=2" defer></script>'),
+ ]), extra_js=('<script src="assist.js?v=8"></script>\n<script src="work.js?v=2" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>'),
  foot=footer())

@@ -831,6 +831,22 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 
 /* ---------- the film: an animated explainer, no camera needed ---------- */
 .film{position:relative;background:#0C0D0C;border-radius:20px;overflow:hidden;aspect-ratio:16/10;display:flex;flex-direction:column;color:#F4F3EF}
+/* The film in the page. Written as .film.film-auto so it outranks the phone
+   rule further down that gives .film a min-height: with that min-height and an
+   aspect-ratio both in play, the ratio drove the WIDTH from the forced height
+   and the film came out 747px wide inside a 358px column. */
+.film.film-auto{aspect-ratio:16/9;min-height:0;width:100%;max-width:980px;margin:0 auto;background:#FDFBF7;box-shadow:0 40px 90px -50px rgba(17,17,19,.55)}
+/* contain, not cover: this is an explainer with words drawn on it, and cover
+   would crop them off the sides. The box is the film's own paper colour, so
+   there is nothing to see even if the ratios ever drift apart. */
+.film.film-auto video{display:block;width:100%;height:100%;object-fit:contain}
+.film-sound{position:absolute;left:14px;bottom:14px;z-index:2;display:inline-flex;align-items:center;gap:9px;padding:11px 18px 11px 14px;border:0;border-radius:999px;background:rgba(12,13,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#F4F3EF;font:600 14px/20px var(--sans);cursor:pointer;transition:background-color .3s var(--ease),transform .3s var(--ease)}
+.film-sound i{font-size:19px}
+.film-sound:hover{background:rgba(12,13,12,.88);transform:translateY(-1px)}
+.film-sound[aria-pressed="true"]{background:var(--brand);color:#fff}
+/* Sit it clear of the native controls, which the browser draws along the
+   bottom edge whenever they are showing. */
+@media (max-width:760px){.film.film-auto{min-height:0;border-radius:16px}.film-sound{left:10px;bottom:10px;padding:12px 16px 12px 13px}}
 .film-stage{position:relative;flex:1;min-height:0}
 .fs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:clamp(20px,4vw,44px);text-align:center;opacity:0;visibility:hidden;transition:opacity .5s var(--ease)}
 .fs.on{opacity:1;visibility:visible}
