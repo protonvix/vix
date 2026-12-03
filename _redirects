@@ -33,3 +33,10 @@
 # A stray crash log, served 200 until it was deleted. The rule stays so a
 # re-appearance cannot publish it again before anyone notices.
 /server.log  /  301
+
+# Dead code: no built page has loaded home.js since site.js superseded it, and
+# it still carried the supplier's name in an element id. publish.mjs leaves it
+# out of dist/, but Pages serves the repository root, so only this rule makes
+# it actually unreachable. The file can be deleted outright; the rule stays
+# either way, so a re-appearance cannot publish it again.
+/home.js  /  301

@@ -1232,6 +1232,12 @@ const BOOK_DEFAULT = { tz: "Europe/London", days: [1, 2, 3, 4, 5, 6], start: "09
 const OWNER_WA = "+447723149573";
 const BOOK_SERVICES = {
   marketing: { type: "ghl", title: "Getting more customers" },
+  /* The public form now posts system-va / system-build. The old ghl-* keys
+     stay accepted and must not be removed: briefs, projects and reviews
+     already in the database were written with them, and dropping them here
+     would orphan live client records rather than rename them. */
+  "system-va": { type: "ghl", title: "A virtual assistant" },
+  "system-build": { type: "ghl", title: "Customer system setup" },
   "ghl-va": { type: "ghl", title: "A virtual assistant" },
   "ghl-build": { type: "ghl", title: "Customer system setup" },
   "real-estate": { type: "ghl", title: "Customer system for real estate" },
@@ -1747,7 +1753,7 @@ async function portalAssistant(env, req) {
    "Verified client" is only set when the review comes from a logged-in client dashboard session
    (or when the owner confirms it), never from an email address typed into a form. */
 const REVIEW_EXPERIENCES = {
-  call: "Strategy call", ghl: "Customer system setup", automation: "Follow-up automation", website: "Website design",
+  call: "Strategy call", system: "Customer system setup", ghl: "Customer system setup", automation: "Follow-up automation", website: "Website design",
   delivery: "Project delivery", support: "Ongoing support", onboarding: "Onboarding and payments",
   site: "This website (design and ease of use)", other: "Other",
 };
@@ -1796,7 +1802,7 @@ async function reviewCreate(env, req) {
     if (did && !d) return fail(404, "That delivery could not be found.");
     if (pj.reviews && pj.reviews[did || "project"]) return fail(409, "You've already reviewed this " + (did ? "delivery" : "project") + ". Thank you!");
     r.delivery = { projectId: pj.id, deliverableId: did, title: d ? d.title : pj.title };
-    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", ghl: "ghl" }[pj.type] || "other");
+    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", ghl: "system" }[pj.type] || "other");
   }
   if (!r.name) return fail(400, "Please add your name.");
   if (!(rating >= 1 && rating <= 5)) return fail(400, "Please choose a star rating.");

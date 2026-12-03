@@ -65,9 +65,9 @@ def nav(cur=""):
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#marketing">Marketing</a>
-    <a href="/#system">Customer system</a>
-    <a href="/#websites">Websites</a>
+    <a href="/#marketing">Demand generation</a>
+    <a href="/#websites">Conversion</a>
+    <a href="/#system">Retention</a>
     <a href="/#work">See the work</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
   </nav>
@@ -76,11 +76,11 @@ def nav(cur=""):
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#marketing">Marketing</a>
-  <a href="/#system">Customer system</a>
-  <a href="/#websites">Websites</a>
+  <a href="/#marketing">Demand generation</a>
+  <a href="/#websites">Conversion</a>
+  <a href="/#system">Retention and lifecycle</a>
   <a href="/#work">See the work</a>
-  <a href="/#leak">What it costs you</a>
+  <a href="/#leak">Revenue leakage calculator</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -92,7 +92,7 @@ def nav(cur=""):
 </div>
 '''
 
-def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get a free revenue audit", "/#audit")):
+def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get a free funnel audit", "/#audit")):
     return f'''<footer>
   <div class="wrap">
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
@@ -298,7 +298,7 @@ page("pricing.html", "Pricing · Vix Assist",
   hero("Pricing", "Clear prices. <em>No surprises.</em>",
        "Monthly growth systems for agents, teams and brokerages, fixed price builds, and quotes for websites. Every price is agreed before any work starts.",
        '<a class="btn btn-p" href="#monthly">Monthly plans</a><a class="btn btn-g" href="#builds">One off builds</a>'),
-  sec(head2("Monthly", "Systems that win and keep clients, <em>run for you every month.</em>", "Every plan starts with a free revenue audit. Prices in USD. Cancel any month.") + MONTHLY +
+  sec(head2("Monthly", "Systems that win and keep clients, <em>run for you every month.</em>", "Every plan starts with a free funnel audit. Prices in USD. Cancel any month.") + MONTHLY +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Everything built stays in your account.</p>', "monthly", "padding-top:0;border-top:0"),
   sec(head2("One off builds", "The whole system built <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
       '''<div class="pctl rv"><div class="discount-banner" data-discount-banner hidden><span class="discount-pill" data-discount-percent></span><span data-discount-label></span></div><label class="currency-picker">Show prices in<select id="currency-select" aria-describedby="currency-note"></select></label></div>''' +
@@ -311,7 +311,7 @@ page("pricing.html", "Pricing · Vix Assist",
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
     ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
-    ("Monthly plan or one off build?", "If your account needs building from scratch, start with a one off build. If you want the system run and improved every month, choose a monthly plan. The free revenue audit tells you which."),
+    ("Monthly plan or one off build?", "If your account needs building from scratch, start with a one off build. If you want the system run and improved every month, choose a monthly plan. The free funnel audit tells you which."),
   ])),
  ]), extra_js='\n<script src="pricing.js?v=2"></script>')
 
@@ -328,7 +328,7 @@ page("about.html", "About · Vix Assist",
  ]))
 
 # ---------------------------------------------------------------- Reviews
-REVIEW_OPTS = "".join(f'<option value="{k}">{v}</option>' for k, v in [('call', 'Strategy call'), ('ghl', 'System setup'), ('automation', 'Follow-up automation'), ('website', 'Website design'), ('support', 'Ongoing support'), ('onboarding', 'Onboarding and payments'), ('site', 'This website (design and ease of use)'), ('other', 'Other')])
+REVIEW_OPTS = "".join(f'<option value="{k}">{v}</option>' for k, v in [('call', 'Strategy call'), ('system', 'System setup'), ('automation', 'Follow-up automation'), ('website', 'Website design'), ('support', 'Ongoing support'), ('onboarding', 'Onboarding and payments'), ('site', 'This website (design and ease of use)'), ('other', 'Other')])
 page("reviews.html", "Client Reviews · Vix Assist",
  "Honest reviews and comments from Vix Assist clients about strategy calls, system builds, follow-up automation and websites. Every review comes from a real client.",
  "reviews", "\n".join([
@@ -542,13 +542,13 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
       ("ph-buildings", "Brokerages", "Snapshots and support across agents"), ("ph-house-line", "Investors and wholesalers", "Seller pipelines and texting"),
       ("ph-bank", "Mortgage brokers", "Long nurture and rate watch follow up"), ("ph-key", "Property managers", "Tenant enquiries, reminders and reviews"),
       ("ph-bed", "Short let hosts", "Guest messages, reminders and reviews"), ("ph-handshake", "New construction sales", "Site visit bookings and nurture")]) + "</div>"),
-  sec('<div class="trust"><div>' + head2("Working together", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
+  sec('<div class="trust"><div>' + head2("Governance", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your clients on my own</b>Every campaign and message is approved by you before it goes live, in your brand and your voice.</span></div>
 <div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>Workflows, contacts and data live in an account in your own name. If we stop working together, you keep all of it.</span></div>
 <div class="ti rv"><i class="ph-fill ph-chart-bar" aria-hidden="true"></i><span><b>Weekly report and live dashboard</b>Every task and hour in your client dashboard, with a short report every Friday.</span></div>
-</div></div>''' + '''<div class="report static rv" aria-label="Example weekly report for a real estate team"><header><span><b>Weekly report</b><small>Example for a 6 person team</small></span><span class="pill">On track</span></header>
+</div></div>''' + '''<div class="report static rv" aria-label="Example weekly report for a real estate team"><header><span><b>Weekly report</b><small>Illustrative, 6 person team</small></span><span class="pill">On track</span></header>
 <div class="rrow"><i class="ph ph-lightning" aria-hidden="true"></i><span>Connected Zillow and Realtor.com leads to instant text and email</span><b>2h</b></div>
 <div class="rrow"><i class="ph ph-users-three" aria-hidden="true"></i><span>Set up round robin across 6 agents with claim alerts</span><b>1.5h</b></div>
 <div class="rrow"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>Launched old lead revival to 1,240 contacts</span><b>2h</b></div>
@@ -713,11 +713,11 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 
         <div class="fh-face fh-front">
           <div class="fh2-copy">
-            <span class="eyebrow">Customer support systems</span>
+            <span class="eyebrow">Full-funnel performance marketing</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
-            <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Nobody complains. They just go.</p>
+            <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. That is leaked pipeline, and you have already paid the acquisition cost on every one of them.</p>
             <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
-            <p class="fh2-meta">Your own account &middot; Cancel any month &middot; NDA on request</p>
+            <p class="fh2-meta">Your own account &middot; Month to month &middot; NDA on request</p>
             <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
           <figure class="fh2-pic"><img src="brand/promise.jpg" alt="Promise Felix, who builds and runs the system" width="780" height="980" loading="eager" fetchpriority="high"><figcaption>Promise Felix &middot; I build and run it myself</figcaption></figure>
@@ -778,7 +778,7 @@ PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-lab
   '<p>Where businesses lose customers they already have, and what we put in place to stop it. Forty seconds.</p></div>'
   '<button class="promo-x" type="button" data-promo-close aria-label="Close">&times;</button></div>'
   + FILM +
-  '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+  '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Book my free funnel audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
   '<button class="promo-skip" type="button" data-promo-close>Close</button></div>'
   '</div></div>')
 
@@ -789,7 +789,7 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">''' + FUNNEL
 <div class="fb-face fb-front">
 <div class="fb-copy"><span class="eyebrow">Free 15 minute audit</span><h2>Find out what you are missing.</h2>
 <p>I look at how your business answers people today, your phone, your website and your inbox, and show you exactly where customers are slipping through.</p>
-<a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+<a class="btn btn-p" href="#audit">Book my free funnel audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
 <p class="note">No charge. Nothing to install. You keep the findings either way.</p>
 <button class="fb-turn" type="button" data-turn>&#9654; Watch the video</button></div>
 <figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix" width="780" height="980" loading="lazy"><figcaption>Promise Felix &middot; I build and run the system myself</figcaption></figure>
@@ -798,48 +798,48 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">''' + FUNNEL
 <div class="fb-vid" style="background-image:url(assets/video/how-it-works-poster.jpg);background-size:cover;background-position:center"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>Watch the 40 second film</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
 <div class="fb-copy"><span class="eyebrow">Seven steps</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What I actually do</h2>
 <p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
-<a class="btn btn-p" href="#audit">Book my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+<a class="btn btn-p" href="#audit">Book my free funnel audit <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
 <button class="fb-turn" type="button" data-turn>&larr; Back</button></div>
 </div></div>
 </div></div>
 </div></section>'''
 
-PILLARS = sec(head2("What we do",
-    "Three things. <em>In that order.</em>",
-    "Bring customers in. Build the place they land. Keep them once they are yours. Most businesses pay for the first and never do the other two, which is why the first one never pays for itself.", True)
+PILLARS = sec(head2("The model",
+    "Full funnel. <em>In that order.</em>",
+    "Demand generation fills the top. Conversion rate optimisation stops the leak in the middle. Lifecycle and retention grow the bottom. Most businesses buy the first in isolation, which is why their customer acquisition cost climbs every year and never comes back down.", True)
   + '''<div class="eco">
-<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Bring them in</h3><p>Being found when somebody searches, short video that actually gets watched, ads only where the numbers justify them, and a follow-up for every visitor who looked and left.</p><a class="ec-more" href="#marketing">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; Build the website</h3><p>New, or a rebuild of what you have, designed to turn a visit into a booking rather than just look tidy. Booking, chat and the whole system wired into the page.</p><a class="ec-more" href="#websites">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; Keep the customers</h3><p>The management system behind it: every message answered, every booking reminded, every customer remembered, and a reason to come back before they think to look elsewhere.</p><a class="ec-more" href="#system">What that looks like <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Demand generation</h3><p>Organic search, short-form video, and paid media run against a target cost per acquisition rather than impressions. Plus a retargeting sequence for every visitor who landed and left without converting.</p><a class="ec-more" href="#marketing">The channel mix <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; Conversion</h3><p>Traffic is worthless if the landing experience does not convert. The site is built or rebuilt around conversion rate, with booking, live chat and the customer record wired into the page itself.</p><a class="ec-more" href="#websites">How we lift conversion <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; Retention</h3><p>Lifecycle marketing on your own customer database: every enquiry answered, every booking reminded, every lapsed customer reactivated. This is the cheapest revenue you will ever buy, and almost nobody works it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
 </div>''', "what-we-do")
 
-MARKETING = sec(head2("One &middot; Bringing them in",
-    "Customers for the website, <em>not just traffic.</em>",
-    "Getting found, getting watched, and following up with the people who were already interested enough to visit.", True) + boxes([
-  ("ph-magnifying-glass", "Found where they are searching", "Your business showing up for the searches that end in a booking, with the map listing filled in properly and the reviews behind it. The free channel most businesses leave half-built."),
-  ("ph-video", "Short video that gets watched", "Planned, filmed and posted for you, and every comment, DM or message it earns routed into the same inbox as everything else instead of dying inside an app."),
-  ("ph-door-open", "The visitor who looked and left", "Most people open a website, fill in nothing and go. They get one genuinely useful email a day later, not a hard sell, and a reason to come back. Almost nobody sends it, which is why it works."),
-  ("ph-target", "Paid ads, only where they pay", "Run when the numbers justify them and switched off when they do not, with the spend and what it returned on the same monthly report as everything else."),
-]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>We will tell you if marketing is not your problem. If people are already contacting you and going quiet, spending more to get more of them is the expensive way to stay where you are.</p>', "marketing")
+MARKETING = sec(head2("One &middot; Demand generation",
+    "Qualified pipeline, <em>not traffic.</em>",
+    "Channels chosen on cost per acquisition and return on ad spend, not on reach. All of them report into one place, so blended CAC is a number you can actually see.", True) + boxes([
+  ("ph-magnifying-glass", "Local and organic search", "Ranking for the high-intent queries that end in a booking, with the map listing properly optimised and review velocity behind it. The highest-margin channel there is, and the one most businesses leave half-built."),
+  ("ph-video", "Short-form video", "Planned, filmed and published for you. Every comment, DM and share it earns is captured as a lead and routed into the same inbox as every other channel, instead of dying inside an app you do not own."),
+  ("ph-door-open", "Retargeting the non-converter", "The overwhelming majority of first-time visitors leave without converting. They get a genuinely useful follow-up a day later rather than a hard sell. You have already paid to acquire that click \u2014 this is what stops you paying for it twice."),
+  ("ph-target", "Paid media against a CAC target", "Search and social run to a target cost per acquisition and scaled only while return on ad spend holds. Spend, attributed revenue and blended CAC land on the same monthly report as everything else."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>We will tell you when acquisition is not your constraint. If enquiries already arrive and go dark, buying more of them is the expensive way to stand still: the loss is further down the funnel, and no amount of spend reaches it.</p>', "marketing")
 
-WEBSITES = sec(head2("Two &middot; The website",
-    "Built to keep them, <em>not just to look right.</em>",
-    "A new site, or a rebuild of the one you have, designed around the thing that actually pays: a visit becoming a booking, and a booking becoming a customer who comes back.", True) + boxes([
-  ("ph-browser", "Built around retention", "Not a brochure with your logo on it. Every page has one job, and the job is getting the next step taken while they are still interested."),
-  ("ph-calendar-plus", "They book from the page", "No phone call, no contact form landing in an inbox nobody checks. They pick a slot that is genuinely free and it appears in your calendar."),
-  ("ph-chat-circle-dots", "Answered while they are still there", "Chat on the site that replies straight away, and keeps the thread when they close the tab so the conversation carries on by text."),
-  ("ph-gauge", "Fast on a bad phone connection", "Most of your visitors are on a phone, outside, in a hurry. The site is built for that first and the desktop version follows."),
-  ("ph-arrows-clockwise", "Rebuilds, not rewrites", "If what you have works, we keep it and fix what is losing people. You will get told which of the two it is before any money changes hands."),
-  ("ph-plugs", "Wired into the system", "The website, the booking, the inbox and the customer records are one thing, not four things that need a person copying between them."),
+WEBSITES = sec(head2("Two &middot; Conversion rate optimisation",
+    "Built to convert, <em>not to look right.</em>",
+    "A new site, or a rebuild of the one you have, engineered around conversion rate. It is the only lever that makes every channel above it cheaper at the same time.", True) + boxes([
+  ("ph-browser", "One conversion goal per page", "Not a brochure with your logo on it. Every page carries a single primary action, and anything that does not move the visitor toward it comes off the page."),
+  ("ph-calendar-plus", "Booking at the point of intent", "No callback, no contact form landing in an inbox nobody checks. They self-serve a genuinely available slot and it writes straight into your calendar, at the moment intent is highest."),
+  ("ph-chat-circle-dots", "Live chat with handoff to SMS", "On-site chat that answers immediately, and keeps the thread when they close the tab so the conversation continues by text rather than being abandoned."),
+  ("ph-gauge", "Mobile and page speed first", "Most of your traffic is mobile, outdoors and in a hurry. Slow pages lose the conversion before the copy is ever read, so the build is mobile-first and desktop follows."),
+  ("ph-arrows-clockwise", "Rebuild, not replace", "If the current site performs, we keep it and fix what is costing conversions. You are told which of the two it is, with the reasoning, before any money changes hands."),
+  ("ph-plugs", "Wired to the customer record", "Site, booking, inbox and CRM are one system rather than four, so every conversion is attributed to its source and nothing is rekeyed by hand between tools."),
 ]), "websites")
 
-SYSTEM = sec(head2("Three &middot; The customer system",
+SYSTEM = sec(head2("Three &middot; Retention and lifecycle",
     "Every customer remembered, <em>automatically.</em>",
-    "The management system behind the website, built inside your own account. We build it, run it and improve it every month. You own it.", True) + boxes([
-  ("ph-door-open", "The Front Door", "Every call, text, WhatsApp, DM and form in one inbox. Missed calls texted back in seconds. Answered out of hours."),
-  ("ph-arrows-clockwise", "The Follow-Through", "Confirmations, reminders, on-my-way texts, a check-in after the job and a review asked at the right moment."),
-  ("ph-heart", "The Memory", "What each customer buys and when they go quiet. Quiet ones brought back with an offer that fits, happy ones asked to refer, nobody forgotten."),
-]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Every month you get five numbers: reply time, messages answered, new reviews, repeat customers and customers brought back.</p>', "system")
+    "The lifecycle engine behind the website, built inside your own account. Retained revenue carries no acquisition cost, which is why this is the highest-margin line in the whole model. We build it, run it and optimise it monthly. You own it.", True) + boxes([
+  ("ph-door-open", "The Front Door &middot; speed to lead", "Every call, text, WhatsApp, DM and form in one inbox. Missed calls texted back in seconds, answered outside business hours. Speed to lead is where most enquiries are won or lost, and the cheapest part of the funnel to fix."),
+  ("ph-arrows-clockwise", "The Follow-Through &middot; nurture", "Confirmation, reminders and on-my-way texts to cut no-shows, a post-service check-in, and the review request timed to the moment satisfaction peaks. This is what protects review velocity."),
+  ("ph-heart", "The Memory &middot; reactivation and LTV", "Purchase history and churn signals on every customer. Lapsed segments reactivated with an offer matched to what they actually bought, advocates routed into a referral loop. This is the part that moves lifetime value."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Five numbers every month: speed to lead, response rate, review velocity, repeat purchase rate and reactivated revenue. Not impressions, not reach, not clicks.</p>', "system")
 
 
 
@@ -852,40 +852,40 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   WEBSITES,
   SYSTEM,
   FILM_SECTION,
-  sec(head2("The number", "What is it <em>costing you?</em>", "Your figures, not ours. See what the gaps may be leaving on the table every year.", True) + LEAK, "leak"),
+  sec(head2("Revenue leakage", "What is the gap <em>costing you?</em>", "Your inputs, not our averages. Model the revenue lost between enquiry and repeat purchase each year.", True) + LEAK, "leak"),
   WORK,
   FLIP_BANNER,
   '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every message answered. Every customer remembered. Every referral asked for. That is how you grow without buying more customers.</p></div></section>',
-  sec(head2("What we build", "Everything your customers touch, <em>in one system.</em>", "Set up in your own account, tested end to end and documented. Take the whole thing, or start with the part that is hurting most.") + GROUPS, "ecosystem"),
-  sec(head2("How we start", "Live in days. <em>Growing every month after.</em>") + steps([
-    ("Free audit", "You give me team access. I go through how people are answered, chased and remembered today, then send a written plan with clear priorities."),
-    ("The Front Door in week one", "Missed call text back, one inbox and instant replies go live first, because that is where customers are won or lost."),
-    ("Grow every month", "Follow-through, win-backs, reviews and referrals are added and improved, with a report on what changed."),
+  sec(head2("The stack", "Every customer touchpoint, <em>in one system.</em>", "Deployed in your own account, tested end to end and documented. Take the full stack, or start with the stage of the funnel that is leaking hardest.") + GROUPS, "ecosystem"),
+  sec(head2("Engagement model", "Live in days. <em>Optimised every month after.</em>") + steps([
+    ("Free funnel audit", "You add me as a team user. I map the funnel end to end \u2014 speed to lead, conversion rate, follow-up, retention \u2014 and send back a written diagnosis ranked by revenue impact, cheapest fixes first."),
+    ("Speed to lead in week one", "Missed-call text back, unified inbox and instant response go live first. Nothing further up the funnel pays until the leads you already generate are being answered."),
+    ("Optimise every month", "Nurture, reactivation, review velocity and referral loops are layered in and tested, with a monthly report on what moved and what it returned."),
   ]), "how"),
-  sec('<div class="trust"><div>' + head2("Working together", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
+  sec('<div class="trust"><div>' + head2("Governance", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your customers on my own</b>Every message is approved by you before it goes live, in your brand and your voice.</span></div>
 <div class="ti rv"><i class="ph-fill ph-database" aria-hidden="true"></i><span><b>Everything stays in your account</b>If we stop working together, you keep every workflow, contact and campaign.</span></div>
 <div class="ti rv"><i class="ph-fill ph-squares-four" aria-hidden="true"></i><span><b>Your own dashboard</b>Every task, update and file in one place, with a direct line to me.</span></div>
-</div></div>''' + '''<div class="report static rv" aria-label="Example monthly report for a customer management system"><header><span><b>Weekly report</b><small>Example for a 6 person team</small></span><span class="pill">On track</span></header>
-<div class="rrow"><i class="ph ph-lightning" aria-hidden="true"></i><span>Missed calls answered by text in under 10 seconds</span><b>Live</b></div>
-<div class="rrow"><i class="ph ph-users-three" aria-hidden="true"></i><span>Every channel landing in one inbox, nothing unassigned</span><b>Live</b></div>
-<div class="rrow"><i class="ph ph-calendar-check" aria-hidden="true"></i><span>Online booking live, with reminders both ways</span><b>Live</b></div>
-<div class="rrow"><i class="ph ph-medal" aria-hidden="true"></i><span>Customer accounts open, points earning toward a free service</span><b>Live</b></div>
-<div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review and referral request after every job</span><b>Live</b></div>
-<p class="rnote">Example report · Next month: win-back campaign for quiet customers and the first newsletter.</p></div></div>''', "trust"),
-  sec(head2("Pricing", "Less than the value of <em>one customer a month.</em>", "Every plan starts with a free revenue audit. Prices in USD. No long contracts.", True) + MONTHLY +
-      '<div class="extras"><div class="ex rv"><span><b>One off build or rescue</b><span>The whole system built or repaired, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Revenue audit</b><span>Written review and action plan</span></span><span class="p">Free</span></div></div>' +
-      '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Cancel any month. Everything built stays in your account.</p>', "pricing"),
+</div></div>''' + '''<div class="report static rv" aria-label="Example monthly report for a customer management system"><header><span><b>Weekly report</b><small>Illustrative, 6 person team</small></span><span class="pill">On track</span></header>
+<div class="rrow"><i class="ph ph-lightning" aria-hidden="true"></i><span>Speed to lead: missed calls answered by text inside 10 seconds</span><b>Live</b></div>
+<div class="rrow"><i class="ph ph-users-three" aria-hidden="true"></i><span>Every channel attributed into one inbox, nothing unassigned</span><b>Live</b></div>
+<div class="rrow"><i class="ph ph-calendar-check" aria-hidden="true"></i><span>Self-serve booking live, two-way reminders cutting no-shows</span><b>Live</b></div>
+<div class="rrow"><i class="ph ph-medal" aria-hidden="true"></i><span>Loyalty accounts open, points accruing against repeat purchase</span><b>Live</b></div>
+<div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review velocity and referral loop running after every job</span><b>Live</b></div>
+<p class="rnote">Example report · Next cycle: reactivation campaign against the lapsed segment, and the first lifecycle newsletter.</p></div></div>''', "trust"),
+  sec(head2("Pricing", "Less than the value of <em>one customer a month.</em>", "Every engagement opens with a free funnel audit. If the retainer costs more than the margin on a single retained customer, the maths is not working and we will say so. Prices in USD, month to month.", True) + MONTHLY +
+      '<div class="extras"><div class="ex rv"><span><b>One-off build or rescue</b><span>Full stack deployed, or an existing one repaired, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Funnel audit</b><span>Written diagnosis, ranked by revenue impact</span></span><span class="p">Free</span></div></div>' +
+      '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>Month to month, no minimum term. Everything we build stays in your account and remains yours if we stop working together.</p>', "pricing"),
   '<section id="client-reviews" data-reviews-home hidden><div class="wrap">' + head2("Client reviews", "What clients <em>say.</em>", center=True) + '<p class="rvw-home-avg" data-avg></p><div class="rvw-grid" data-cards style="margin-top:32px"></div><p style="text-align:center;margin-top:28px"><a class="btn btn-g" href="reviews.html">Read all reviews and comments <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div></section>',
   sec(head2("Questions", "Before you <em>decide.</em>", center=True) + faq([
-    ("My business is small. Is this for me?", "If customers call, message or fill in a form, it is for you. Front Desk is built for one person answering their own phone between jobs."),
+    ("My business is small. Is this for me?", "If customers call, message or fill in a form, the funnel exists whether or not anyone is managing it. Front Desk is scoped for a single operator answering their own phone between jobs."),
     ("Do I have to change my phone number?", "No. We work with the number your customers already know, so nothing on your van, your cards or your Google listing has to change."),
-    ("Will it sound like a robot?", "The words are yours. We write them with you, in your voice, and you approve every message before it goes live."),
-    ("I already use another system. Do I have to drop it?", "No. We connect what you have, or move you across cleanly. Either way your data stays yours."),
+    ("Will it sound automated?", "Every sequence is written with you, in your brand voice, and signed off before a single message sends. Automation is the delivery, not the copy."),
+    ("I already run another stack. Do I have to rip it out?", "No. We integrate with what you have, or migrate it cleanly with attribution intact. Either way the data stays yours."),
     ("Do I need to hand over my password?", "No. You add us as a team user with the permissions you choose, and remove access in one click."),
-    ("What does it cost to try?", "The audit is free and you keep the findings either way. Monthly plans have no long contract, and everything we build stays in your own account."),
+    ("What does it cost to start?", "The funnel audit is free and the written diagnosis is yours whether or not you engage us. Retainers are month to month, and everything we build stays in your own account."),
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,

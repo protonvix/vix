@@ -8,6 +8,74 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------------------------------------------------------------------
+     In-page links scroll without writing to the address bar.
+
+     Every section link on the site is an anchor (#audit, #marketing,
+     #system), so normal browsing left vixassist.com/#audit in the bar -
+     which reads as an unfinished page rather than a product. The default
+     jump is replaced with a smooth scroll and the URL is left alone.
+
+     Three things this must not break, and does not:
+       * The skip link. Scrolling without moving focus strands a keyboard
+         or screen-reader user at the top of the page, so focus is moved
+         explicitly, with a temporary tabindex where the target cannot
+         hold it.
+       * Deep links. Someone arriving at /#audit still lands on that
+         section; the bar is tidied afterwards with replaceState, so the
+         back button is not filled with fragments either.
+       * Cross-page links (/pricing.html#plans). Those are left to the
+         browser, and the destination page tidies itself on arrival.
+     --------------------------------------------------------------------- */
+  var goTo = function (el, focus) {
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (focus === false) return;
+    if (!el.hasAttribute("tabindex")) {
+      el.setAttribute("tabindex", "-1");
+      el.addEventListener("blur", function once() {
+        el.removeAttribute("tabindex");
+        el.removeEventListener("blur", once);
+      });
+    }
+    el.focus({ preventScroll: true });
+  };
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || a.hasAttribute("data-keep-hash")) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var id = a.getAttribute("href").slice(1);
+    if (!id) { e.preventDefault(); return; }   // a bare "#" never navigates
+    var t = document.getElementById(id);
+    if (!t) return;                            // not ours; leave it alone
+    e.preventDefault();
+    goTo(t, true);
+  });
+
+  /* An incoming fragment is honoured, then cleared from the bar.
+
+     This cannot hang off "load" alone. A link to /#leak followed while the
+     visitor is already on / does not reload the page - the browser only
+     jumps to the fragment - so load never fires again and the hash stays
+     put. That is not a corner case: it is what happens on a back button,
+     on a second click of the same link, and on any inbound link from
+     elsewhere to a section of a page the visitor is already reading.
+     So the same handler runs on arrival AND on every hashchange. */
+  var clean = function () {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {}
+  };
+  var takeHash = function () {
+    if (location.hash.length < 2) return;
+    var t = document.getElementById(location.hash.slice(1));
+    if (!t) { clean(); return; }
+    setTimeout(function () { goTo(t, true); clean(); }, 60);
+  };
+  addEventListener("hashchange", takeHash);
+  if (location.hash.length > 1) {
+    if (document.readyState === "complete") takeHash();
+    else addEventListener("load", takeHash);
+  }
+
   /* nav: hairline once you scroll */
   var nav = $(".nav");
   if (nav) { var onS = function () { nav.classList.toggle("scrolled", scrollY > 8); }; addEventListener("scroll", onS, { passive: true }); onS(); }

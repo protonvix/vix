@@ -49,6 +49,11 @@ const KNOWN_PRIVATE = new Set([
   "CLAUDE.md", "AGENTS.md", "README.md", "SECURITY-POLICY.md", "LICENSE",
   ".gitignore", ".assetsignore", "package.json", "package-lock.json",
   "server.log", "wrangler.jsonc", "wrangler.toml",
+  /* Dead code. No built page loads home.js - it was superseded by site.js -
+     but it was still being published, and it still carried the supplier's
+     name in an element id. A script nothing loads has no business being
+     fetchable: it is pure surface area with no upside. */
+  "home.js",
 ]);
 
 /* Working directories that live INSIDE a published directory. A directory in
