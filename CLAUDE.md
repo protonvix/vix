@@ -59,6 +59,29 @@ The short version:
   street-analogy cards silently hid three of the five. `tools/test/funnel.cjs`
   measures the rendered page for exactly that; the build and the HTML both
   looked fine while it was broken.
+- The admin page is behind a password, so nothing in the build can see it.
+  `tools/test/admin.cjs` renders every one of its views against a stubbed API
+  and measures the painted colours; it fills every empty field first, because
+  an empty input has no text node and a page where every field is invisible
+  text measures clean until somebody types. That is not hypothetical: a
+  blanket `input,select,textarea{...!important}` at the end of `portal.css`
+  painted near-white text on cream in every field on this page, and one
+  textarea with content in a fixture is the only reason it was found.
+- The admin page is dark and the client portal is light, on purpose, from one
+  stylesheet each: `portal/admin/control.css` is scoped to `.admin-page` and
+  loads after `portal.css`. Never change `portal.css` tokens to restyle the
+  admin - clients share that file.
+- Anything that produces a PICTURE for a person - the tour camera, screenshot
+  scripts - must call `serve(ctx, { external: true })`. `tools/test/serve.cjs`
+  aborts every external request so the suites do not depend on a CDN, and a
+  film recorded without that flag has no icons and no Geist. It is not
+  obvious: `document.fonts.check()` answers true when a fallback can draw the
+  text, so the recorder reported the font as loaded while it was not.
+- Phone alerts are hand-rolled Web Push in the Worker. `tools/test/push.cjs`
+  proves the RFC 8291 encryption by decrypting what the shipping code
+  produces, and checks the VAPID signature against the key the browser
+  subscribes with. A wrong payload is the dangerous failure: the push service
+  still answers 201 and the phone silently drops it, so it looks like success.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

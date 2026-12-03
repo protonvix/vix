@@ -432,11 +432,18 @@ async function pushAdmin(env, { title, body, url }) {
     try {
       const r = await fetch(s.endpoint, { method: "POST", headers: { authorization: await vapidAuth(env, s.endpoint), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: "high" }, body: await encryptPush(s, payload) });
       if (r.status === 404 || r.status === 410) return; // phone unsubscribed: forget it
-      if (r.ok) sent++;
+      /* Remember how each device did. Without this the admin page can only
+         say "notifications are on", which is what it said all the way
+         through a period of Promise not receiving any: a 201 from the push
+         service and a phone that never buzzed look identical from here, so
+         the only honest thing to show him is the last result per device. */
+      if (r.ok) { sent++; s.lastOk = now(); s.lastErr = ""; }
+      else s.lastErr = "push service " + r.status;
+      s.lastTry = now();
       keep.push(s);
-    } catch (e) { keep.push(s); }
+    } catch (e) { s.lastTry = now(); s.lastErr = "could not reach the push service"; keep.push(s); }
   }));
-  if (keep.length !== subs.length) await put(env, "push:subs", keep);
+  await put(env, "push:subs", keep);
   return { sent, devices: keep.length };
 }
 async function pushKey(env) { return json({ key: (await vapidKeys(env)).pub }); }
@@ -448,6 +455,23 @@ async function pushSubscribe(env, req) {
   subs.push({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, device: clean(b.device, 80), at: now() });
   await put(env, "push:subs", subs.slice(-10));
   return json({ ok: true, devices: subs.length });
+}
+async function pushDevices(env) {
+  const subs = (await get(env, "push:subs")) || [];
+  return json({
+    devices: subs.map((s) => ({
+      device: s.device || "Unknown device", at: s.at,
+      lastOk: s.lastOk || "", lastTry: s.lastTry || "", lastErr: s.lastErr || "",
+      id: s.endpoint.slice(-24),
+    })),
+  });
+}
+async function pushForget(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const id = clean(b.id, 40);
+  const subs = (await get(env, "push:subs")) || [];
+  await put(env, "push:subs", subs.filter((s) => s.endpoint.slice(-24) !== id));
+  return json({ ok: true });
 }
 async function pushTest(env) {
   const r = await pushAdmin(env, { title: "🔔 Phone alerts are on", body: "You'll get a notification here for every new quote, payment and client message." });
@@ -650,8 +674,68 @@ async function adminPayCancel(env, req) {
 async function payInfo(env, url) {
   const q = await get(env, "payreq:" + clean(url.searchParams.get("r"), 40));
   if (!q) return fail(404, "This payment link is not valid. Please ask us for a new one.");
+  /* The first time somebody opens the link, remember when. A client who
+     opened an invoice and did not pay is the single best thing to chase, and
+     before this there was no way to tell them apart from one who never looked.
+     Only the FIRST open is stored: a reload is not a new signal, and an
+     alert on every refresh would train Promise to ignore the alerts. */
+  if (!q.opened && q.status !== "paid" && q.status !== "cancelled") {
+    q.opened = now();
+    await put(env, "payreq:" + q.id, q);
+    await pushAdmin(env, {
+      title: "👀 " + (q.business || q.name) + " opened their payment link",
+      body: fmtMoney(q.total, q.currency) + " · not paid yet",
+    }).catch(() => {});
+  }
   const projects = (await Promise.all((q.projectIds || []).map((id) => get(env, "project:" + id)))).filter(Boolean);
   return json({ request: payPublic(q), plan: q.plan || null, billing: await billingFor(env, q, projects), maxDays: PLAN_MAX_DAYS, ready: !!env.PAYSTACK_SECRET_KEY });
+}
+/* A client asking to be billed.
+ *
+ * Everything else here moves money AFTER Promise has decided to invoice
+ * somebody. There was no way for a client to start that: they had to
+ * message him, he had to notice, then build a link. This turns "can you
+ * invoice me for the extra pages" into a notification with the amount and
+ * the reason already attached, and a button that opens the payment form
+ * with the client filled in.
+ */
+async function payAsk(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const b = await req.json().catch(() => ({}));
+  const what = clean(b.what, 400);
+  if (!what) return fail(400, "Tell us what the payment is for.");
+  const amount = Number(b.amount) > 0 ? Math.round(Number(b.amount)) : 0;
+  const item = {
+    id: rid(), at: now(), clientId: c.id, name: c.name, business: c.business || "",
+    email: c.email, whatsapp: c.whatsapp || "", what, amount,
+    currency: ["NGN", "GBP", "USD", "EUR"].includes(b.currency) ? b.currency : "",
+    handled: false, read: false,
+  };
+  const idx = (await get(env, "payasks:index")) || [];
+  idx.push(item.id);
+  await put(env, "payasks:index", idx.slice(-500));
+  await put(env, "payask:" + item.id, item);
+  const money = amount ? fmtMoney(amount, item.currency || "NGN") : "amount not given";
+  await sendEmail(env, {
+    subject: `🧾 ${c.business || c.name} is asking for an invoice: ${money}`,
+    replyTo: c.email,
+    text: `${c.name}${c.business ? " (" + c.business + ")" : ""} asked to be invoiced.\n\nFor: ${what}\nAmount they expect: ${money}\nEmail: ${c.email}\nWhatsApp: ${c.whatsapp || "not given"}\n\nOpen Admin → Notifications and press "Create the payment link" to bill them: ${new URL(req.url).origin}/portal/admin/`,
+  });
+  return json({ ok: true });
+}
+async function adminPayAsks(env) {
+  const idx = (await get(env, "payasks:index")) || [];
+  const items = (await Promise.all(idx.map((id) => get(env, "payask:" + id)))).filter(Boolean);
+  return items.filter((x) => !x.handled).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+async function adminPayAskDone(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const x = await get(env, "payask:" + clean(b.id, 40));
+  if (!x) return fail(404, "Not found.");
+  x.handled = true;
+  await put(env, "payask:" + x.id, x);
+  return json({ ok: true });
 }
 async function payStart(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -845,6 +929,15 @@ async function adminFeed(env) {
   const btz = (await bookSettings(env)).tz;
   for (const id of ((await get(env, "bookings:index")) || []).slice(-60)) {
     const k = await get(env, "booking:" + id); if (!k || k.cancelled) continue;
+  /* A client asking to be billed outranks almost everything else on this
+     page: it is money that wants to be collected and is waiting on one
+     action. It carries its clientId so the admin can jump straight to
+     creating the link. */
+  for (const x of await adminPayAsks(env)) {
+    items.push({ kind: "payreq", id: x.id, at: x.at, unread: !seen["ask:" + x.id], clientId: x.clientId,
+      title: (x.business || x.name) + " is asking for an invoice" + (x.amount ? ": " + fmtMoney(x.amount, x.currency || "NGN") : ""),
+      sub: x.what + " · " + x.email });
+  }
     items.push({ kind: "call", id: k.id, at: k.at, unread: !k.read, title: "Strategy call booked: " + (k.business || k.name) + " · " + fmtWhen(k.start, btz),
       sub: (k.platform === "zoom" ? "Zoom" : "Google Meet") + " · " + k.email + (k.whatsapp ? " · " + k.whatsapp : "") + (k.link ? "" : " · no call link yet") });
   }
@@ -995,6 +1088,44 @@ async function sendClientEmail(env, { to, name, subject, html, text }) {
         template_params: { to_email: to, to_name: name, subject, message_html: html, message_text: text, reply_to: SUPPORT_EMAIL } }) });
     return r.ok ? { sent: true, via: "emailjs" } : { sent: false, why: "EmailJS " + r.status + ": " + (await r.text()).slice(0, 200) };
   } catch (e) { return { sent: false, why: "Email service unreachable" }; }
+}
+/* Write an email to anybody from the admin page.
+ *
+ * It goes out on the same domain as the payment confirmations, so it lands
+ * where those land rather than in Promotions. When the address belongs to a
+ * client with a dashboard, a copy is dropped into their dashboard chat too -
+ * otherwise Promise ends up with the same conversation split between email
+ * and the portal, which is the exact problem this whole system sells against.
+ */
+async function adminMail(env, req, origin) {
+  const b = await req.json().catch(() => ({}));
+  const to = clean(b.to, 200), subject = clean(b.subject, 200), text = clean(b.text, 20000);
+  if (!to || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return fail(400, "That email address does not look right.");
+  if (!subject) return fail(400, "Give the email a subject.");
+  if (!text.trim()) return fail(400, "The message is empty.");
+
+  const html = '<div style="font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f">' +
+    escH(text).replace(/\n/g, "<br>") +
+    '<p style="margin-top:22px;color:#6e6e73">Promise Felix · Vix Assist</p></div>';
+
+  const r = await sendClientEmail(env, { to, name: to.split("@")[0], subject, html, text });
+
+  // If they are a client, keep the thread in one place.
+  let chat = false;
+  try {
+    const cid = await env.PORTAL.get("email:" + to.toLowerCase());
+    const c = cid && (await get(env, "client:" + cid));
+    const pid = c && (c.projectIds || [])[0];
+    const pj = pid && (await get(env, "project:" + pid));
+    if (pj) {
+      pj.messages = (pj.messages || []).concat({ at: now(), from: "vix", text: subject + "\n\n" + text }).slice(-200);
+      pj.unreadClient = (pj.unreadClient || 0) + 1;
+      await put(env, "project:" + pj.id, pj);
+      chat = true;
+    }
+  } catch (e) {}
+
+  return json({ ok: true, sent: r.sent, why: r.why || "", via: r.via || "", chat });
 }
 async function adminBriefReply(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -1785,6 +1916,7 @@ export async function onRequest(ctx) {
     if (path === "pay/package" && m === "POST") return payPackageStart(env, req, url.origin);
     if (path === "pay/banks" && m === "GET") return payBanks(env);
     if (path === "pay/transfer" && m === "POST") return payTransferClaim(env, req);
+    if (path === "pay/ask" && m === "POST") return payAsk(env, req);
     if (path === "book/slots" && m === "GET") return bookSlots(env);
     if (path === "cron" && m === "GET") return json({ ok: true, invites: await runDueInvites(env, url.origin) });
     if (path === "book" && m === "POST") return bookCreate(env, req, url.origin);
@@ -1816,6 +1948,8 @@ export async function onRequest(ctx) {
       if (a === "payreqs" && m === "GET") return adminPayList(env);
       if (a === "payreqs" && m === "POST") return adminPayCreate(env, req, url.origin);
       if (a === "payreqs/cancel" && m === "POST") return adminPayCancel(env, req);
+      if (a === "payasks/done" && m === "POST") return adminPayAskDone(env, req);
+      if (a === "mail" && m === "POST") return adminMail(env, req, url.origin);
       if (a === "feed" && m === "GET") return adminFeed(env);
       if (a === "feed/seen" && m === "POST") return adminFeedSeen(env, req);
       if (a === "banks" && m === "POST") return adminBanksSave(env, req);
@@ -1823,6 +1957,8 @@ export async function onRequest(ctx) {
       if (a === "push/key" && m === "GET") return pushKey(env);
       if (a === "push/subscribe" && m === "POST") return pushSubscribe(env, req);
       if (a === "push/test" && m === "POST") return pushTest(env);
+      if (a === "push/devices" && m === "GET") return pushDevices(env);
+      if (a === "push/forget" && m === "POST") return pushForget(env, req);
       if (a === "client-email" && m === "GET") return json({ ready: clientEmailReady(env) });
       if (a === "client-email/test" && m === "POST") return adminTestClientEmail(env, req, url.origin);
       if (a === "payreqs/confirm" && m === "POST") return adminPayConfirm(env, req, url.origin);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Vix Assist</title>
-<meta name="theme-color" content="#F6F5F1">
+<meta name="theme-color" content="#080B10">
 <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/portal/admin/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/portal/admin/icon-192.png">
@@ -13,11 +13,12 @@
 <meta name="apple-mobile-web-app-title" content="Vix Admin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="stylesheet" href="/portal/portal.css?v=9">
 <link rel="stylesheet" href="/pay/pay.css?v=6">
+<link rel="stylesheet" href="/portal/admin/control.css?v=1">
 </head>
 <body class="admin-page">
 <main class="auth" id="login-view" hidden>
@@ -32,24 +33,40 @@
 
 <div id="app" hidden>
   <header class="top"><div class="wrap">
-    <a class="logo" href="/"><img src="/brand/vix-icon.svg" alt="" width="30" height="30">Vix Assist<small>Admin</small></a>
+    <a class="logo" href="/"><img src="/brand/vix-icon.svg" alt="" width="30" height="30">Vix Assist<small>Control room</small></a>
     <div class="top-r">
-      <button class="btn btn-g btn-sm" type="button" id="bell-btn"><i class="ph ph-bell-ringing" aria-hidden="true"></i><span>Notifications</span><b class="dot-r" id="bell-n" hidden></b></button>
-      <button class="btn btn-g btn-sm" type="button" id="pay-btn"><i class="ph ph-credit-card" aria-hidden="true"></i><span>Payments</span></button>
-      <button class="btn btn-g btn-sm" type="button" id="call-btn"><i class="ph ph-video-camera" aria-hidden="true"></i><span>Calls</span></button>
-      <button class="btn btn-g btn-sm" type="button" id="rev-btn"><i class="ph ph-star" aria-hidden="true"></i><span>Reviews</span><b class="dot-r" id="rev-n" hidden></b></button>
-      <button class="btn btn-g btn-sm" type="button" id="chat-btn"><i class="ph ph-chats-circle" aria-hidden="true"></i><span>Chats</span><b class="dot-r" id="chat-n" hidden></b></button>
-      <button class="btn btn-g btn-sm" type="button" id="inbox-btn"><i class="ph ph-tray" aria-hidden="true"></i><span>Inbox</span><b class="dot-r" id="inbox-n" hidden></b></button>
-      <button class="btn btn-p btn-sm" type="button" id="new-btn"><i class="ph ph-plus" aria-hidden="true"></i><span>New paid client</span></button>
-      <button class="btn btn-g btn-sm" type="button" id="set-btn"><i class="ph ph-gear-six" aria-hidden="true"></i><span>Settings</span></button>
+      <span class="ctl-live"><span class="ctl-pulse" aria-hidden="true"></span>Live &middot; <b id="ctl-clock">--:--</b></span>
       <button class="btn btn-g btn-sm" type="button" id="logout"><i class="ph ph-sign-out" aria-hidden="true"></i><span>Log out</span></button>
     </div>
   </div></header>
-  <main class="wrap admin">
-    <aside class="card"><h2><i class="ph ph-users" aria-hidden="true"></i>Clients</h2><div class="clist" id="clist"></div></aside>
-    <section id="main"></section>
-  </main>
-</div>
+  <div class="wrap ctl">
+    <nav class="rail" aria-label="Sections">
+      <div class="rail-sec">
+        <p class="rail-h">Today</p>
+        <button class="nav" type="button" id="over-btn"><i class="ph ph-squares-four" aria-hidden="true"></i><span>Overview</span></button>
+        <button class="nav" type="button" id="bell-btn"><i class="ph ph-bell-ringing" aria-hidden="true"></i><span>Notifications</span><b class="dot-r" id="bell-n" hidden></b></button>
+        <button class="nav" type="button" id="inbox-btn"><i class="ph ph-tray" aria-hidden="true"></i><span>Inbox</span><b class="dot-r" id="inbox-n" hidden></b></button>
+        <button class="nav" type="button" id="chat-btn"><i class="ph ph-chats-circle" aria-hidden="true"></i><span>Chats</span><b class="dot-r" id="chat-n" hidden></b></button>
+      </div>
+      <div class="rail-sec">
+        <p class="rail-h">Money</p>
+        <button class="nav" type="button" id="pay-btn"><i class="ph ph-credit-card" aria-hidden="true"></i><span>Payments</span><b class="dot-r" id="pay-n" hidden></b></button>
+        <button class="nav" type="button" id="new-btn"><i class="ph ph-seal-check" aria-hidden="true"></i><span>Mark as paid</span></button>
+      </div>
+      <div class="rail-sec">
+        <p class="rail-h">Pipeline</p>
+        <button class="nav" type="button" id="call-btn"><i class="ph ph-video-camera" aria-hidden="true"></i><span>Strategy calls</span></button>
+        <button class="nav" type="button" id="rev-btn"><i class="ph ph-star" aria-hidden="true"></i><span>Reviews</span><b class="dot-r" id="rev-n" hidden></b></button>
+        <button class="nav" type="button" id="mail-btn"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i><span>Write an email</span></button>
+        <button class="nav" type="button" id="set-btn"><i class="ph ph-gear-six" aria-hidden="true"></i><span>Settings</span></button>
+      </div>
+      <div class="rail-sec">
+        <p class="rail-h">Clients</p>
+        <div class="clist" id="clist"></div>
+      </div>
+    </nav>
+    <main id="main-wrap"><section id="main"></section></main>
+  </div>
 
 <template id="pay-tpl">
   <form class="card" id="pay-form" novalidate>
@@ -94,6 +111,6 @@
 </template>
 
 <script src="/portal/common.js"></script>
-<script src="/portal/admin/admin.js?v=20261124a"></script>
+<script src="/portal/admin/admin.js?v=20261203b"></script>
 </body>
 </html>

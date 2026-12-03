@@ -6,7 +6,7 @@
   var LABEL = { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
 
   function boot() {
-    api("admin/session").then(function () { $("#login-view").hidden = true; $("#app").hidden = false; refresh().then(function () { sel = null; drawList(); bell(); }); countInbox().catch(function () {}); })
+    api("admin/session").then(function () { $("#login-view").hidden = true; $("#app").hidden = false; refresh().then(function () { sel = null; drawList(); overview(); }); countInbox().catch(function () {}); })
       .catch(function () { $("#login-view").hidden = false; });
   }
   $("#login-form").addEventListener("submit", function (e) {
@@ -14,7 +14,30 @@
     api("admin/login", { password: e.target.password.value }).then(boot).catch(function (x) { $("#login-err").textContent = x.message; });
   });
   $("#logout").addEventListener("click", function () { api("logout", {}).finally(function () { location.reload(); }); });
+
+  /* The rail shows which section you are in. Every view goes through here so
+     there is exactly one place that decides, rather than each view
+     remembering to light its own button. */
+  var NAV = ["#over-btn", "#bell-btn", "#inbox-btn", "#chat-btn", "#pay-btn", "#new-btn", "#call-btn", "#rev-btn", "#mail-btn", "#set-btn"];
+  function markNav(id) {
+    NAV.forEach(function (n) { var b = $(n); if (b) b.setAttribute("aria-current", n === id ? "true" : "false"); });
+  }
+  NAV.forEach(function (n) { var b = $(n); if (b) b.addEventListener("click", function () { markNav(n); }); });
+
+  /* A clock, because this screen is meant to look like it is watching
+     something. It is also the quickest way to tell a stale tab from a live
+     one: if the clock has stopped, the 30-second poll has stopped too. */
+  (function clock() {
+    var el = $("#ctl-clock"); if (!el) return;
+    var tick = function () {
+      try { el.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
+      catch (e) { el.textContent = ""; }
+    };
+    tick(); setInterval(tick, 20000);
+  })();
   $("#new-btn").addEventListener("click", function () { sel = null; drawList(); newForm(); });
+  $("#over-btn").addEventListener("click", function () { onBell = false; onChats = false; sel = null; drawList(); overview(); });
+  $("#mail-btn").addEventListener("click", function () { onBell = false; onChats = false; sel = null; drawList(); mailer(); });
   $("#inbox-btn").addEventListener("click", function () { sel = null; drawList(); inbox(); });
   $("#chat-btn").addEventListener("click", function () { sel = null; drawList(); chats(); });
   $("#pay-btn").addEventListener("click", function () { sel = null; drawList(); payments(); });
@@ -97,6 +120,151 @@
     setTimeout(function () { alert(m === "connected" ? "Google Calendar connected ✓ New bookings now get their own Google Meet link and a calendar invite." : m); }, 400);
   })();
 
+  /* ---------- overview: the one screen that says what needs you now --------
+     The admin page used to open on the "new paid client" form, which is the
+     thing you do least often. This opens on the state of the business: what
+     money moved, what is owed, and the list of things waiting on a decision -
+     each one a button that goes straight to where you act on it. */
+  function overview() {
+    markNav("#over-btn");
+    var box = $("#main");
+    box.innerHTML = '<div class="card"><p class="note">Loading the overview…</p></div>';
+    var P = function (path) { return api(path).catch(function () { return null; }); };
+    Promise.all([P("admin/feed"), P("admin/payreqs"), P("admin/briefs"), P("admin/book")])
+      .then(function (r) {
+        var feed = r[0] || { items: [], unread: 0 }, pay = r[1] || { requests: [] },
+            bri = r[2] || { briefs: [] }, bk = r[3] || { bookings: [] };
+        var reqs = pay.requests || [];
+        var paidItems = function (q) { return q.plan ? q.plan.items.filter(function (x) { return x.status === "paid"; }) : (q.status === "paid" ? [{ amount: q.total, paidAt: q.paidAt }] : []); };
+        var since = Date.now() - 30 * 864e5;
+
+        /* Money is kept per currency on purpose. Adding naira to pounds
+           produces a number that is wrong in every currency, and this page
+           is the one place the figure has to be trustworthy. */
+        var inMoney = {}, owed = {}, overdue = {};
+        var add = function (bag, cur, n) { bag[cur] = (bag[cur] || 0) + n; };
+        reqs.forEach(function (q) {
+          if (q.status === "cancelled") return;
+          paidItems(q).forEach(function (x) { if (!x.paidAt || Date.parse(x.paidAt) >= since) add(inMoney, q.currency, x.amount); });
+          var items = q.plan ? q.plan.items : [{ i: 0, amount: q.total, status: q.status === "paid" ? "paid" : "due", due: "now" }];
+          items.forEach(function (x) {
+            if (x.status === "paid") return;
+            add(owed, q.currency, x.amount);
+            if (/^\d{4}-/.test(x.due) && new Date(x.due + "T23:59:59").getTime() < Date.now()) add(overdue, q.currency, x.amount);
+          });
+        });
+        var show = function (bag) {
+          var k = Object.keys(bag).filter(function (c) { return bag[c] > 0; });
+          return k.length ? k.map(function (c) { return VX.money(bag[c], c); }).join(" · ") : "—";
+        };
+
+        var unreadBriefs = (bri.briefs || []).filter(function (b) { return !b.read; });
+        var transfers = reqs.filter(function (q) { return q.status !== "cancelled" && q.transfer; });
+        var upcoming = (bk.bookings || []).filter(function (b) { return !b.cancelled && Date.parse(b.end) > Date.now(); });
+        var unansweredChats = convos().filter(function (x) { return x.p.unreadAdmin > 0; });
+        var pendingReviews = feed.items.filter(function (i) { return i.kind === "review" && i.unread; });
+        var payRequests = feed.items.filter(function (i) { return i.kind === "payreq"; });
+        var opened = reqs.filter(function (q) { return q.status === "pending" && !q.transfer && q.opened; });
+        var liveClients = clients.filter(function (c) { return c.projects.some(function (p) { return p.stage < (p.stages ? p.stages.length - 1 : 4); }); });
+
+        /* One queue, newest problem first. Everything in it is something only
+           Promise can clear; anything the system handles itself stays out. */
+        var todo = [];
+        transfers.forEach(function (q) { todo.push({ w: 0, ic: "ph-bank", t: "Confirm " + VX.money(q.transfer.amount, q.currency) + " from " + (q.business || q.name), s: "They say the transfer is sent. Check your bank, then confirm so their project starts.", go: payments, cta: "Open payments" }); });
+        if (Object.keys(overdue).filter(function (c) { return overdue[c] > 0; }).length) todo.push({ w: 1, ic: "ph-warning-circle", t: "Overdue: " + show(overdue), s: "An instalment passed its due date. Their files stay locked until it is paid.", go: payments, cta: "Open payments" });
+        payRequests.forEach(function (i) { todo.push({ w: 0, ic: "ph-hand-coins", t: i.title, s: i.sub, go: bell, cta: "Open notifications" }); });
+        opened.forEach(function (q) { todo.push({ w: 3, ic: "ph-eye", t: (q.business || q.name) + " opened their payment link", s: "Opened " + VX.date(q.opened, true) + " and has not paid. Worth a nudge.", go: payments, cta: "Open payments" }); });
+        unreadBriefs.forEach(function (b) { todo.push({ w: 2, ic: "ph-tray", t: b.subject, s: [b.name, b.business, b.email].filter(Boolean).join(" · "), go: inbox, cta: "Open inbox" }); });
+        unansweredChats.forEach(function (x) { todo.push({ w: 2, ic: "ph-chat-circle-dots", t: x.c.name + " is waiting on a reply", s: x.last ? x.last.text.slice(0, 120) : x.p.title, go: function () { chats(x.c.id); }, cta: "Open chat" }); });
+        pendingReviews.forEach(function (i) { todo.push({ w: 4, ic: "ph-star", t: i.title, s: i.sub, go: reviewsView, cta: "Open reviews" }); });
+        upcoming.slice(0, 3).forEach(function (b) { todo.push({ w: 5, ic: "ph-video-camera", t: "Call with " + (b.business || b.name), s: VX.date(b.start, true) + " · " + (b.service || "service not chosen"), go: callsView, cta: "Open calls" }); });
+        todo.sort(function (a, b) { return a.w - b.w; });
+
+        var kpi = function (cls, label, val, sub) {
+          /* Three currencies side by side do not fit at 30px. The figure is
+             the thing being read, so it shrinks rather than wrapping out of
+             its tile. */
+          var long = String(val).length > 12 ? ' style="font-size:' + (String(val).length > 22 ? 19 : 23) + 'px"' : "";
+          return '<div class="' + cls + '"><span>' + label + "</span><b" + long + ">" + val + "</b>" + (sub ? '<span class="kpi-sub">' + sub + "</span>" : "") + "</div>";
+        };
+        box.innerHTML =
+          '<div class="card"><h2><i class="ph ph-squares-four" aria-hidden="true"></i>Overview</h2>' +
+          '<p class="panel-note">Everything on this page is live and refreshes itself every 30 seconds. <b>What needs you</b> below is the only list that matters: each row is something nobody else can do, and the button takes you to where you do it.</p>' +
+          '<div class="kpi-row">' +
+            kpi("good", "Received, 30 days", show(inMoney), "confirmed payments only") +
+            kpi(Object.keys(owed).length ? "hot" : "", "Still owed", show(owed), "invoices not yet paid") +
+            kpi(Object.keys(overdue).length ? "bad" : "", "Overdue", show(overdue), "past the due date") +
+            kpi("", "Active projects", String(liveClients.length), "clients mid-build") +
+          "</div>" +
+          '<div class="kpi-row" style="margin-top:12px">' +
+            kpi(feed.unread ? "hot" : "", "Unread alerts", String(feed.unread || 0), "payments, briefs, messages") +
+            kpi(unreadBriefs.length ? "hot" : "", "Briefs to answer", String(unreadBriefs.length), "from both websites") +
+            kpi("", "Calls booked", String(upcoming.length), upcoming.length ? "next " + VX.date(upcoming[0].start, true) : "nothing booked") +
+            kpi(pendingReviews.length ? "hot" : "", "Reviews to approve", String(pendingReviews.length), "nothing goes public until you do") +
+          "</div></div>" +
+
+          '<div class="card" style="margin-top:16px"><h2><i class="ph ph-list-checks" aria-hidden="true"></i>What needs you' + (todo.length ? " (" + todo.length + ")" : "") + "</h2>" +
+          (todo.length
+            ? '<div class="feed-list" style="margin-top:12px">' + todo.map(function (x, i) {
+                return '<button type="button" class="nf' + (x.w <= 1 ? " unread" : "") + '" data-todo="' + i + '"><span class="ic"><i class="ph-fill ' + x.ic + '" aria-hidden="true"></i></span><div><b>' + esc(x.t) + "</b><span>" + esc(x.s) + "</span></div><time>" + esc(x.cta) + "</time></button>";
+              }).join("") + "</div>"
+            : '<div class="empty" style="margin-top:12px"><i class="ph ph-check-circle" aria-hidden="true"></i>Nothing is waiting on you. Every payment is confirmed, every brief answered and every message replied to.</div>') +
+          "</div>";
+        box.querySelectorAll("[data-todo]").forEach(function (b) {
+          b.onclick = function () { var x = todo[+b.dataset.todo]; if (x && x.go) x.go(); };
+        });
+      })
+      .catch(function (x) { box.innerHTML = '<div class="card"><p class="err">' + esc(x.message) + "</p></div>"; });
+  }
+
+  /* ---------- write an email ----------------------------------------------
+     Before this, the only way to email somebody from here was to reply to a
+     brief they had already sent, or to be bounced out to Gmail with the text
+     pre-filled. Neither covers "email a client about something I thought of".
+     This sends from the same domain as everything else and keeps a copy
+     against the client, so the thread is not split across two places. */
+  function mailer(prefill) {
+    markNav("#mail-btn");
+    var box = $("#main");
+    var people = [];
+    clients.forEach(function (c) { if (c.email) people.push({ email: c.email, name: c.name, who: (c.business || c.name) + " · client" }); });
+    var opts = people.map(function (p) { return '<option value="' + esc(p.email) + '">' + esc(p.who + " (" + p.email + ")") + "</option>"; }).join("");
+    box.innerHTML =
+      '<div class="card"><h2><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Write an email</h2>' +
+      '<p class="panel-note">Sends from your own domain, the same address your payment confirmations come from, so it lands in the inbox rather than Promotions. If the client has a dashboard, a copy is added to their chat there too, so <b>you only have one thread per client</b>. If email is not switched on yet, this hands you a one-tap Gmail draft instead of failing.</p>' +
+      '<div style="display:grid;gap:12px">' +
+        (people.length ? '<label>Pick a client<select id="m-who"><option value="">— type an address instead —</option>' + opts + "</select></label>" : "") +
+        '<label>To<input id="m-to" type="email" placeholder="name@business.com" value="' + esc((prefill && prefill.to) || "") + '"></label>' +
+        '<label>Subject<input id="m-su" placeholder="e.g. Your website is ready to review" value="' + esc((prefill && prefill.subject) || "") + '"></label>' +
+        '<label>Message<textarea id="m-bd" rows="12" placeholder="Write it as you would say it.">' + esc((prefill && prefill.body) || "") + "</textarea></label>" +
+        '<p class="err" id="m-err"></p>' +
+        '<div class="acts"><button class="btn btn-p" type="button" id="m-send"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Send email</button>' +
+        '<span class="note" id="m-msg"></span></div>' +
+      "</div></div>";
+    var who = $("#m-who");
+    if (who) who.onchange = function () { if (who.value) $("#m-to").value = who.value; };
+    $("#m-send").onclick = function () {
+      var to = $("#m-to").value.trim(), su = $("#m-su").value.trim(), bd = $("#m-bd").value;
+      $("#m-err").textContent = "";
+      if (!to || !/@/.test(to)) { $("#m-err").textContent = "Who is it going to? Add an email address."; return; }
+      if (!su) { $("#m-err").textContent = "Give it a subject - without one it is far more likely to be filtered."; return; }
+      if (!bd.trim()) { $("#m-err").textContent = "The message is empty."; return; }
+      var b = this; b.disabled = true; $("#m-msg").textContent = "Sending…";
+      api("admin/mail", { to: to, subject: su, text: bd }).then(function (d) {
+        b.disabled = false;
+        if (d.sent) {
+          $("#m-msg").innerHTML = '<span class="ok">Sent to ' + esc(to) + " ✓" + (d.chat ? " Also added to their dashboard chat." : "") + "</span>";
+          $("#m-su").value = ""; $("#m-bd").value = "";
+          return;
+        }
+        var gm = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) +
+                 "&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(bd);
+        $("#m-msg").innerHTML = '<span style="color:var(--warn)">Automatic sending is off (' + esc(d.why || "email not configured") +
+          ').</span> <a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="' + esc(gm) + '">Open it in Gmail</a>';
+      }).catch(function (x) { b.disabled = false; $("#m-msg").innerHTML = '<span class="err">' + esc(x.message) + "</span>"; });
+    };
+  }
+
   /* ---------- settings: bank accounts shown for transfer payments ---------- */
   function settings() {
     $("#main").innerHTML = '<div class="card"><p class="note">Loading…</p></div>';
@@ -148,7 +316,7 @@
     var box = $("#main");
     box.innerHTML = '<div class="card"><p class="note">Loading reviews…</p></div>';
     api("admin/reviews").then(function (d) {
-      var stars = function (n) { return '<span style="color:#C98A00;letter-spacing:1px">' + "★★★★★".slice(0, n) + '<span style="color:#d6d2c8">' + "★★★★★".slice(n) + "</span></span>"; };
+      var stars = function (n) { return '<span style="color:#C98A00;letter-spacing:1px">' + "★★★★★".slice(0, n) + '<span style="color:var(--line2)">' + "★★★★★".slice(n) + "</span></span>"; };
       var ST = { pending: "Waiting for approval", approved: "Public", hidden: "Hidden" };
       var pendingC = function (r) { return r.comments.filter(function (c) { return c.status === "pending"; }).length; };
       var list = d.reviews.slice().sort(function (a, b) { return (b.status === "pending") - (a.status === "pending") || (pendingC(b) > 0) - (pendingC(a) > 0) || b.at.localeCompare(a.at); });
@@ -201,8 +369,8 @@
   }
 
   /* ---------- notifications: everything new, in bold, live ---------- */
-  var ICON = { payment: "ph-currency-circle-dollar", transfer: "ph-bank", brief: "ph-file-text", offer: "ph-gift", founding: "ph-star", overdue: "ph-warning-circle", message: "ph-chat-circle-dots", call: "ph-video-camera", review: "ph-star", assist: "ph-sparkle" };
-  var NLABEL = { payment: "Payment", transfer: "Bank transfer to confirm", brief: "Brief / enquiry", offer: "Free design request", founding: "Founding client application", overdue: "Payment overdue", message: "Client message", call: "Strategy call", review: "Review", assist: "Dashboard assistant" };
+  var ICON = { payment: "ph-currency-circle-dollar", transfer: "ph-bank", brief: "ph-file-text", offer: "ph-gift", founding: "ph-star", overdue: "ph-warning-circle", message: "ph-chat-circle-dots", call: "ph-video-camera", review: "ph-star", assist: "ph-sparkle", payreq: "ph-hand-coins" };
+  var NLABEL = { payment: "Payment", transfer: "Bank transfer to confirm", brief: "Brief / enquiry", offer: "Free design request", founding: "Founding client application", overdue: "Payment overdue", message: "Client message", call: "Strategy call", review: "Review", assist: "Dashboard assistant", payreq: "Client asking for an invoice" };
   var lastUnread = null, onBell = false, known = {};
   function chime() {
     try {
@@ -219,7 +387,43 @@
     if (IOS && !STANDALONE) inner = '<p class="muted" style="margin:6px 0 0">On iPhone: tap the <b>Share</b> button in Safari, choose <b>Add to Home Screen</b>, then open <b>Vix Admin</b> from your home screen and come back here to turn alerts on. (Needs iOS 16.4 or newer.)</p>';
     else if (!PUSH_OK) inner = '<p class="muted" style="margin:6px 0 0">This browser can\'t show phone notifications. On Android use Chrome; on iPhone use Safari and add this page to your Home Screen.</p>';
     else inner = '<div class="acts" style="margin-top:10px"><button class="btn btn-p btn-sm" type="button" id="push-on"><i class="ph ph-device-mobile" aria-hidden="true"></i>Turn on phone notifications</button><button class="btn btn-g btn-sm" type="button" id="push-test" hidden>Send a test notification</button></div><p class="note" id="push-msg" style="margin:8px 0 0"></p>';
-    return '<div class="card" style="margin-top:16px;padding:16px 18px"><b><i class="ph ph-bell-ringing" aria-hidden="true"></i> Phone notifications</b><p class="muted" style="margin:4px 0 0">Get a pop-up on this phone for every new quote, payment and client message, even when this page is closed.</p>' + inner + "</div>";
+    return '<div class="card" style="margin-top:16px;padding:16px 18px"><b><i class="ph ph-bell-ringing" aria-hidden="true"></i> Phone notifications</b>' +
+      '<p class="muted" style="margin:4px 0 0">Get a pop-up on this phone for every new quote, payment and client message, even when this page is closed.</p>' +
+      inner + '<div id="push-devs"></div></div>';
+  }
+
+  /* Which phones are actually registered, and did the last alert reach them.
+     The page used to say "Phone notifications on ✓" based only on this
+     browser having a subscription object - which stays true after the phone
+     has stopped receiving anything. If no device is listed here, no alert
+     can arrive, and that is the thing to fix. */
+  function drawDevices() {
+    var box = $("#push-devs"); if (!box) return;
+    api("admin/push/devices").then(function (d) {
+      var list = d.devices || [];
+      if (!list.length) {
+        box.innerHTML = '<p class="note" style="margin:10px 0 0;color:var(--warn)">' +
+          "<b>No phone is registered yet, so no alert can reach you.</b> Everything else is working - " +
+          "payments, briefs and messages are all recorded and emailed - but nothing will buzz until you " +
+          "press the button above on the phone you want alerted. On an iPhone you must add this page to " +
+          "your Home Screen first and open it from there.</p>";
+        return;
+      }
+      box.innerHTML = '<p class="rail-h" style="margin:14px 0 6px;padding:0">Registered devices</p>' +
+        list.map(function (x) {
+          var state = x.lastErr ? '<span class="err">last alert failed: ' + esc(x.lastErr) + "</span>"
+            : x.lastOk ? '<span class="ok">last alert delivered ' + VX.date(x.lastOk, true) + "</span>"
+            : '<span class="note">registered ' + VX.date(x.at, true) + ", no alert sent yet</span>";
+          return '<div class="pr-row" style="margin-top:6px"><div><b>' + esc(x.device) + "</b><span>" + state + "</span></div>" +
+            '<div class="acts"><button class="btn btn-g btn-sm" type="button" data-forget="' + esc(x.id) + '">Forget this device</button></div></div>';
+        }).join("");
+      box.querySelectorAll("[data-forget]").forEach(function (b) {
+        b.onclick = function () {
+          if (!confirm("Stop sending alerts to this device?")) return;
+          api("admin/push/forget", { id: b.dataset.forget }).then(drawDevices);
+        };
+      });
+    }).catch(function () {});
   }
   function keyBytes(k) { var s = atob(k.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((k.length + 3) % 4)); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function wirePhone() {
@@ -244,12 +448,18 @@
       }).then(function (d) { msg.textContent = d && d.sent ? "Test sent ✓ You should see it on this phone in a few seconds." : "Saved, but the test didn't send. Try 'Send a test notification'."; on.disabled = false; })
         .catch(function (e) { msg.textContent = e.message; on.disabled = false; });
     };
-    test.onclick = function () { msg.textContent = "Sending…"; api("admin/push/test", {}).then(function (d) { msg.textContent = d.sent ? "Test sent to " + d.sent + " device" + (d.sent > 1 ? "s" : "") + " ✓" : "No device received it. Tap 'Turn on phone notifications' again."; }); };
+    test.onclick = function () { msg.textContent = "Sending…"; api("admin/push/test", {}).then(function (d) { msg.textContent = d.sent ? "Test sent to " + d.sent + " device" + (d.sent > 1 ? "s" : "") + " ✓" : "No device received it. Tap 'Turn on phone notifications' again."; drawDevices(); }); };
   }
   function poll() {
     return api("admin/feed").then(function (d) {
       $("#bell-n").hidden = !d.unread; $("#bell-n").textContent = d.unread;
       var rv = d.items.filter(function (i) { return i.kind === "review" && i.unread; }).length; $("#rev-n").hidden = !rv; $("#rev-n").textContent = rv;
+      /* Payments carries a count of what is WAITING ON PROMISE - a transfer
+         to confirm, an overdue instalment, a client asking to be billed -
+         not of payments that simply happened. A badge for things that need
+         no action is a badge you learn to ignore. */
+      var pn = d.items.filter(function (i) { return (i.kind === "transfer" || i.kind === "overdue" || i.kind === "payreq") && i.unread; }).length;
+      if ($("#pay-n")) { $("#pay-n").hidden = !pn; $("#pay-n").textContent = pn; }
       document.title = (d.unread ? "(" + d.unread + ") " : "") + "Admin · Vix Assist";
       var fresh = d.items.filter(function (i) { return i.unread && !known[i.kind + i.id]; });
       if (lastUnread !== null && fresh.length) {
@@ -283,10 +493,11 @@
     $("#all-read").onclick = function () { api("admin/feed/seen", { all: true }).then(poll); };
     $("#kpi-rev").onclick = function () { onBell = false; reviewsView(); };
     wirePhone();
+    drawDevices();
     $("#main").querySelectorAll(".nf").forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.kind, id = b.dataset.id, cid = b.dataset.client;
-        var go = function () { onBell = false; if (k === "transfer" || k === "overdue") { payments(); } else if (k === "brief" || k === "offer" || k === "founding") { inbox(); } else if (k === "call") { callsView(); } else if (k === "review") { reviewsView(); } else if ((k === "message" || k === "assist") && cid) { sel = null; refresh().then(function () { drawList(); chats(cid); }); } else if (cid) { sel = cid; refresh(true).then(function () { drawList(); showClient(cid); }); } };
+        var go = function () { onBell = false; if (k === "payreq") { askToLink(id, cid); } else if (k === "transfer" || k === "overdue") { payments(); } else if (k === "brief" || k === "offer" || k === "founding") { inbox(); } else if (k === "call") { callsView(); } else if (k === "review") { reviewsView(); } else if ((k === "message" || k === "assist") && cid) { sel = null; refresh().then(function () { drawList(); chats(cid); }); } else if (cid) { sel = cid; refresh(true).then(function () { drawList(); showClient(cid); }); } };
         if (k === "message") go(); else api("admin/feed/seen", { kind: k, id: id }).then(go, go);
       };
     });
@@ -360,6 +571,37 @@
     });
   }
 
+  /* A client asked to be billed: open the payment form with everything we
+     already know filled in, and mark the request handled so it stops
+     sitting in the queue. The amount they suggested goes in as "other" with
+     their own words as the title - it is a starting point for Promise, not
+     a price the client got to set. */
+  function askToLink(askId, clientId) {
+    markNav("#pay-btn");
+    payments();
+    api("admin/feed").then(function (d) {
+      var it = d.items.filter(function (i) { return i.kind === "payreq" && i.id === askId; })[0];
+      var c = clients.filter(function (x) { return x.id === clientId; })[0];
+      var f = $("#pay-form"); if (!f) return;
+      if (c) { f.name.value = c.name || ""; f.email.value = c.email || ""; f.business.value = c.business || ""; f.whatsapp.value = c.whatsapp || ""; }
+      if (it) {
+        var what = String(it.sub || "").split(" · ")[0];
+        f.other.checked = true;
+        f.other_title.value = what.slice(0, 80);
+        var m = String(it.title).match(/:\s*\D*([\d,]+)/);
+        if (m) f.other_amount.value = m[1].replace(/,/g, "");
+        f.note.value = "For: " + what;
+      }
+      var box = document.createElement("p");
+      box.className = "panel-note";
+      box.innerHTML = "This is prefilled from " + esc(c ? c.name : "the client") +
+        "'s request. Check the amount before you create the link - they only said what they expected to pay.";
+      f.querySelector("h2").after(box);
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+      api("admin/payasks/done", { id: askId }).then(poll).catch(function () {});
+    }).catch(function () {});
+  }
+
   /* ---------- inbox: briefs & enquiries from the websites ---------- */
   function countInbox() {
     return api("admin/briefs").then(function (d) {
@@ -376,7 +618,7 @@
       var list = d.briefs.map(function (b) {
         var wa = (b.whatsapp || "").replace(/[^\d]/g, "").replace(/^0/, "234");
         return '<div class="card" style="margin-top:12px' + (b.read ? ";opacity:.75" : "") + '"><div class="help"><div><h2 style="margin:0">' + (b.read ? "" : '<span class="pill-new" style="margin:0 8px 0 0">New</span>') + esc(b.subject) + '</h2><p class="muted">' + esc([b.name, b.business, b.email, b.whatsapp].filter(Boolean).join(" · ")) + " · " + VX.date(b.at, true) + " · via " + esc(b.source) + (b.emailed ? " · emailed ✓" : " · not emailed") + "</p></div></div>" +
-          '<details class="box" style="margin-top:12px"' + (b.read ? "" : " open") + '><summary>Full message</summary><div><pre style="white-space:pre-wrap;margin:0;font:inherit;font-size:14px;color:#c4cbe0">' + esc(b.text) + "</pre></div></details>" +
+          '<details class="box" style="margin-top:12px"' + (b.read ? "" : " open") + '><summary>Full message</summary><div><pre style="white-space:pre-wrap;margin:0;font:inherit;font-size:14px;color:var(--mute)">' + esc(b.text) + "</pre></div></details>" +
           ((b.replies || []).length ? '<div class="chat" style="margin-top:12px;max-height:none">' + b.replies.map(function (r) { return '<div class="msg mine">' + esc(r.text) + "<time>You · " + VX.date(r.at, true) + (r.emailed ? " · emailed ✓" : " · not emailed") + (r.chat ? " · in their dashboard ✓" : "") + "</time></div>"; }).join("") + "</div>" : "") +
           (b.email ? '<form class="reply-box" data-rf="' + b.id + '" hidden style="margin-top:12px"><label>Reply to ' + esc(b.name) + " (" + esc(b.email) + ')<textarea name="text" rows="6" required placeholder="Write your reply…">Hi ' + esc((b.name || "").split(" ")[0]) + ',\n\nThank you for your message.\n\n</textarea></label><div class="acts" style="margin-top:10px"><button class="btn btn-p btn-sm" type="submit"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Send email</button><button class="btn btn-g btn-sm" type="button" data-cx>Cancel</button></div><p class="note" data-rmsg style="margin:8px 0 0"></p></form>' : "") +
           '<div class="acts" style="margin-top:12px">' +
@@ -459,7 +701,7 @@
   function refresh(keep) {
     return api("admin/clients").then(function (d) {
       clients = d.clients; drawList();
-      if (keep && sel) showClient(sel); else if (!sel) newForm();
+      if (keep && sel) showClient(sel);
     });
   }
   function drawList() {

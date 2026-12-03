@@ -103,8 +103,22 @@ async function serve(context, opts) {
     });
   });
 
-  // Nothing outside the site should be fetched during a test.
-  await context.route(/^https?:\/\/(?!vix\.test)/, (r) => r.abort());
+  /* Nothing outside the site is fetched during a test: a suite that depends
+     on a CDN fails for reasons that have nothing to do with the code.
+     
+     But a CAMERA is not a test. Recording the tour with everything external
+     aborted filmed the site with no icon font and no Geist - the headline
+     fell back to whatever Chromium had locally, and the icon tiles came out
+     as blank squares. Worse, it was not obvious: document.fonts.check()
+     answers true when a fallback can draw the text, so the recording script
+     reported the font as loaded. Anything that produces a picture for a
+     person to look at passes { external: true } and gets the real fonts. */
+  const EXTERNAL_OK = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'];
+  await context.route(/^https?:\/\/(?!vix\.test)/, (r) => {
+    if (!(opts && opts.external)) return r.abort();
+    const host = new URL(r.request().url()).hostname;
+    return EXTERNAL_OK.includes(host) ? r.continue() : r.abort();
+  });
 
   return { root, missing };
 }

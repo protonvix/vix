@@ -1,0 +1,309 @@
+/* Vix Assist · the admin control room.
+ *
+ * Loaded after portal.css and scoped to .admin-page, so the CLIENT portal
+ * keeps the light theme it shares with the website. Only Promise sees this.
+ *
+ * Why dark, and why separate: the admin page is the one screen that is open
+ * all day, next to a phone, often at night, and it is the only screen whose
+ * job is to show state rather than to sell. The public site went Apple-light
+ * in the same week; making the back office the same thing in the same colours
+ * would have left no way to tell at a glance which one you were looking at.
+ *
+ * Every colour below was measured by tools/test/admin.cjs against the surface
+ * it actually sits on, not chosen because it looked right in isolation. The
+ * light theme failed 130 of those measurements - its secondary text, the body
+ * of every notification, sat at 2.95:1 - and nothing in the build had any way
+ * to notice, because the page is behind a password.
+ */
+.admin-page{
+  --bg:#080B10;
+  --s1:#121821;        /* panel */
+  --s2:#19212C;        /* raised panel, rows */
+  --s3:#212B38;        /* input wells, hover */
+  --line:#263141;
+  --line2:#36465C;
+
+  --ink:#F2F5F9;       /* 16.1:1 on --s1 */
+  --mute:#C3CDDB;      /* 10.2:1 on --s1 */
+  --soft:#9FADBF;      /* 6.8:1 on --s1 - the old #8C8C93 measured 2.95 */
+
+  --mint:#4ADE9B;      /* 10.4:1 on --s1 */
+  --blue:#4ADE9B;
+  --violet:#4ADE9B;
+  --warn:#FBBF4A;      /* 11.1:1 on --s1 */
+  --bad:#FF7A6B;       /* 7.5:1 on --s1 */
+  --wa:#22C55E;
+
+  --grad:linear-gradient(135deg,#4ADE9B,#2FBF84);
+  --ease:cubic-bezier(.22,1,.36,1);
+
+  --rail:244px;
+  background:var(--bg);
+  color:var(--ink);
+  /* A control room reads better in a face with real numerals. */
+  font-family:Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-feature-settings:"tnum" 1,"cv05" 1;
+}
+
+/* The body gets a very faint grid, the one decorative thing on the page.
+   It is behind everything and carries no information, so it is allowed. */
+.admin-page::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 78% -8%,rgba(74,222,155,.07),transparent 60%),
+    linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px) 0 0/100% 56px,
+    linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px) 0 0/56px 100%;
+}
+.admin-page #app,.admin-page .auth{position:relative;z-index:1}
+.admin-page em{background:none;-webkit-text-fill-color:currentColor;color:var(--mint);font-style:normal;font-family:inherit}
+
+/* ---- top bar ---------------------------------------------------------- */
+.admin-page .top{
+  background:rgba(8,11,16,.78);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.admin-page .top .wrap{height:60px}
+.admin-page .logo{font-weight:600;letter-spacing:-.01em}
+.admin-page .logo small{
+  color:var(--mint);border-left:1px solid var(--line2);
+  font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+}
+.admin-page .wrap{width:min(1560px,100% - 40px)}
+
+/* The clock and the live dot: the two bits of chrome that say this screen is
+   watching something, not just displaying it. */
+.ctl-live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl-live b{color:var(--mute);font-weight:600}
+.ctl-pulse{width:7px;height:7px;border-radius:50%;background:var(--mint);
+  box-shadow:0 0 0 0 rgba(74,222,155,.6);animation:ctlPulse 2.6s infinite}
+@keyframes ctlPulse{
+  0%{box-shadow:0 0 0 0 rgba(74,222,155,.5)}
+  70%{box-shadow:0 0 0 9px rgba(74,222,155,0)}
+  100%{box-shadow:0 0 0 0 rgba(74,222,155,0)}
+}
+
+/* ---- the rail --------------------------------------------------------- */
+.ctl{display:grid;grid-template-columns:var(--rail) 1fr;gap:20px;
+  padding:20px 0 90px;align-items:start}
+.rail{position:sticky;top:76px;display:grid;gap:18px}
+.rail-sec{display:grid;gap:4px}
+.rail-h{
+  font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--soft);padding:0 12px 4px;
+}
+.rail .btn,.rail button.nav{
+  display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:11px;
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid transparent;
+  background:transparent;color:var(--mute);font-size:14px;font-weight:500;
+  text-align:left;cursor:pointer;min-height:0;
+  transition:background-color .2s var(--ease),color .2s var(--ease);
+}
+.rail button.nav i{font-size:18px;color:var(--soft)}
+.rail button.nav:hover{background:var(--s2);color:var(--ink);transform:none}
+.rail button.nav[aria-current="true"]{
+  background:var(--s3);color:var(--ink);border-color:var(--line2);
+  box-shadow:inset 2px 0 0 var(--mint);
+}
+.rail button.nav[aria-current="true"] i{color:var(--mint)}
+.rail .dot-r{position:static}
+
+/* The client list lives in the rail now, under its own heading, instead of
+   taking a whole column of its own next to the panel you are reading. */
+.rail .clist{max-height:min(42vh,460px);overflow:auto;display:grid;gap:4px;padding-right:2px}
+.rail .clist::-webkit-scrollbar{width:6px}
+.rail .clist::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+
+/* ---- panels ----------------------------------------------------------- */
+.admin-page .card{
+  background:var(--s1);border:1px solid var(--line);border-radius:18px;
+  padding:22px 24px;box-shadow:0 1px 0 rgba(255,255,255,.025) inset,0 18px 40px -28px rgba(0,0,0,.9);
+}
+.admin-page .card h2{
+  display:flex;align-items:center;gap:10px;margin:0 0 4px;
+  font-family:inherit;font-weight:600;font-size:19px;letter-spacing:-.015em;color:var(--ink);
+}
+.admin-page .card h2 i{color:var(--mint);font-size:20px}
+.admin-page .card h3,.admin-page .card h4{color:var(--ink);font-weight:600}
+.admin-page .muted{color:var(--mute)}
+.admin-page .note{color:var(--soft);font-size:13px}
+.admin-page .ok{color:var(--mint)}
+.admin-page .err{color:var(--bad)}
+.admin-page .empty{
+  border:1px dashed var(--line2);background:var(--s2);color:var(--mute);border-radius:14px;
+}
+.admin-page .empty i{color:var(--soft)}
+.admin-page details.box,.admin-page .box{
+  background:var(--s2);border:1px solid var(--line);border-radius:14px;color:var(--mute);
+}
+.admin-page details.box summary{color:var(--mute);font-weight:500}
+.admin-page details.box pre{color:var(--mute)!important}
+
+/* Every panel gets a line saying what it is for. Promise opens this page
+   once a week on a phone between jobs; nothing here should need remembering. */
+.panel-note{
+  margin:2px 0 18px;padding:11px 14px;border-radius:12px;
+  background:var(--s2);border:1px solid var(--line);border-left:2px solid var(--mint);
+  color:var(--mute);font-size:13px;line-height:20px;
+}
+.panel-note b{color:var(--ink);font-weight:600}
+
+/* ---- numbers ---------------------------------------------------------- */
+.admin-page .kpi-row{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.admin-page .kpi-row div,.admin-page .kpi-row button{
+  background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+  text-align:left;transition:border-color .2s var(--ease);
+}
+.admin-page .kpi-row button:hover{border-color:var(--line2)}
+.admin-page .kpi-row span{color:var(--soft);font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase}
+.admin-page .kpi-row b{
+  display:block;margin-top:6px;font-size:30px;line-height:1.05;letter-spacing:-.035em;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.kpi-sub{display:block;margin-top:4px;font-size:12px;color:var(--soft);
+  letter-spacing:0;text-transform:none;font-weight:400}
+.kpi-row .hot b{color:var(--warn)}
+.kpi-row .bad b{color:var(--bad)}
+.kpi-row .good b{color:var(--mint)}
+
+/* ---- notifications ---------------------------------------------------- */
+.admin-page .nf{
+  background:var(--s2);border:1px solid var(--line);border-radius:14px;
+}
+.admin-page .nf:hover{background:var(--s3);border-color:var(--line2)}
+.admin-page .nf b{color:var(--mute);font-weight:500}
+.admin-page .nf span{color:var(--soft)}
+.admin-page .nf time{color:var(--soft)}
+.admin-page .nf.unread{background:var(--s3);border-color:var(--line2)}
+.admin-page .nf.unread b{color:var(--ink);font-weight:700}
+.admin-page .nf.unread time{color:var(--mint);font-weight:600}
+.admin-page .nf.unread::after{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+.admin-page .nf .ic{background:var(--s3);color:var(--mute)}
+.admin-page .nf.k-payment .ic{background:rgba(74,222,155,.14);color:var(--mint)}
+.admin-page .nf.k-transfer .ic,.admin-page .nf.k-founding .ic,
+.admin-page .nf.k-message .ic{background:rgba(251,191,74,.13);color:var(--warn)}
+.admin-page .nf.k-overdue .ic{background:rgba(255,122,107,.14);color:var(--bad)}
+.admin-page .nf.k-brief .ic{background:rgba(74,222,155,.1);color:var(--mint)}
+.admin-page .nf.k-offer .ic{background:rgba(147,197,253,.14);color:#93C5FD}
+.admin-page .nf.k-payreq .ic{background:rgba(251,191,74,.16);color:var(--warn)}
+
+/* The unread count was grey on red at 1.55:1 - the one number on the page
+   you are meant to read from across the room. */
+.admin-page .dot-r{
+  background:var(--bad);color:#1A0B08;font-weight:700;font-size:11px;
+  min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  display:inline-grid;place-items:center;
+}
+
+/* ---- client + chat rows ----------------------------------------------- */
+.admin-page .citem{
+  background:var(--s2);border:1px solid var(--line);border-radius:12px;
+  color:var(--mute);padding:10px 12px;
+}
+.admin-page .citem:hover{background:var(--s3);color:var(--ink)}
+.admin-page .citem b{color:var(--ink);font-weight:600;font-size:14px}
+.admin-page .citem span{color:var(--soft);font-size:12px}
+.admin-page .citem[aria-current="true"]{
+  background:var(--s3);border-color:var(--mint);color:var(--ink);
+}
+.admin-page .chat{background:var(--s2);border:1px solid var(--line);border-radius:14px}
+.admin-page .msg.them{background:var(--s3);color:var(--ink)}
+.admin-page .msg.mine{background:rgba(74,222,155,.15);color:var(--ink)}
+.admin-page .msg time{color:var(--soft)}
+.admin-page .chat-head{border-bottom:1px solid var(--line)}
+.admin-page .chat-head b{color:var(--ink)}
+.admin-page .chat-head span{color:var(--soft)}
+
+/* ---- payment rows ----------------------------------------------------- */
+.admin-page .pr-row{
+  background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+}
+.admin-page .pr-row b{color:var(--ink)}
+.admin-page .pr-row span{color:var(--soft)}
+.admin-page .st{
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;
+}
+.admin-page .st.paid{background:rgba(74,222,155,.16);color:var(--mint)}
+.admin-page .st.pending{background:rgba(251,191,74,.16);color:var(--warn)}
+.admin-page .st.cancelled{background:var(--s3);color:var(--soft)}
+
+/* ---- controls --------------------------------------------------------- */
+.admin-page label{color:var(--mute);font-weight:500}
+.admin-page input,.admin-page select,.admin-page textarea{
+  background:var(--s3);border:1px solid var(--line);color:var(--ink);border-radius:11px;
+}
+.admin-page input::placeholder,.admin-page textarea::placeholder{color:var(--soft)}
+.admin-page input:focus,.admin-page select:focus,.admin-page textarea:focus{
+  border-color:var(--mint);box-shadow:0 0 0 3px rgba(74,222,155,.2);background:var(--s3);
+}
+.admin-page select option{background:#19212C;color:#F2F5F9}
+.admin-page .btn-p{
+  background:var(--grad);color:#07140D;font-weight:700;
+  box-shadow:0 10px 26px -14px rgba(74,222,155,.85);
+}
+.admin-page .btn-g{
+  background:var(--s3);border-color:var(--line2);color:var(--mute);
+}
+.admin-page .btn-g:hover{background:var(--line);color:var(--ink)}
+.admin-page .btn-wa{background:var(--wa);color:#04140A;font-weight:700}
+.admin-page .svc-row{background:var(--s2);border:1px solid var(--line);border-radius:12px}
+.admin-page .svc-row span{color:var(--mute)}
+.admin-page .pill-new{
+  background:var(--mint);color:#07140D;font-weight:700;font-size:11px;
+  padding:2px 8px;border-radius:999px;
+}
+.admin-page .auth-card{background:var(--s1);border:1px solid var(--line)}
+.admin-page .auth-card h1{color:var(--ink)}
+.admin-page .reply-box{background:var(--s2);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px}
+.admin-page .result{border-color:var(--mint)}
+.admin-page .chart text{fill:var(--soft);font-size:11px}
+
+/* ---- phone ------------------------------------------------------------ */
+@media (max-width:1040px){
+  .ctl{grid-template-columns:1fr;gap:14px}
+  .rail{position:static;grid-template-columns:1fr;gap:12px}
+  .rail-sec{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;
+    gap:8px;padding-bottom:4px;scrollbar-width:none}
+  .rail-sec::-webkit-scrollbar{display:none}
+  .rail-h{display:none}
+  .rail button.nav{grid-template-columns:auto auto auto;width:auto;
+    background:var(--s2);border-color:var(--line);white-space:nowrap}
+  .rail .clist{max-height:none;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);
+    overflow-x:auto}
+  .admin-page .wrap{width:min(1560px,100% - 24px)}
+  .admin-page .card{padding:18px}
+}
+
+/* ---- beating the light theme where it insists ---------------------------
+   portal.css ends with a blanket
+       input,select,textarea{background:#F6F5F1!important;color:var(--ink)!important}
+   left over from the day the portal was converted to light. On this page
+   --ink is near-white, so that rule painted near-white text on a cream fill
+   in EVERY field Promise types into - his bank details, his booking hours,
+   every reply. It measured 1:1. An !important can only be answered with an
+   !important, so these five rules are deliberate and the comment is the
+   apology. The same goes for #kpi-rev, which carries an id and therefore
+   outranks any class I could write. */
+.admin-page input,.admin-page select,.admin-page textarea{
+  background:var(--s3)!important;border-color:var(--line)!important;color:var(--ink)!important;
+}
+.admin-page input:focus,.admin-page select:focus,.admin-page textarea:focus{
+  border-color:var(--mint)!important;
+}
+.admin-page #kpi-rev{background:var(--s2);border-color:var(--warn)}
+.admin-page .badge{background:rgba(74,222,155,.16);color:var(--mint)}
+.admin-page .badge.live{background:rgba(74,222,155,.16);color:var(--mint)}
+/* .citem span sets the colour of everything inside a client row, including
+   the unread count that sits on red. */
+.admin-page .citem .dot-r,.admin-page .dot-r{color:#1A0B08}
+
+/* On a 390px screen minmax(168px,1fr) gives one tile per row and the
+   overview becomes eight screens long before the list that matters. */
+@media (max-width:620px){
+  .admin-page .kpi-row{grid-template-columns:1fr 1fr;gap:8px}
+  .admin-page .kpi-row b{font-size:22px}
+  .admin-page .kpi-row span{font-size:10px}
+}

@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ignoreHTTPSErrors: true,
     recordVideo: { dir: RAW, size: { width: W, height: H } }
   });
-  await serve(ctx);
+  await serve(ctx, { external: true });   // real Geist and real icons, not fallbacks
   // The tour is a tour, not a demo of its own pop-ups.
   await ctx.addInitScript(() => {
     try {
@@ -88,28 +88,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(1100); // let the smooth scroll land before the line starts
   };
 
-  // 1. title card
+  /* 1. title card. It carries no narration since the film was cut to two
+     minutes: the spoken intro was the first thing to go, because the hero
+     line says the same thing with a fact instead of a greeting. A fixed
+     hold, and the card is still marked so build.sh knows where the site
+     footage starts. */
   await page.goto('file://' + path.join(HERE, 'title.html'), { waitUntil: 'load' });
-  await sleep(1400);
-  await hold('intro');
+  mark('title');
+  await sleep(2600);
 
   // 2. the site itself
   await page.goto(ORIGIN + '/index.html', { waitUntil: 'load' });
   await sleep(2200); // fonts, icons, hero
 
   for (const t of TIMINGS) {
-    if (t.id === 'intro') continue;
     if (t.id === 'hero') { await page.evaluate(() => window.scrollTo(0, 0)); await sleep(500); }
     else await go(t.at);
-
-    // the street analogy earns a moment of its own: show the gap, then the fix
-    if (t.id === 'street') {
-      mark(t.id);
-      await sleep(Math.round(t.dur * 1000 * 0.55));
-      await page.click('.fnl-tab[data-fnl="seal"]').catch(() => {});
-      await sleep(Math.round(t.dur * 1000 * 0.45) + 650);
-      continue;
-    }
     /* The calculator is worth seeing used, not just seen. Its fields carry
        name attributes, not ids — the earlier guesses (#lk-leads, #lk-value)
        matched nothing and the shot would have been of an untouched form. */

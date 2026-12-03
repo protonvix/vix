@@ -88,6 +88,20 @@
         (bl.fullyPaid ? "" : '<p class="note" style="margin:12px 0 0"><i class="ph ph-lock-simple" aria-hidden="true"></i> Your finished files and live website are released once you\'ve paid in full.</p>') + "</section>";
     }
 
+    /* Asking to be billed.
+       A client who wants to pay for something extra used to have to message
+       and wait for somebody to notice. This puts the request straight into
+       the admin notifications with the amount and the reason attached, and
+       Promise gets a phone alert for it like any other payment event. */
+    html += '<section class="card c12" id="sec-ask"><h2><i class="ph ph-hand-coins" aria-hidden="true"></i>Need to pay for something else?</h2>' +
+      '<p class="muted" style="margin:4px 0 14px">Extra pages, another service, more hours - tell us what you need and we\'ll send you a secure payment link. Nothing is charged until you get the link and choose to pay it.</p>' +
+      '<div style="display:grid;gap:12px">' +
+      '<label>What do you need?<input id="ask-what" placeholder="e.g. two extra pages on the website"></label>' +
+      '<div class="row"><label>Roughly what budget? (optional)<input id="ask-amt" type="number" min="0" placeholder="Leave blank if unsure"></label>' +
+      '<label>Currency<select id="ask-cur"><option value="">—</option><option>NGN</option><option>GBP</option><option>USD</option><option>EUR</option></select></label></div>' +
+      '<div class="acts"><button class="btn btn-p" type="button" id="ask-go"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Ask for a payment link</button><span class="note" id="ask-msg"></span></div>' +
+      "</div></section>";
+
     // growth
     if (p.metricKeys.length) {
       html += '<section class="card c12"><h2><i class="ph ph-chart-line-up" aria-hidden="true"></i>Your growth</h2>';
@@ -135,6 +149,19 @@
   }
 
   function wire(p) {
+    var askGo = $("#ask-go");
+    if (askGo) askGo.addEventListener("click", function () {
+      var what = $("#ask-what").value.trim(), msg = $("#ask-msg");
+      if (!what) { msg.innerHTML = '<span class="err">Tell us what you need first.</span>'; return; }
+      askGo.disabled = true; msg.textContent = "Sending…";
+      api("pay/ask", { what: what, amount: $("#ask-amt").value, currency: $("#ask-cur").value })
+        .then(function () {
+          msg.innerHTML = '<span class="ok">Sent ✓ We\'ll send your payment link shortly.</span>';
+          $("#ask-what").value = ""; $("#ask-amt").value = "";
+          askGo.disabled = false;
+        })
+        .catch(function (x) { msg.innerHTML = '<span class="err">' + esc(x.message) + "</span>"; askGo.disabled = false; });
+    });
     requestAnimationFrame(function () { var v = document.querySelector(".ring .v"); if (v) v.style.strokeDashoffset = v.dataset.off; });
     document.querySelectorAll("[data-rv-d]").forEach(function (b) { b.addEventListener("click", function () { reviewBox(p, b.dataset.rvD, b.dataset.rvT); }); });
     document.querySelectorAll("[data-rv-site]").forEach(function (b) { b.addEventListener("click", function () { reviewBox(p, null, "Our website"); }); });
