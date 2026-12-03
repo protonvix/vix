@@ -54,6 +54,11 @@ The short version:
   Not naming a supplier is fine. Claiming Promise built the software is not, and
   the chatbot is told never to deny the platform either.
 - `tools/test/chatbot.cjs` asserts the name appears in no answer. Keep that test.
+- Prefix any new state class with its block (`fnl-done`, not `done`). There is a
+  site-wide `.done{display:none}` utility, and an unprefixed `done` on the
+  street-analogy cards silently hid three of the five. `tools/test/funnel.cjs`
+  measures the rendered page for exactly that; the build and the HTML both
+  looked fine while it was broken.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

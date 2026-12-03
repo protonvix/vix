@@ -1033,3 +1033,79 @@ html.vxp-on .vxb-pill,html.vxp-on .vx-fabs,html.vxp-on .tour-fab{opacity:0;point
   .vxp,.vxp-box,.vxp-item{transition:none}
   .vxp-item:hover{transform:none}
 }
+
+/* ---------------------------------------------------------------- the street
+   The shop-on-a-street analogy. Five stages a customer walks, with one dot
+   walking them. Two modes: "leak" names the gap at each stage, "seal" names
+   what we put in its place. funnel.js drives the dot and sets data-mode. */
+.fnl{border:1px solid var(--line);border-radius:26px;background:var(--s1);padding:clamp(24px,3.4vw,44px);margin:0 auto 28px;max-width:1100px}
+.fnl-top{max-width:62ch}
+.fnl-top h2{margin:10px 0 0;font-family:var(--serif);font-size:clamp(28px,4vw,44px);line-height:1.07;letter-spacing:-.02em;color:var(--ink)}
+.fnl-top h2 em{font-style:italic;color:var(--brand)}
+.fnl-top .lead{margin:12px 0 0;font-size:16px;line-height:26px;color:var(--mute)}
+
+.fnl-tabs{display:inline-flex;gap:4px;margin-top:20px;padding:4px;background:var(--s2);border:1px solid var(--line);border-radius:999px}
+.fnl-tab{appearance:none;border:0;background:transparent;color:var(--mute);font:600 13.5px var(--sans);padding:9px 16px;border-radius:999px;cursor:pointer;transition:background-color .25s,color .25s;min-height:40px}
+.fnl-tab.on{background:var(--ink);color:#fff}
+.fnl[data-mode=seal] .fnl-tab.on{background:var(--brand)}
+.fnl-tab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+.fnl-track{position:relative;margin-top:26px}
+.fnl-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.fnl-st{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:16px 14px 14px;min-width:0;transition:border-color .35s,background-color .35s,transform .35s var(--ease),opacity .35s}
+.fnl-st.fnl-at{border-color:var(--ink);background:var(--s1);transform:translateY(-4px);box-shadow:0 14px 34px -22px rgba(0,0,0,.4)}
+.fnl[data-mode=seal] .fnl-st.fnl-at{border-color:var(--brand)}
+.fnl[data-mode=seal] .fnl-st.fnl-done{border-color:rgba(31,90,69,.34);background:rgba(31,90,69,.055)}
+.fnl-st.fnl-gap{border-color:rgba(176,58,46,.5);background:rgba(176,58,46,.05)}
+/* a gap this visitor has already been shown, kept marked so the damage adds up */
+.fnl[data-mode=leak] .fnl-st.fnl-seen{border-color:rgba(176,58,46,.28)}
+.fnl[data-mode=leak] .fnl-st.fnl-seen::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:#B03A2E;box-shadow:0 0 0 4px rgba(176,58,46,.14)}
+
+.fnl-dock{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--s3);color:var(--ink);font-size:21px;transition:background-color .35s,color .35s}
+.fnl-st.fnl-at .fnl-dock{background:var(--ink);color:#fff}
+.fnl[data-mode=seal] .fnl-st.fnl-at .fnl-dock,.fnl[data-mode=seal] .fnl-st.fnl-done .fnl-dock{background:var(--brand);color:#fff}
+.fnl-st.fnl-gap .fnl-dock{background:#B03A2E;color:#fff}
+
+.fnl-n{display:block;margin-top:12px;font:600 11px var(--sans);letter-spacing:.14em;color:var(--soft)}
+.fnl-st h3{margin:4px 0 0;font-size:15.5px;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.fnl-an{margin:7px 0 0;font-size:13px;line-height:19px;color:var(--mute)}
+.fnl-say{margin:11px 0 0;display:flex;gap:7px;font-size:12.5px;line-height:18px;padding-top:10px;border-top:1px dashed var(--line2)}
+.fnl-say i{flex:0 0 auto;font-size:15px;margin-top:1px}
+.fnl-leak{color:#8C3025}
+.fnl-leak i{color:#B03A2E}
+.fnl-seal{color:var(--brand)}
+.fnl-seal i{color:var(--brand)}
+.fnl[data-mode=leak] .fnl-seal,.fnl[data-mode=seal] .fnl-leak{display:none}
+
+/* the customer */
+.fnl-dot{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:17px;z-index:3;opacity:0;pointer-events:none;
+  --fx:0px;--fy:0px;transform:translate(var(--fx),var(--fy));
+  box-shadow:0 0 0 5px var(--s1),0 10px 24px -10px rgba(0,0,0,.55);
+  transition:transform .85s var(--ease),opacity .35s,background-color .35s}
+.fnl-dot.fnl-go{opacity:1}
+.fnl-dot.fnl-lost{background:#B03A2E;animation:fnlDrop 1.5s var(--ease) forwards}
+.fnl-dot.fnl-won{background:var(--brand)}
+.fnl-dot.fnl-back{animation:fnlBack 1.1s var(--ease) forwards}
+@keyframes fnlDrop{0%{opacity:1;transform:translate(var(--fx),var(--fy))}100%{opacity:0;transform:translate(var(--fx),calc(var(--fy) + 64px))}}
+@keyframes fnlBack{0%{opacity:1}60%{opacity:.25}100%{opacity:0}}
+
+.fnl-note{margin:20px 0 0;font-size:12.5px;line-height:19px;color:var(--soft);max-width:70ch}
+.fnl-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+@media (max-width:1000px){
+  .fnl-stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fnl-st:last-child{grid-column:1/-1}
+}
+@media (max-width:620px){
+  .fnl{padding:22px 16px;border-radius:20px}
+  .fnl-stages{grid-template-columns:1fr;gap:10px}
+  .fnl-st:last-child{grid-column:auto}
+  .fnl-tabs{display:flex;width:100%}
+  .fnl-tab{flex:1;text-align:center;padding:10px 10px;min-height:44px}
+  .fnl-cta .btn{width:100%;justify-content:center}
+  .fnl-dot{width:30px;height:30px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fnl-st,.fnl-dot{transition:none}
+  .fnl-dot.fnl-lost,.fnl-dot.fnl-back{animation:none}
+}
