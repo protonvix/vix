@@ -63,3 +63,11 @@ The short version:
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
   the new file.
+- The tour film is re-cut, never edited by hand. `media/tour/` holds the whole
+  pipeline: `speak.py` renders the voiceover, `record.cjs` films the current
+  `dist/` and writes `vo/shots.json`, `build.sh` muxes the two and regenerates
+  the captions and poster. Each line is placed at the offset the camera
+  reported, not the offset the voice script computed — the camera waits for
+  smooth scrolls, so the two clocks differ by seconds by the end. Bump `V` in
+  `tour.js` after a re-cut, or returning visitors keep the old film. The raw
+  footage and the wav files stay out of the repo and out of `dist/`.

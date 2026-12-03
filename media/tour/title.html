@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vix Assist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111113;--brand:#1F5A45;--mute:#5B5B5F;--s1:#F6F5F1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--s1);color:var(--ink);font-family:Inter,system-ui,sans-serif;
+       display:grid;place-items:center;text-align:center}
+  .card{max-width:860px;padding:0 48px;opacity:0;transform:translateY(14px);
+        animation:up .9s cubic-bezier(.2,.7,.2,1) .25s forwards}
+  .logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:34px}
+  .logo span{font-size:27px;font-weight:600;letter-spacing:-.01em}
+  .mark{width:46px;height:46px;border-radius:13px;background:var(--ink);display:grid;
+        place-items:center;color:#fff;font:700 24px/1 Inter,sans-serif}
+  h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;
+     font-size:58px;line-height:1.08;letter-spacing:-.02em;margin:0}
+  h1 em{display:block;font-style:italic;color:var(--brand)}
+  p{margin:26px 0 0;font-size:17px;color:var(--mute);letter-spacing:.01em}
+  @keyframes up{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><span class="mark">V</span><span>Vix Assist</span></div>
+    <h1>Bring them in.<em>Then keep them.</em></h1>
+    <p>A quick tour &middot; marketing, websites and the system behind both</p>
+  </div>
+</body>
+</html>

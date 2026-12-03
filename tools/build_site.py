@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "25"  # bump to bust caches for assist.css / site.js
+V = "26"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -717,7 +717,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Nobody complains. They just go.</p>
             <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
             <p class="fh2-meta">Your own account &middot; Cancel any month &middot; NDA on request</p>
-            <button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
+            <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
           <figure class="fh2-pic"><img src="brand/promise.jpg" alt="Promise Felix, who builds and runs the system" width="780" height="980" loading="eager" fetchpriority="high"><figcaption>Promise Felix &middot; I build and run it myself</figcaption></figure>
         </div>
@@ -868,7 +868,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
 <div class="rrow"><i class="ph ph-calendar-check" aria-hidden="true"></i><span>Online booking live, with reminders both ways</span><b>Live</b></div>
 <div class="rrow"><i class="ph ph-medal" aria-hidden="true"></i><span>Customer accounts open, points earning toward a free service</span><b>Live</b></div>
 <div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review and referral request after every job</span><b>Live</b></div>
-<p class="rnote">Example report · Next month: win-back campaign for quiet customers and the first newsletter.</p></div></div>'''),
+<p class="rnote">Example report · Next month: win-back campaign for quiet customers and the first newsletter.</p></div></div>''', "trust"),
   sec(head2("Pricing", "Less than the value of <em>one customer a month.</em>", "Every plan starts with a free revenue audit. Prices in USD. No long contracts.", True) + MONTHLY +
       '<div class="extras"><div class="ex rv"><span><b>One off build or rescue</b><span>The whole system built or repaired, fixed price</span></span><span class="p">from $499</span></div><div class="ex rv"><span><b>Revenue audit</b><span>Written review and action plan</span></span><span class="p">Free</span></div></div>' +
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Cancel any month. Everything built stays in your account.</p>', "pricing"),
@@ -883,5 +883,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=2" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ ]), extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=3" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())

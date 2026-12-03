@@ -945,6 +945,14 @@ a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}
 .fh2-turn{align-self:flex-start;background:none;border:0;padding:6px 0;color:var(--brand);font:600 14.5px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:underline;text-underline-offset:4px}
 .fh2-turn:hover{color:var(--ink)}
 .fh2-turn i{font-size:16px}
+/* The tour used to be reachable only from the floating button, which needs an
+   85%-viewport scroll to appear and is display:none below 640px - so on a
+   phone the film could not be opened at all. This is the hero's own way in.
+   tour.js unhides every [data-tour] once it has confirmed the file exists. */
+.fh2-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.fh2-tour{color:var(--soft)}
+.fh2-tour:hover{color:var(--brand)}
+.fh2-tour i{font-size:18px;color:var(--brand)}
 .fh2-pic,.fh2-stack{cursor:pointer}
 .grp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:48px 0 20px;font-size:14px;font-weight:600;line-height:22px}
 .grp:first-of-type{margin-top:36px}
