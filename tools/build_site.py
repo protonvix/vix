@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "26"  # bump to bust caches for assist.css / site.js
+V = "27"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -741,15 +741,20 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
 
+# The whiteboard film had no version query either, so a returning visitor kept
+# the old voiceover from cache after a re-cut. Bump it whenever
+# film-src/audio/remux.sh writes a new track.
+FILM_V = "2"
+
 def film(vid, autoplay=False):
     """The whiteboard film. autoplay=True is the one in the page, which starts
        itself when it is scrolled to; the modal copy waits to be asked."""
     extra = ' data-film-auto muted preload="metadata"' if autoplay else ' preload="none"'
     return ('<div class="film' + (' film-auto' if autoplay else '') + '" id="' + vid + '-box">'
       '<video id="' + vid + '" controls playsinline width="1920" height="1080"' + extra + ' '
-      'poster="assets/video/how-it-works-poster.jpg" aria-label="How Vix Assist works, a forty second whiteboard film">'
-      '<source src="assets/video/how-it-works.mp4" type="video/mp4">'
-      'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4">Download it instead</a>.'
+      'poster="assets/video/how-it-works-poster.jpg?v=' + FILM_V + '" aria-label="How Vix Assist works, a forty second whiteboard film">'
+      '<source src="assets/video/how-it-works.mp4?v=' + FILM_V + '" type="video/mp4">'
+      'Your browser cannot play this video. <a href="assets/video/how-it-works.mp4?v=' + FILM_V + '">Download it instead</a>.'
       '</video>'
       + ('<button class="film-sound" type="button" data-film-sound aria-pressed="false">'
          '<i class="ph-fill ph-speaker-simple-x" aria-hidden="true"></i>'

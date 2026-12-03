@@ -71,3 +71,15 @@ The short version:
   smooth scrolls, so the two clocks differ by seconds by the end. Bump `V` in
   `tour.js` after a re-cut, or returning visitors keep the old film. The raw
   footage and the wav files stay out of the repo and out of `dist/`.
+- **One voice for every film.** `tools/voice.py` holds the model, the target
+  rate and the pause at a full stop, and both pipelines import it; nothing sets
+  a voice of its own. It asks for a rate in words a minute and solves for the
+  length-scale by measuring, because the same length-scale gives a different
+  pace on every line. Measured before this existed, the tour ran at 210 wpm and
+  the film at 182, each swinging 50 wpm line to line — that is what "rushing"
+  and "two different voices" sounded like. Both now sit at 150. The whiteboard
+  film's scenes are fixed, so a line that cannot hold 150 wpm inside its scene
+  gets **shortened**, never sped up; `speak.py` prints OVER PACE and says so.
+  Both tracks are normalised to −16 LUFS: one voice has to mean one level too.
+  Changing the film's voice does not change its picture, so
+  `film-src/audio/remux.sh` swaps the audio track instead of re-rendering.

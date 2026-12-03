@@ -1,7 +1,7 @@
 /* Vix Assist: website tour video, opened from any [data-tour] button and a small floating button */
 (function () {
   "use strict";
-  var V = "2";  // bump whenever media/tour/build.sh re-cuts the film
+  var V = "3";  // bump whenever media/tour/build.sh re-cuts the film
   var SRC = "/media/vix-assist-tour.mp4?v=" + V, POSTER = "/media/vix-assist-tour.jpg?v=" + V;
   var ov = null, last = null;
   // keep tour buttons hidden until the video file exists
