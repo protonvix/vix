@@ -25,6 +25,11 @@ EXTRA_LD = {}
 
 def head(title, desc, path, extra_css=""):
     robots = '\n<meta name="robots" content="noindex, follow">' if path in NOINDEX else ""
+    # Translation happens in the page, not at another URL, so every language
+    # shares this one canonical. x-default says so explicitly rather than
+    # leaving a crawler to guess which of several URLs is the real one -
+    # there is only ever one.
+    alts = f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/{"" if path == "index.html" else (path[:-5] if path.endswith(".html") else path)}">' 
     ld = ("\n" + ORG_LD if path == "index.html" else "") + EXTRA_LD.get(path, "")
     return f'''<!doctype html>
 <html lang="en">
@@ -42,7 +47,7 @@ def head(title, desc, path, extra_css=""):
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:image" content="{SITE}/brand/og-image.jpg">
-<meta name="twitter:card" content="summary_large_image">{ld}
+<meta name="twitter:card" content="summary_large_image">{ld}{alts}
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="brand/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -97,18 +102,18 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
   <div class="wrap">
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
-      <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
-      <div><h4>What we do</h4><a href="/#marketing">Bring customers in</a><a href="/#websites">Build the website</a><a href="/#system">Keep the customers</a><a href="/#ecosystem">Everything we build</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
+      <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Full-funnel performance marketing for service businesses: demand generation, conversion rate optimisation and lifecycle retention, run inside your own account. Built by Promise Felix.</p></div>
+      <div><h4>What we do</h4><a href="/#marketing">Demand generation</a><a href="/#websites">Conversion</a><a href="/#system">Retention and lifecycle</a><a href="/#ecosystem">The full stack</a><a href="/#leak">Revenue leakage calculator</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot"><span>© 2026 Vix Assist. Customer support and management systems, built and run by Promise Felix.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, built and run by Promise Felix.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 '''
 
 def scripts(extra=""):
-    return f'''<script src="site.js?v={V}"></script>{extra}
+    return f'''<script src="site.js?v={V}"></script>\n<script src="i18n.js?v={V}" defer></script>{extra}
 <script src="chatbot.js?v=14" defer></script>
 <script src="/picker.js?v=4" defer></script>
 <script src="/book-widget.js?v=3" defer></script>

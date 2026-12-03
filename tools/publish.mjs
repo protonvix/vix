@@ -29,6 +29,7 @@ const DIST = join(ROOT, "dist");
 const DIRS = [
   "assets",     // images, video, fonts
   "brand",      // favicons and touch icons
+  "i18n",       // the translation dictionaries, fetched by i18n.js
   "media",      // the tour video and its captions
   "pay",        // the payment pages
   "portal",     // the client portal
@@ -64,6 +65,13 @@ const PRIVATE_SUBDIRS = new Set([
   "media/tour",   // tour voiceover, raw recording and build scripts
 ]);
 
+/* Working FILES inside a published directory. i18n/ ships the dictionaries
+   the browser fetches; strings.json is the extractor's output, the English
+   source list the translator reads, and nothing requests it. */
+const PRIVATE_FILES = new Set([
+  "i18n/strings.json",
+]);
+
 /* functions/ is deliberately NOT copied. Cloudflare Pages compiles the
    functions directory from the project root; a copy inside dist would be
    served as static JavaScript, which would publish the API source. */
@@ -91,7 +99,7 @@ async function main() {
       if (DIRS.includes(name)) {
         const keep = src => {
           const rel = relative(ROOT, src).split(sep).join("/");
-          return !PRIVATE_SUBDIRS.has(rel);
+          return !PRIVATE_SUBDIRS.has(rel) && !PRIVATE_FILES.has(rel);
         };
         await cp(join(ROOT, name), join(DIST, name), { recursive: true, filter: keep });
         dirs++;

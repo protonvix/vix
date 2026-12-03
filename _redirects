@@ -40,3 +40,10 @@
 # it actually unreachable. The file can be deleted outright; the rule stays
 # either way, so a re-appearance cannot publish it again.
 /home.js  /  301
+
+# The translator's working file: the English source list extract.py writes and
+# translate.py reads. The dictionaries beside it ARE fetched by the browser and
+# must stay reachable; this one is not requested by anything. Same reason as
+# home.js above - publish.mjs leaving it out of dist/ is the intention, this
+# rule is the enforcement, because Pages serves the repository root.
+/i18n/strings.json  /  301

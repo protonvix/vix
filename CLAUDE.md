@@ -114,6 +114,39 @@ The short version:
   bump instead. The test checks they land on the true value, because the
   count-up rewrites the text node and a bug there shows the WRONG NUMBER, not
   no animation.
+- Translation is a dictionary applied to the page the visitor already has,
+  not a second set of pages. `i18n.js` swaps text nodes against
+  `i18n/<lang>.json`; `tools/i18n/extract.py` builds the English source list
+  from the BUILT html (the Python source is full of shared components, so the
+  rendered page is the only place the real string set exists, and it is also
+  exactly what the browser hands the translator at runtime - the two cannot
+  drift). `tools/test/i18n.cjs` builds its own dictionary from the page, so it
+  tests the machinery whether the real dictionaries are full, empty or
+  halfway. Four rules it exists to defend:
+  * **Detect the device, never the country.** Country is wrong in both
+    directions: a Spanish speaker in Texas gets English, an English speaker
+    in Lagos gets Yoruba. `navigator.languages` is the only signal that says
+    what somebody reads. English anywhere in their list means English.
+  * **Never half-translate.** Below 80% coverage OF THE PAGE BEING READ, the
+    language is not applied and not offered. A page in two languages looks
+    worse than a page in one you cannot read.
+  * **Coverage is measured against a SNAPSHOT taken before anything is
+    swapped.** Measuring the live page looks right and is not: once
+    translated, the page no longer matches any dictionary's English keys, so
+    every other language scores zero and the switcher collapses to English
+    plus the current language. A Spanish visitor could not pick French. The
+    test caught exactly that.
+  * **A dictionary that fails changes nothing.** 404, malformed JSON, dead
+    connection: the page stays as it was. It is never blanked and never
+    half-applied, and with no dictionaries at all no switcher is rendered,
+    because a select whose only option is English is a control that does
+    nothing and will still be clicked.
+  Arabic and the other RTL languages mirror the document, not just the text.
+  `tools/i18n/translate.py` fills the dictionaries through the API; it SPENDS
+  MONEY, so it never runs on its own, `--estimate` prices the job first, and
+  it only ever writes strings that are missing - so a hand-corrected
+  translation is never overwritten and a copy change costs cents, not a
+  re-run.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

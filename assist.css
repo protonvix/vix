@@ -561,7 +561,7 @@ footer .logo span b{color:#fff}
 .price-old{font-size:15px;color:var(--soft);text-decoration:line-through}
 .price-old:empty,.price-save:empty{display:none}
 .price-save{justify-self:start;font-size:12px;font-weight:600;color:var(--brand);background:var(--tint);padding:3px 10px;border-radius:999px}
-.plan.hot .price-old{color:rgba(255,255,255,.45)}
+.plan.hot .price-old{color:rgba(255,255,255,.62)}
 .plan.hot .price-save{background:rgba(127,211,174,.16);color:#7FD3AE}
 .plan.hot .tlink{color:#fff;border-color:rgba(255,255,255,.3)}
 a.ex{transition:border-color .3s var(--ease)}a.ex:hover{border-color:var(--ink)}

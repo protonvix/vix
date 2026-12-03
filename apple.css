@@ -403,3 +403,32 @@ footer .logo img{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 /* The group stagger hands its delay to whatever reveal the element already
    carries, so .fade has to read it too. */
 .fade{transition-delay:var(--ap-d,0s)}
+
+/* ----------------------------------------------------------------------
+   Language switcher.
+
+   It sits in the footer, not the header. A visitor whose device is already
+   in their language never has to find it - the page is simply in their
+   language when it loads - so putting it in the nav would spend prime space
+   on a control almost nobody needs to touch. The people who DO need it are
+   the exceptions: someone on a borrowed phone, or someone who prefers to
+   read the English. They will look in the footer, and they will find it.
+   ---------------------------------------------------------------------- */
+.vx-lang{display:inline-flex;align-items:center;gap:8px;margin-top:14px}
+.vx-lang i{font-size:18px;color:var(--soft);line-height:1}
+.vx-lang select{
+  font:inherit;font-size:14px;color:var(--ink);background:var(--card,#fff);
+  border:1px solid var(--line);border-radius:9999px;padding:7px 32px 7px 14px;
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236E6E73' stroke-width='1.5' d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:14px;
+  transition:border-color var(--t,.4s) var(--ease),box-shadow var(--t,.4s) var(--ease);
+}
+.vx-lang select:hover{border-color:var(--ink)}
+.vx-lang select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* Right-to-left. Mirroring the document is the whole job: a page with Arabic
+   text still laid out left to right reads as broken, not as translated. */
+[dir="rtl"] .vx-lang select{padding:7px 14px 7px 32px;background-position:left 11px center}
+[dir="rtl"] .nav-links,[dir="rtl"] .fgrid,[dir="rtl"] .eco{direction:rtl}
+[dir="rtl"] .ph-arrow-right:before{content:"\e0a6"}
