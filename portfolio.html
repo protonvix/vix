@@ -156,11 +156,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 footer a{text-decoration:none}footer a:hover{color:var(--text)}
 
 /* Scroll reveal */
-.rv{opacity:0;transform:translateY(32px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}
+.rv{opacity:0;transform:translateY(32px);transition:opacity 700ms var(--ease) var(--ap-d,0s),transform 700ms var(--ease) var(--ap-d,0s)}
+/* Press feedback and the hover lift, same curve as the rest of the site.
+   The lift is behind (hover:hover) so a phone never shows a card stuck in
+   its hovered state after a tap. */
+.btn,.case,.concept,.card{transition:transform 180ms cubic-bezier(.34,1.4,.64,1),box-shadow 420ms var(--ease),border-color 420ms var(--ease)}
+.btn:active{transform:scale(.965)}
+.case:active,.concept:active,.card:active{transform:scale(.99)}
+@media (hover:hover) and (pointer:fine){
+  .case:hover,.concept:hover,.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(0,0,0,.35)}
+}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .rv{transform:none;transition:opacity 300ms linear}
+  .btn:active,.case:active,.concept:active,.card:active,
+  .case:hover,.concept:hover,.card:hover{transform:none}
   .btn,.card,.panel a,.menu-btn i{transition:none}
 }
 
@@ -463,9 +474,44 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
 
   // Scroll reveals, once per element
   var ro = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } });
+    entries.forEach(function (e) {
+      // Also reveal anything the viewport has already passed: a jump-scroll
+      // can carry a short element from below the fold to above it without
+      // it ever crossing the threshold, and reveal-on-intersect alone then
+      // leaves it blank for the whole visit.
+      if (e.isIntersecting || e.boundingClientRect.top < 0) {
+        e.target.classList.add("in");
+        ro.unobserve(e.target);
+      }
+    });
   }, { threshold: 0.12 });
-  document.querySelectorAll(".rv").forEach(function (el) { ro.observe(el); });
+  var revs = [].slice.call(document.querySelectorAll(".rv"));
+  revs.forEach(function (el) { ro.observe(el); });
+
+  // Rows arrive one card at a time rather than all together.
+  [].forEach.call(document.querySelectorAll(".cases, .concepts, .cards, .steps"), function (g) {
+    var kids = [].filter.call(g.children, function (k) { return k.classList.contains("rv"); });
+    if (kids.length < 2) return;
+    kids.forEach(function (k, i) { k.style.setProperty("--ap-d", Math.min(i, 6) * 0.07 + "s"); });
+    g.setAttribute("data-ap-group", kids.length);
+  });
+
+  // The guarantee behind the observer: one pass over a shrinking list.
+  var pend = revs.slice(), tick = false;
+  var sweep = function () {
+    if (!pend.length) return;
+    pend = pend.filter(function (el) {
+      if (el.classList.contains("in")) return false;
+      if (el.getBoundingClientRect().top < innerHeight) { el.classList.add("in"); ro.unobserve(el); return false; }
+      return true;
+    });
+  };
+  addEventListener("scroll", function () {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(function () { sweep(); tick = false; });
+  }, { passive: true });
+  requestAnimationFrame(sweep);
 
   // Tagline: words light up one by one as they cross the trigger line
   var tag = document.getElementById("tagline");

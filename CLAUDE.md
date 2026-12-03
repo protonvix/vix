@@ -82,6 +82,38 @@ The short version:
   produces, and checks the VAPID signature against the key the browser
   subscribes with. A wrong payload is the dangerous failure: the push service
   still answers 201 and the phone silently drops it, so it looks like success.
+- Motion lives in `apple.css` (the public site) and `portal/admin/control.css`
+  (the control room), off the same tokens, and `tools/test/motion.cjs` plus the
+  motion section of `tools/test/admin.cjs` measure it. Measuring it is the whole
+  point: a still frame of a page that animates and a still frame of one that
+  does not are the same picture, so motion is the one thing a screenshot can
+  never check. Three real bugs were found this way, each of which looked fine
+  in the build, in the HTML and in a screenshot:
+  * The first stagger skipped every element that already had a reveal class.
+    Every card in every row carries `.rv`, so it staggered **nothing on any
+    page** while the code read correctly. The delay now rides on whatever
+    reveal the element already has (`--ap-d`), and `site.js` marks each row
+    `data-ap-group` so the test reads what shipped instead of keeping a second
+    copy of the selector list to drift out of step.
+  * The reveal observer only revealed on intersect, so a viewport that moved
+    far enough in one frame — an anchor link, a restored scroll position —
+    carried short elements from below the fold to above it without ever
+    crossing the 15% threshold. No entry was delivered and they stayed at
+    opacity 0 for the whole visit: five cards and two headings on the home
+    page, every time. Fixed with `boundingClientRect.top < 0` plus a scroll
+    sweep as the guarantee, on its own listener because not every page has a
+    `.nav` to hang it on.
+  * `book.html` is hand-written, not generated, so bumping `V` in
+    `tools/build_site.py` left it pinned to `apple.css?v=29` — the old file.
+    It needs its own bump. `portfolio.html` loads neither stylesheet and is
+    standalone by design; its `rv` classes are inert.
+  The admin figures count up on first paint and on a real change only, never
+  on the 30-second poll — a number that animates every half minute whether or
+  not it changed is a number you stop reading. Only plain integers count;
+  money carries a currency symbol and sometimes three at once, so those get a
+  bump instead. The test checks they land on the true value, because the
+  count-up rewrites the text node and a bug there shows the WRONG NUMBER, not
+  no animation.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

@@ -120,6 +120,41 @@
     setTimeout(function () { alert(m === "connected" ? "Google Calendar connected ✓ New bookings now get their own Google Meet link and a calendar invite." : m); }, 400);
   })();
 
+  /* Count a figure up to its value on first paint.
+     Only plain numbers count: the money figures carry a currency symbol
+     and sometimes three of them at once, and animating "NGN225,000 .
+     GBP1,200" digit by digit produces nonsense on the way. Those get the
+     bump instead, and only when they actually changed. */
+  var lastKpi = {};
+  function animateFigures(box) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    box.querySelectorAll(".kpi-row b").forEach(function (b, i) {
+      var key = (b.previousElementSibling ? b.previousElementSibling.textContent : "") + i;
+      var txt = b.textContent.trim();
+      var changed = lastKpi[key] !== undefined && lastKpi[key] !== txt;
+      var first = lastKpi[key] === undefined;
+      lastKpi[key] = txt;
+      if (!first && !changed) return;
+      if (/^\d+$/.test(txt)) {
+        var end = +txt;
+        if (end === 0) return;
+        var t0 = 0, dur = Math.min(900, 260 + end * 40);
+        var step = function (t) {
+          if (!t0) t0 = t;
+          var k = Math.min(1, (t - t0) / dur);
+          // the same deceleration the rest of the page uses
+          b.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step); else b.textContent = txt;
+        };
+        requestAnimationFrame(step);
+      } else if (changed) {
+        b.classList.remove("ctl-bump");
+        void b.offsetWidth;
+        b.classList.add("ctl-bump");
+      }
+    });
+  }
+
   /* ---------- overview: the one screen that says what needs you now --------
      The admin page used to open on the "new paid client" form, which is the
      thing you do least often. This opens on the state of the business: what
@@ -213,6 +248,7 @@
         box.querySelectorAll("[data-todo]").forEach(function (b) {
           b.onclick = function () { var x = todo[+b.dataset.todo]; if (x && x.go) x.go(); };
         });
+        animateFigures(box);
       })
       .catch(function (x) { box.innerHTML = '<div class="card"><p class="err">' + esc(x.message) + "</p></div>"; });
   }

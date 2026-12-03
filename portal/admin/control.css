@@ -307,3 +307,69 @@
   .admin-page .kpi-row b{font-size:22px}
   .admin-page .kpi-row span{font-size:10px}
 }
+
+/* ======================================================================
+   Motion.
+
+   A control room that never moves looks like a screenshot of a control
+   room. The rules are the same four as the public site, with one extra:
+   nothing here may animate on the 30-second poll. A number that counts up
+   every half minute whether or not it changed is a number you stop
+   reading, so the count runs on first paint and on a real change only.
+   ====================================================================== */
+.admin-page{--t-fast:.18s;--t:.4s;--ease-spring:cubic-bezier(.34,1.4,.64,1)}
+
+/* panels arrive, staggered, when a view is drawn */
+.admin-page #main > .card{
+  animation:ctlIn .5s var(--ease) both;
+}
+.admin-page #main > .card:nth-child(2){animation-delay:.07s}
+.admin-page #main > .card:nth-child(3){animation-delay:.14s}
+.admin-page #main > .card:nth-child(n+4){animation-delay:.2s}
+@keyframes ctlIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* rows in the queue arrive after the panel that holds them */
+.admin-page .feed-list .nf{animation:ctlRow .42s var(--ease) both}
+.admin-page .feed-list .nf:nth-child(1){animation-delay:.10s}
+.admin-page .feed-list .nf:nth-child(2){animation-delay:.14s}
+.admin-page .feed-list .nf:nth-child(3){animation-delay:.18s}
+.admin-page .feed-list .nf:nth-child(4){animation-delay:.22s}
+.admin-page .feed-list .nf:nth-child(5){animation-delay:.26s}
+.admin-page .feed-list .nf:nth-child(n+6){animation-delay:.3s}
+@keyframes ctlRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* answer the finger */
+.admin-page .btn,.admin-page button.nav,.admin-page .citem,.admin-page .nf{
+  transition:transform var(--t-fast) var(--ease-spring),
+             background-color var(--t) var(--ease),
+             border-color var(--t) var(--ease),
+             color var(--t) var(--ease);
+}
+.admin-page .btn:active,.admin-page button.nav:active{transform:scale(.965)}
+.admin-page .citem:active,.admin-page .nf:active{transform:scale(.99)}
+@media (hover:hover) and (pointer:fine){
+  .admin-page .nf:hover{transform:translateX(2px)}
+}
+
+/* a figure that has just changed says so, once */
+.admin-page .kpi-row b{transition:color var(--t) var(--ease)}
+.admin-page .kpi-row b.ctl-bump{animation:ctlBump .55s var(--ease-spring)}
+@keyframes ctlBump{0%{transform:scale(1)}30%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* the rail marker slides between sections instead of jumping */
+.admin-page button.nav{position:relative;overflow:hidden}
+.admin-page button.nav::before{
+  content:"";position:absolute;left:0;top:50%;width:2px;height:0;
+  background:var(--mint);border-radius:0 2px 2px 0;
+  transform:translateY(-50%);transition:height var(--t) var(--ease-spring);
+}
+.admin-page button.nav[aria-current="true"]::before{height:62%}
+.admin-page button.nav[aria-current="true"]{box-shadow:none}
+
+@media (prefers-reduced-motion:reduce){
+  .admin-page #main > .card,.admin-page .feed-list .nf,
+  .admin-page .kpi-row b.ctl-bump{animation:none}
+  .admin-page .btn:active,.admin-page button.nav:active,
+  .admin-page .citem:active,.admin-page .nf:active,
+  .admin-page .nf:hover{transform:none}
+}

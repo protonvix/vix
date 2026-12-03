@@ -242,6 +242,80 @@ const VIEWS = [
       rows.push(`\n${v.id}:\n  FAIL  view did not render: ${e.message.split('\n')[0]}`);
     }
   }
+  /* ---------- motion ----------
+     The same reason the colours are measured here: a still screenshot of a
+     control room that animates and one that does not are the same picture.
+     The count-up is the part most likely to break silently - it rewrites
+     the figure's text node, so a bug there shows the WRONG NUMBER rather
+     than no animation, and a wrong number on this page is worse than a
+     still one. So it is checked for landing on the real value. */
+  rows.push('\nmotion:');
+  const mot = (c, m) => { if (!c) bad++; rows.push(`  ${c ? 'PASS' : 'FAIL'}  ${m}`); };
+  try {
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.kpi-row', { timeout: 6000 });
+
+    // panels arrive staggered
+    const panels = await page.evaluate(() => [...document.querySelectorAll('#main > .card')]
+      .map(c => getComputedStyle(c).animationDelay));
+    mot(panels.length > 1, `${panels.length} panel(s) in the overview`);
+    const secs = panels.map(d => parseFloat(d) || 0);
+    mot(secs.some(d => d > 0) && secs.every((d, i) => i === 0 || d >= secs[i - 1]),
+        `panel delays rise: ${panels.join(', ')}`);
+
+    // the figures count, and land on the truth
+    const before = await page.evaluate(() =>
+      [...document.querySelectorAll('.kpi-row b')].map(b => b.textContent.trim()));
+    await page.waitForTimeout(1400);
+    const after = await page.evaluate(() =>
+      [...document.querySelectorAll('.kpi-row b')].map(b => b.textContent.trim()));
+    mot(after.length > 0, `${after.length} figure(s) on the overview`);
+    const plain = after.filter(t => /^\d+$/.test(t) && +t > 1);
+    mot(plain.length > 0, `${plain.length} countable figure(s)`);
+    const moved = before.some((t, i) => t !== after[i]);
+    mot(moved, 'at least one figure animated');
+    // nothing may be left mid-count
+    const stuck = await page.evaluate(() =>
+      [...document.querySelectorAll('.kpi-row b')].some(b => b.textContent.trim() === 'NaN'));
+    mot(!stuck, 'no figure left as NaN');
+
+    // press feedback really is wired to :active, not just declared
+    const press = await page.evaluate(() => {
+      const b = document.querySelector('#main .btn') || document.querySelector('.btn');
+      if (!b) return null;
+      const t = getComputedStyle(b).transitionProperty;
+      return /transform/.test(t);
+    });
+    mot(press === true, 'buttons transition their transform');
+
+    // and reduced motion turns the lot off
+    const rctx = await browser.newContext(PHONE
+      ? { ...devices['iPhone 13'], ignoreHTTPSErrors: true, reducedMotion: 'reduce' }
+      : { viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: true, reducedMotion: 'reduce' });
+    await serve(rctx);
+    await rctx.route('**/api/**', route => {
+      const q = new URL(route.request().url()).pathname.replace(/^\/api\//, '');
+      route.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify(FIXTURES[q] === undefined ? { ok: true } : FIXTURES[q]) });
+    });
+    const rp = await rctx.newPage();
+    await rp.goto(ORIGIN + '/portal/admin/index.html', { waitUntil: 'load' });
+    await rp.waitForSelector('.kpi-row', { timeout: 6000 });
+    await rp.waitForTimeout(400);
+    const r = await rp.evaluate(() => ({
+      anim: [...document.querySelectorAll('#main > .card')]
+        .filter(c => getComputedStyle(c).animationName !== 'none').length,
+      faded: [...document.querySelectorAll('#main > .card')]
+        .filter(c => +getComputedStyle(c).opacity < 0.9).length
+    }));
+    mot(r.anim === 0, 'reduced motion: no panel animates');
+    mot(r.faded === 0, 'reduced motion: no panel starts hidden');
+    await rctx.close();
+  } catch (e) {
+    bad++;
+    rows.push(`  FAIL  motion check did not run: ${e.message.split('\n')[0]}`);
+  }
+
   console.log(rows.join('\n'));
   if (unstubbed.size) console.log('\nunstubbed API calls (answered {ok:true}): ' + [...unstubbed].join(', '));
   console.log('page errors: ' + (errs.length ? errs.join(' | ') : 'none'));

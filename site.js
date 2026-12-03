@@ -103,9 +103,114 @@
   heads.forEach(split);
   paras.forEach(function (p) { p.classList.add("fade"); });
   var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    es.forEach(function (e) {
+      /* Reveal on the way in, and also for anything the viewport has
+         already passed. The observer fires on exit as well as entry, and
+         with reveal-on-intersect alone an element carried out of view
+         before the async callback ran - a jump-scroll, an anchor link, a
+         restored scroll position - stayed at opacity 0 for the whole
+         visit. Measured on the home page: three of the five step cards and
+         the section lead were permanently blank after one fast scroll. */
+      if (e.isIntersecting || e.boundingClientRect.top < 0) {
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }
+    });
   }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
   heads.concat(paras, blocks).forEach(function (el) { io.observe(el); });
+
+  /* Group stagger.
+     A row of cards arriving together reads as a page that finished
+     loading. The same row arriving one card at a time reads as a page
+     that is showing you something. That is most of the difference between
+     this and Apple, and it costs a custom property.
+
+     The cards in these rows ALREADY have their own reveal (.rv). The first
+     version of this skipped anything carrying .rv and so staggered nothing
+     at all on any page - the build was fine, the page looked fine, and the
+     effect did not exist. Measuring found it. So the delay is given to
+     whatever reveal the element already has, rather than adding a second
+     one on top: two animations on one element fight each other. */
+  var GRID = ".eco, .grid, .grid2, .cards, .steps, .tlist, .trust, .plans,"
+           + " .extras, .faq, .plan-row, .wstage-row, .presence-row, .rrow,"
+           + " .grp, .two";
+  $$(GRID).forEach(function (g) {
+    var kids = $$(":scope > *", g).filter(function (el) {
+      return !el.classList.contains("in") && !el.hasAttribute("data-split") &&
+             !el.classList.contains("split");
+    });
+    // One card is not a group; staggering it just delays it.
+    if (kids.length < 2) return;
+    kids.forEach(function (el, i) {
+      if (!el.classList.contains("rv") && !el.classList.contains("fade")) {
+        el.classList.add("ap-up");
+        io.observe(el);
+      }
+      el.style.setProperty("--ap-d", Math.min(i, 6) * 0.07 + "s");
+      el.setAttribute("data-ap-i", i);
+    });
+    g.setAttribute("data-ap-group", kids.length);
+  });
+
+  /* Anything already on screen is revealed on the first frame.
+     The observer does fire on first observe, but its callback is async: a
+     jump-scroll (an anchor link, a restored scroll position, a test) can
+     carry an element out of view before the callback runs, and because it
+     only reveals on intersect, that element then stays at opacity 0 for
+     the rest of the visit. A blank card reads as a content bug, not a
+     motion bug, which is exactly why it is worth closing. */
+  requestAnimationFrame(function () {
+    $$(".ap-up, .rv, .fade").forEach(function (el) {
+      var b = el.getBoundingClientRect();
+      if (b.bottom > 0 && b.top < innerHeight * 0.95) el.classList.add("in");
+    });
+  });
+
+  /* Safety net.
+     The observer is the mechanism; this is the guarantee. A viewport that
+     moves far enough in one frame can carry a short element from fully
+     below to fully above without it ever reaching the 15% threshold, so no
+     entry is ever delivered and the element stays blank for the rest of
+     the visit. Measured on the home page: five cards and two headings,
+     every time. A sweep costs one pass over a shrinking list per scroll
+     frame and removes the whole class of failure. */
+  var pend = $$(".ap-up, .rv, .fade");
+  var sweep = function () {
+    if (!pend.length) return;
+    pend = pend.filter(function (el) {
+      if (el.classList.contains("in")) return false;
+      if (el.getBoundingClientRect().top < innerHeight) {
+        el.classList.add("in");
+        io.unobserve(el);
+        return false;
+      }
+      return true;
+    });
+  };
+  /* Its own listener: not every page carries the bar, and the sweep is the
+     guarantee - it cannot depend on a element that may not be there. */
+  var swTick = false;
+  addEventListener("scroll", function () {
+    if (swTick) return;
+    swTick = true;
+    requestAnimationFrame(function () { sweep(); swTick = false; });
+  }, { passive: true });
+
+  /* The bar gains its surface as soon as anything is behind it. */
+  var apNav = document.querySelector(".nav");
+  if (apNav) {
+    var apTick = false;
+    var apScroll = function () {
+      if (apTick) return;
+      apTick = true;
+      requestAnimationFrame(function () {
+        apNav.classList.toggle("ap-stuck", window.scrollY > 8);
+        apTick = false;
+      });
+    };
+    addEventListener("scroll", apScroll, { passive: true });
+    apScroll();
+  }
   // the first screen animates straight away
   requestAnimationFrame(function () {
     heads.concat(paras, blocks).forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.92) el.classList.add("in"); });

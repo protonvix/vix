@@ -202,7 +202,7 @@ footer h4{color:var(--ink)}
 
 /* ---- motion ---------------------------------------------------------- */
 /* Transform and opacity only, always decelerating, never replayed. */
-.rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease) var(--ap-d,0s),transform .7s var(--ease) var(--ap-d,0s)}
 .rv.in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
@@ -316,3 +316,90 @@ footer .logo img{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .fbot{border-top-color:var(--line2);color:var(--soft)}
 .fbot span{color:var(--soft)}
 .f-strong{color:var(--ink)}
+
+/* ======================================================================
+   Motion.
+
+   The first Apple pass changed type, colour and surfaces and left the
+   motion alone, which is why it looked Apple in a screenshot and did not
+   feel like it in a browser. Apple's motion is not one effect; it is four
+   habits applied everywhere:
+
+     one curve           everything decelerates on the same easing
+     stagger             a group arrives one item at a time, not at once
+     answer the finger   anything pressable moves when it is pressed
+     never block          if it would delay the content, it does not ship
+
+   site.js already reveals headings and leads. This adds the group stagger,
+   the press, the hover lift and the page crossfade, and hands all of it
+   back on prefers-reduced-motion.
+   ====================================================================== */
+:root{
+  --t-fast:.18s;
+  --t:.42s;
+  --t-slow:.62s;
+  /* The house --ease is an expo-out, which is the right family. The spring
+     overshoots slightly and is only for things that respond to a press. */
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);
+}
+
+/* ---- group stagger ---------------------------------------------------- */
+/* Applied by site.js to the children of card grids. The delay is set per
+   item as a custom property rather than nth-child, so a grid of any length
+   works and the cap lives in one place. */
+.ap-up{
+  opacity:0;transform:translateY(22px);
+  transition:opacity var(--t-slow) var(--ease) var(--ap-d,0s),
+             transform var(--t-slow) var(--ease) var(--ap-d,0s);
+}
+.ap-up.in{opacity:1;transform:none}
+
+/* ---- answer the finger ------------------------------------------------ */
+.btn,.fh2-turn,.tab,.chip,.pill,button.nav{
+  transition:transform var(--t-fast) var(--ease-spring),
+             background-color var(--t) var(--ease),
+             border-color var(--t) var(--ease),
+             box-shadow var(--t) var(--ease),
+             color var(--t) var(--ease);
+}
+.btn:active,.fh2-turn:active,.tab:active,.chip:active{transform:scale(.965)}
+/* A link or button that is also a card presses as the whole card. */
+.ec:active,.lnk:active,.citem:active{transform:scale(.99)}
+
+/* ---- hover lift ------------------------------------------------------- */
+/* Only where a pointer exists: on a phone :hover sticks after a tap and the
+   card stays lifted, which reads as a bug. */
+@media (hover:hover) and (pointer:fine){
+  .ec,.lnk,.card{transition:transform var(--t) var(--ease),box-shadow var(--t) var(--ease),background-color var(--t) var(--ease)}
+  .ec:hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(0,0,0,.35)}
+}
+
+/* ---- the nav answers the scroll --------------------------------------- */
+/* Apple's bar is transparent over the hero and gains a surface the moment
+   anything scrolls under it. */
+.nav{transition:background-color var(--t) var(--ease),border-color var(--t) var(--ease),backdrop-filter var(--t) var(--ease)}
+.nav.ap-stuck{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom-color:var(--line);
+}
+
+/* ---- between pages ---------------------------------------------------- */
+/* A crossfade instead of a white flash. Browsers without the View
+   Transition API ignore this entirely and navigate as they always did, so
+   there is nothing to feature-detect and nothing to load. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+
+/* ---- and all of it is optional ---------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  .ap-up{opacity:1;transform:none;transition:none}
+  .btn:active,.fh2-turn:active,.tab:active,.chip:active,
+  .ec:active,.lnk:active,.citem:active,.ec:hover{transform:none}
+  @view-transition{navigation:none}
+}
+
+/* The group stagger hands its delay to whatever reveal the element already
+   carries, so .fade has to read it too. */
+.fade{transition-delay:var(--ap-d,0s)}
