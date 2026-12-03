@@ -28,7 +28,7 @@
     b.addEventListener("click", function () { var s = $('#audit-form [name="plan"]'); if (s) s.value = b.dataset.plan; });
   });
 
-  /* ---------- live GoHighLevel console demo ---------- */
+  /* ---------- live console demo ---------- */
   var board = $("#board"), feed = $("#feed"), toast = $("#toast");
   var C = window.VX_CONSOLE || {}; // a page can swap in its own demo data (e.g. real estate)
   var people = C.people || ["Sarah Whitfield", "Daniel Okoro", "Priya Raman", "Tom Gallagher", "Ngozi Adeyemi", "Liam Carter", "Hannah Brooks", "Marcus Bell", "Aisha Bello", "Chloe Turner", "Ryan Doyle", "Fatima Khan"];
@@ -111,8 +111,8 @@
       f.elements[bad[0]].focus(); return;
     }
     err.textContent = ""; btn.disabled = true; btn.firstChild.textContent = "Sending ";
-    var text = "Free GoHighLevel audit request\n\nSetup: " + d.setup + "\nPlan interest: " + d.plan + "\n\nWhat to look at first:\n" + d.message;
-    fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "Vix Assist audit form", subject: "New GoHighLevel audit request: " + (d.business || d.name), name: d.name, email: d.email, whatsapp: d.whatsapp, business: d.business, service: "GoHighLevel VA: " + d.plan, text: text, website: d.website }) })
+    var text = "Free system audit request\n\nSetup: " + d.setup + "\nPlan interest: " + d.plan + "\n\nWhat to look at first:\n" + d.message;
+    fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "Vix Assist audit form", subject: "New system audit request: " + (d.business || d.name), name: d.name, email: d.email, whatsapp: d.whatsapp, business: d.business, service: "System VA: " + d.plan, text: text, website: d.website }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Request failed"); return j; }); })
       .then(function () { f.style.display = "none"; $("#audit-done").classList.add("show"); })
       .catch(function (x) { err.textContent = (x.message || "That didn't send.") + " You can also message me on WhatsApp: +44 7723 149573."; btn.disabled = false; btn.firstChild.textContent = "Book my free audit "; });

@@ -3,7 +3,7 @@
   "use strict";
   var api = VX.api, esc = VX.esc, $ = function (s, r) { return (r || document).querySelector(s); };
   var clients = [], sel = null;
-  var LABEL = { website: "Website design", ghl: "GoHighLevel setup & automation", tiktok: "TikTok marketing", other: "Project" };
+  var LABEL = { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
 
   function boot() {
     api("admin/session").then(function () { $("#login-view").hidden = true; $("#app").hidden = false; refresh().then(function () { sel = null; drawList(); bell(); }); countInbox().catch(function () {}); })
@@ -33,7 +33,7 @@
       var s = d.settings, g = d.google, P = function (p) { return p === "zoom" ? "Zoom" : "Google Meet"; };
       var up = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) > Date.now(); }).sort(function (a, b) { return a.start.localeCompare(b.start); });
       var past = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) <= Date.now() && Date.now() - Date.parse(b.end) < 21 * 864e5; }).sort(function (a, b) { return b.start.localeCompare(a.start); });
-      var SVC = { "ghl-va": "GoHighLevel VA, monthly", "ghl-build": "GoHighLevel setup or rescue", "real-estate": "GoHighLevel for real estate", website: "Website design", tiktok: "TikTok marketing", va: "Virtual assistance", unsure: "Not sure yet" };
+      var SVC = { marketing: "Getting more customers", "ghl-va": "System VA, monthly", "ghl-build": "System setup or rescue", "real-estate": "Customer system for real estate", website: "Website design", tiktok: "TikTok marketing", va: "Virtual assistance", unsure: "Not sure yet" };
       var inviteLine = function (b) {
         if (b.invite) return '<p class="note ' + (b.invite.emailed ? "ok" : "") + '" style="margin:6px 0 0">' + (b.invite.emailed ? "✓ Dashboard link emailed " : "Dashboard link ready (client emails are off, send it yourself) ") + esc(VX.date(b.invite.at, true)) + ' · <a href="' + esc(b.invite.link) + '" target="_blank" rel="noopener" style="text-decoration:underline">link</a> <button class="btn btn-g btn-sm" type="button" data-copy-link="' + esc(b.invite.link) + '" style="min-height:30px">Copy</button></p>';
         if (b.noShow) return '<p class="note" style="margin:6px 0 0;color:var(--warn)">Marked as no-show, no dashboard link will be sent. <button class="btn btn-g btn-sm" type="button" data-inv="undo" data-id="' + esc(b.id) + '" style="min-height:30px">Undo</button></p>';

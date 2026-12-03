@@ -26,7 +26,7 @@ window.VX = (function () {
   function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
   var TYPE = {
     website: { label: "Website", icon: "ph-browsers" },
-    ghl: { label: "GoHighLevel", icon: "ph-flow-arrow" },
+    ghl: { label: "Customer system", icon: "ph-flow-arrow" },
     tiktok: { label: "TikTok", icon: "ph-video-camera" },
     other: { label: "Project", icon: "ph-briefcase" }
   };

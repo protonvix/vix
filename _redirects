@@ -28,3 +28,7 @@
 /va-services / 301
 /web-design.html https://design.vixassist.com/ 302
 /web-design https://design.vixassist.com/ 302
+
+# A stray crash log, served 200 until it was deleted. The rule stays so a
+# re-appearance cannot publish it again before anyone notices.
+/server.log  /  301

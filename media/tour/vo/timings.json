@@ -1,0 +1,98 @@
+[
+ {
+  "id": "intro",
+  "at": "#what-we-do",
+  "text": "Hi, and welcome to Vix Assist. Let me show you the three things we do, and why the order matters.",
+  "start": 0.0,
+  "dur": 8.114,
+  "own": false
+ },
+ {
+  "id": "hero",
+  "at": "top",
+  "text": "Here's the problem almost every business has. Someone calls at seven forty at night. The quote goes out and nobody chases it. A good customer from March never hears from you again. Nobody complains. They just go.",
+  "start": 8.764,
+  "dur": 14.492,
+  "own": false
+ },
+ {
+  "id": "pillars",
+  "at": "#what-we-do",
+  "text": "So we do three things, in this order. Bring customers in. Build the place they land. Then keep them once they're yours. Most businesses pay for the first and never do the other two, which is why the first one never pays for itself.",
+  "start": 23.905,
+  "dur": 17.361,
+  "own": false
+ },
+ {
+  "id": "street",
+  "at": "#funnel",
+  "text": "Here's the simplest way to put it. Your business is a shop on a busy street. There are five places a customer can walk away, and most businesses are only watching one of them. Watch one customer walk it, without a system, then with one.",
+  "start": 41.916,
+  "dur": 18.21,
+  "own": false
+ },
+ {
+  "id": "marketing",
+  "at": "#marketing",
+  "text": "First, bringing them in. Being found where people actually search. Short video planned and posted for you. Ads only where the numbers justify them. And a follow up for every visitor who looked at your site and left without doing anything, which almost nobody sends.",
+  "start": 60.777,
+  "dur": 17.965,
+  "own": false
+ },
+ {
+  "id": "websites",
+  "at": "#websites",
+  "text": "Second, the website. New, or a rebuild of what you have, built to turn a visit into a booking rather than just to look right. They book from the page. Chat answers while they're still there. And it's fast on a bad phone connection, because that's where most of your visitors are.",
+  "start": 79.391,
+  "dur": 20.658,
+  "own": false
+ },
+ {
+  "id": "system",
+  "at": "#system",
+  "text": "Third, the system that keeps them. Every call, text and message in one inbox. Missed calls texted back in seconds. Bookings reminded both ways. And every customer remembered, with the right offer at the right moment.",
+  "start": 100.7,
+  "dur": 14.679,
+  "own": false
+ },
+ {
+  "id": "leak",
+  "at": "#leak",
+  "text": "Not sure what any of this is costing you? Put your own figures into the calculator and see what the gaps may be leaving on the table every year. Your numbers, not ours.",
+  "start": 116.029,
+  "dur": 13.301,
+  "own": false
+ },
+ {
+  "id": "work",
+  "at": "#work",
+  "text": "Then watch the work. These are real builds, played out step by step, so you can see exactly what gets put in place before you spend anything.",
+  "start": 129.98,
+  "dur": 10.691,
+  "own": false
+ },
+ {
+  "id": "trust",
+  "at": "#trust",
+  "text": "Your data always stays yours. The account is in your name. You give team access, never your password. We sign your NDA, and nothing reaches your customers without your approval.",
+  "start": 141.321,
+  "dur": 12.046,
+  "own": false
+ },
+ {
+  "id": "pricing",
+  "at": "#pricing",
+  "text": "Plans start at three hundred dollars a month, with no long contract, and every plan begins with a free audit. If we think marketing isn't your problem, we'll tell you that too.",
+  "start": 154.017,
+  "dur": 13.013,
+  "own": false
+ },
+ {
+  "id": "outro",
+  "at": "top",
+  "text": "So book your free fifteen minute audit, and we'll go through your own street together, and find the one gap that's costing you most.",
+  "start": 167.68,
+  "dur": 9.485,
+  "own": false
+ }
+]

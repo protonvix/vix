@@ -19,7 +19,7 @@
  */
 import { cp, mkdir, rm, readdir, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, extname, relative } from "node:path";
+import { join, extname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -51,6 +51,14 @@ const KNOWN_PRIVATE = new Set([
   "server.log", "wrangler.jsonc", "wrangler.toml",
 ]);
 
+/* Working directories that live INSIDE a published directory. A directory in
+   DIRS is copied whole, so without this the tour's raw footage, its wav files
+   and its build scripts all shipped to the website: 13MB of webm and the
+   source of the pipeline, published by accident because media/ is public. */
+const PRIVATE_SUBDIRS = new Set([
+  "media/tour",   // tour voiceover, raw recording and build scripts
+]);
+
 /* functions/ is deliberately NOT copied. Cloudflare Pages compiles the
    functions directory from the project root; a copy inside dist would be
    served as static JavaScript, which would publish the API source. */
@@ -76,9 +84,13 @@ async function main() {
 
     if (entry.isDirectory()) {
       if (DIRS.includes(name)) {
-        await cp(join(ROOT, name), join(DIST, name), { recursive: true });
+        const keep = src => {
+          const rel = relative(ROOT, src).split(sep).join("/");
+          return !PRIVATE_SUBDIRS.has(rel);
+        };
+        await cp(join(ROOT, name), join(DIST, name), { recursive: true, filter: keep });
         dirs++;
-        files += await count(join(ROOT, name));
+        files += await count(join(DIST, name));
       } else if (!KNOWN_PRIVATE.has(name)) {
         unknown.push(name + "/");
       }

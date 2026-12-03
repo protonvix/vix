@@ -1,1 +1,1 @@
-So we build one front door. Every one of them lands in the same inbox.
+So we build one front door. Every one lands in the same inbox.

@@ -22,11 +22,11 @@
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches === false) { /* motion ok */ }
 
   var SERVICES = [
-    { id: "customer",    icon: "ph-users-three",  name: "Customer management",      desc: "One inbox, booking, reminders and follow-up, in your own account.", href: "/#ecosystem" },
+    { id: "marketing",   icon: "ph-megaphone",    name: "Getting more customers",   desc: "Found in search, short video that gets watched, and a follow-up for everyone who looked and left.", href: "/#marketing" },
+    { id: "website",     icon: "ph-browser",      name: "A website, new or rebuilt", desc: "Built to turn a visit into a booking, not just to look right.", href: "/#websites" },
+    { id: "customer",    icon: "ph-users-three",  name: "Keeping the customers",    desc: "One inbox, booking, reminders, offers and follow-up, in your own account.", href: "/#system" },
     { id: "real-estate", icon: "ph-buildings",    name: "Real estate",              desc: "Buyer and seller leads answered in seconds and booked for a showing.", href: "/real-estate.html" },
-    { id: "tiktok",      icon: "ph-tiktok-logo",  name: "TikTok promotion",         desc: "Planned, filmed and posted, with every enquiry routed to you.", href: "/tiktok.html" },
-    { id: "website",     icon: "ph-browser",      name: "A website",                desc: "Designed and built, wired into the same system.", href: "https://design.vixassist.com/" },
-    { id: "va",          icon: "ph-user-focus",   name: "A virtual assistant",      desc: "A trained person inside your GoHighLevel, doing the daily work.", href: "/va-services.html" },
+    { id: "va",          icon: "ph-user-focus",   name: "A virtual assistant",      desc: "A trained person running the daily work inside your own account.", href: "/va-services.html" },
     { id: "unsure",      icon: "ph-compass",      name: "Not sure yet",             desc: "Tell me what is going wrong and I'll say what would fix it.", href: "/book.html" }
   ];
 

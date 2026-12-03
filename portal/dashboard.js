@@ -235,7 +235,7 @@
      to the right section, sends issues to the team, and suggests a fitting upgrade ---------- */
   var assistant = (function () {
     var box, log, form, input, history = [], aiOff = false, busy = false, greetedFor = null;
-    var LINKS = { book_call: "/book/", pricing: "/#pricing", guides: "/gohighlevel-guides", whatsapp: "https://wa.me/447723149573" };
+    var LINKS = { book_call: "/book/", pricing: "/#pricing", guides: "/#ecosystem", whatsapp: "https://wa.me/447723149573" };
     function cur() { return data && data.projects.find(function (x) { return x.id === current; }); }
     function build() {
       if (box) return;
@@ -313,7 +313,7 @@
       if (/file|deliver|download|link|website ready|live/.test(t)) return { reply: (p.deliverables || []).length ? "Your files and links are under Your deliveries." + ((p.deliverables || []).some(function (d) { return d.locked; }) ? " Finished work unlocks once you've paid in full." : "") : "Nothing has been delivered yet. Your files will appear under Your deliveries as soon as they're ready.", actions: [{ type: "deliveries", label: "See deliveries" }] };
       if (/next|status|progress|stage|when|update|eta/.test(t)) return { reply: "Your project is at the " + x.stage + " stage, " + p.progress + "% complete" + (p.eta ? ", expected " + VX.date(p.eta) : "") + "." + (x.last ? " Latest update: " + x.last.text : ""), actions: [{ type: "progress", label: "See progress" }, { type: "updates", label: "All updates" }] };
       if (/problem|issue|wrong|bug|broken|error|not working|change|complain|refund|help/.test(t)) return { reply: "Sorry about that. Please tell the team in Messages exactly what's happening and a real person will reply, usually within one business day. For anything urgent, use WhatsApp.", actions: [{ type: "messages", label: "Message the team" }, { type: "whatsapp", label: "WhatsApp us" }] };
-      if (/lead|grow|more|upgrade|plan|follow|crm|gohighlevel|ghl|automation/.test(t)) return { reply: "Our monthly plans keep your system improving: Lead Response ($300/month) answers every new lead in seconds, Growth ($500/month) adds nurture, old lead revival, reviews and referrals, and Brokerage ($670/month) is for teams. Book a free call and we'll recommend the right fit.", actions: [{ type: "book_call", label: "Book a free call" }, { type: "pricing", label: "See plans" }] };
+      if (/lead|grow|more|upgrade|plan|follow|crm|system|automation/.test(t)) return { reply: "Our monthly plans keep your system improving: Front Desk ($300/month) answers every message in seconds, Customer Bridge ($500/month) adds nurture, win-backs, reviews and referrals, and Company-wide ($670/month) covers several teams, branches or locations. Book a free call and we'll recommend the right fit.", actions: [{ type: "book_call", label: "Book a free call" }, { type: "pricing", label: "See plans" }] };
       if (/review|rate|feedback/.test(t)) return { reply: "Thank you! You can review the project or rate our website here.", actions: [{ type: "review_project", label: "Review this project" }, { type: "rate_website", label: "Rate our website" }] };
       return { reply: "I can help with your progress, deliveries, payments and messages. For anything else, the team will answer you in Messages.", actions: [{ type: "messages", label: "Message the team" }] };
     }

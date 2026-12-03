@@ -36,3 +36,7 @@ dist/
 
 # HyperFrames render output: the kept master is film-src/how-it-works-vo.mp4
 film-src/renders/
+
+# A crash log from a local run; never belonged in the repository
+server.log
+__pycache__/

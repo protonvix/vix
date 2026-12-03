@@ -1,7 +1,9 @@
 # Vix Assist
 
-GoHighLevel customer support and management systems. Sites: vixassist.com
-(this repo) and design.vixassist.com (`protonvix/privix`). Owner: Promise Felix.
+Three things, in this order: marketing that brings customers in, websites built
+and rebuilt to keep them, and the customer management system behind both.
+Sites: vixassist.com (this repo) and design.vixassist.com (`protonvix/privix`).
+Owner: Promise Felix. Audience is the US, UK, Canada and Australia.
 
 ## Safety policy — read this first, every session
 
@@ -42,7 +44,42 @@ The short version:
 - `functions/` stays at the repository root and is never copied into `dist/`.
   Pages compiles it from the root; a copy inside `dist/` would be served as
   plain JavaScript and publish the API source.
+- **Never name the supplier.** GoHighLevel / HighLevel / GHL must not appear on
+  any main-path page, in the chatbot, in the booking form or in the AI's system
+  prompt. Competitors use the same platform, so the tools are recommended on the
+  call instead. Two deliberate exceptions, both legal disclosure, both to stay:
+  the sub-processor list in `privacy.html` and the one in `security.html`. The
+  12 SEO guide pages (`tools/content/guides.py`) are a separate cluster that
+  keeps the name and keeps ranking; they are not linked from the nav or footer.
+  Not naming a supplier is fine. Claiming Promise built the software is not, and
+  the chatbot is told never to deny the platform either.
+- `tools/test/chatbot.cjs` asserts the name appears in no answer. Keep that test.
+- Prefix any new state class with its block (`fnl-done`, not `done`). There is a
+  site-wide `.done{display:none}` utility, and an unprefixed `done` on the
+  street-analogy cards silently hid three of the five. `tools/test/funnel.cjs`
+  measures the rendered page for exactly that; the build and the HTML both
+  looked fine while it was broken.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
   the new file.
+- The tour film is re-cut, never edited by hand. `media/tour/` holds the whole
+  pipeline: `speak.py` renders the voiceover, `record.cjs` films the current
+  `dist/` and writes `vo/shots.json`, `build.sh` muxes the two and regenerates
+  the captions and poster. Each line is placed at the offset the camera
+  reported, not the offset the voice script computed — the camera waits for
+  smooth scrolls, so the two clocks differ by seconds by the end. Bump `V` in
+  `tour.js` after a re-cut, or returning visitors keep the old film. The raw
+  footage and the wav files stay out of the repo and out of `dist/`.
+- **One voice for every film.** `tools/voice.py` holds the model, the target
+  rate and the pause at a full stop, and both pipelines import it; nothing sets
+  a voice of its own. It asks for a rate in words a minute and solves for the
+  length-scale by measuring, because the same length-scale gives a different
+  pace on every line. Measured before this existed, the tour ran at 210 wpm and
+  the film at 182, each swinging 50 wpm line to line — that is what "rushing"
+  and "two different voices" sounded like. Both now sit at 150. The whiteboard
+  film's scenes are fixed, so a line that cannot hold 150 wpm inside its scene
+  gets **shortened**, never sped up; `speak.py` prints OVER PACE and says so.
+  Both tracks are normalised to −16 LUFS: one voice has to mean one level too.
+  Changing the film's voice does not change its picture, so
+  `film-src/audio/remux.sh` swaps the audio track instead of re-rendering.

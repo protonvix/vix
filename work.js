@@ -51,7 +51,7 @@
   var scenes = {};
 
   scenes.workflow = async function (c) {
-    c.cap("Building a speed to lead workflow inside GoHighLevel");
+    c.cap("Building the speed-to-lead workflow");
     stage.innerHTML = '<div class="wf wfade"><div class="wf-pal"><small>Actions</small></div><div class="wf-can"><div class="wf-top"><span>New lead · Speed to lead</span><span class="pub" id="pub"><i class="ph ph-circle"></i>Draft</span></div><div class="wf-chain" id="chain"></div></div></div>';
     cursor();
     var pal = stage.querySelector(".wf-pal"), chain = stage.querySelector("#chain");
@@ -94,7 +94,7 @@
     moveTo(f2, 20); await c.sleep(500); click(); await typeInto(c, f2, "(512) 555 0142", 40); c.prog(.2);
     moveTo(f3, 20); await c.sleep(500); click(); await typeInto(c, f3, "14 Oak Ridge Dr viewing", 35); c.prog(.3);
     moveTo(fb); await c.sleep(600); click(); fb.classList.add("go"); fb.textContent = "Sent ✓";
-    c.cap("GoHighLevel replies instantly, before any other agent"); timer.classList.add("on");
+    c.cap("The system replies instantly, before any other agent"); timer.classList.add("on");
     var t = 0; while (t < 8) { t += 0.4; timer.textContent = t.toFixed(1) + "s"; await c.sleep(55); }
     function add(cls, html) { var b = c.h('<div class="bub ' + cls + '">' + html + "</div>"); msgs.appendChild(b); while (msgs.children.length > 6) msgs.removeChild(msgs.firstChild); return b; }
     add("out", "Hi Sarah, it’s Harbor &amp; Main. Thanks for asking about 14 Oak Ridge Dr. Are you pre approved, or still working out numbers?<small>Harbor &amp; Main · 8s after enquiry</small>");
@@ -145,7 +145,7 @@
   };
 
   scenes.reviews = async function (c) {
-    c.cap("A deal closes in GoHighLevel");
+    c.cap("A deal closes");
     stage.innerHTML = '<div class="rv-sc wfade"><div class="job"><b>Closing · James Carter</b><span style="color:var(--soft);font-size:12px">Opportunity · Harbor &amp; Main Realty</span><span class="st8" id="st8">In progress</span><div class="phone" style="width:100%;max-width:260px;height:200px;border-width:6px;border-radius:24px;justify-self:center"><div class="ph-msgs" id="rm"></div></div></div><div class="rate"><div class="meter"><span id="rt">4.2</span><small>Google rating</small></div><div class="stars" id="stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></div><div id="gslot" style="width:100%;display:grid;justify-items:center"></div></div></div>';
     cursor();
     var st8 = stage.querySelector("#st8"), rm = stage.querySelector("#rm");

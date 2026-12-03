@@ -10,15 +10,55 @@ window.VIX_OFFER_END = window.VIX_OFFER_END || "2026-12-04T23:59:59+01:00"; // 4
   var pad = function (n) { return n < 10 ? "0" + n : String(n); };
   var ended = function () { return Date.now() > END; };
 
+  /* The hidden attribute only carries display:none from the UA stylesheet, so
+     any author rule that sets display beats it. The claim form is display:grid
+     and stayed visible after the offer closed because of exactly that. Set
+     both. */
+  function hide(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.style.display = "none";
+  }
+
   /* Offer over: hide everything live, show the ended message. */
   function closeOffer() {
-    $$("[data-live]").forEach(function (el) { el.hidden = true; });
-    $$(".count").forEach(function (el) { el.hidden = true; });
+    $$("[data-live]").forEach(hide);
+    $$(".count").forEach(hide);
     var e = $("#ended"); if (e) e.hidden = false;
     var sub = $(".o-sub"); if (sub) sub.textContent = "This limited-time offer has now ended. Thank you to every brand that joined.";
     var tag = $("#o-ends"); if (tag) tag.textContent = "Offer ended on 4 December 2026";
-    var live = $(".o-live"); if (live) live.hidden = true;
+    hide($(".o-live"));
     var h1 = $(".o-h1"); if (h1) h1.innerHTML = "Our free design offer <em>has ended.</em>";
+
+    /* The claim form and the page footer are rendered by the build, so they
+       know nothing about the clock. Without this the page announced that the
+       offer had ended at the top and still showed a "Claim my free design"
+       button and a "Don't miss your free design" footer underneath it, which
+       is exactly the sort of thing a visitor is right to mistrust. */
+    var form = $("#claim-form");
+    if (form) {
+      hide(form);
+      $$("#claim-form input, #claim-form textarea, #claim-form select, #claim-form button")
+        .forEach(function (el) { el.disabled = true; });
+      var box = $("#claim");
+      if (box && !$("#claim-over")) {
+        var over = document.createElement("p");
+        over.id = "claim-over";
+        over.className = "note";
+        over.innerHTML = "The free design offer closed on 4 December 2026. I still design and " +
+          "build websites at a fixed quote. <a href=\"book.html\">Book a call</a> and we will " +
+          "talk about yours.";
+        box.appendChild(over);
+      }
+    }
+    var fh = $(".fcta h2");
+    if (fh) fh.innerHTML = "Still want the website? <em>Let's talk.</em>";
+    $$(".fcta a").forEach(function (a) {
+      if (/claim/i.test(a.textContent)) {
+        a.textContent = "Book a call";
+        a.setAttribute("href", "book.html");
+      }
+    });
   }
 
   /* Countdown */

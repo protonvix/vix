@@ -1,7 +1,8 @@
 /* Vix Assist: website tour video, opened from any [data-tour] button and a small floating button */
 (function () {
   "use strict";
-  var SRC = "/media/vix-assist-tour.mp4", POSTER = "/media/vix-assist-tour.jpg";
+  var V = "3";  // bump whenever media/tour/build.sh re-cuts the film
+  var SRC = "/media/vix-assist-tour.mp4?v=" + V, POSTER = "/media/vix-assist-tour.jpg?v=" + V;
   var ov = null, last = null;
   // keep tour buttons hidden until the video file exists
   var btns = document.querySelectorAll("[data-tour]");
@@ -16,7 +17,7 @@
     last = document.activeElement;
     ov = document.createElement("div");
     ov.className = "tour-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Vix Assist website tour");
-    ov.innerHTML = '<div class="tour-box"><button class="tour-x" type="button" aria-label="Close tour">&times;</button><video src="' + SRC + '" poster="' + POSTER + '" controls autoplay playsinline preload="auto"><track kind="captions" src="/media/vix-assist-tour.vtt" srclang="en" label="English" default></video></div>';
+    ov.innerHTML = '<div class="tour-box"><button class="tour-x" type="button" aria-label="Close tour">&times;</button><video src="' + SRC + '" poster="' + POSTER + '" controls autoplay playsinline preload="auto"><track kind="captions" src="/media/vix-assist-tour.vtt?v=' + V + '" srclang="en" label="English" default></video></div>';
     document.body.appendChild(ov);
     document.documentElement.style.overflow = "hidden";
     ov.querySelector(".tour-x").onclick = close;
