@@ -33,3 +33,6 @@ brag-output/work/*.png
 
 # The assembled site. Rebuilt by tools/publish.mjs on every deploy.
 dist/
+
+# HyperFrames render output: the kept master is film-src/how-it-works-vo.mp4
+film-src/renders/
