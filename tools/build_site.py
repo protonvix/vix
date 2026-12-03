@@ -443,7 +443,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
   <div class="two"><label>Industry<select name="industry" required><option value="">Choose one…</option><option>Car dealer or car rental</option><option>Real estate</option><option>Restaurant, café or food</option><option>Hotel or shortlet</option><option>Beauty, salon or spa</option><option>Health, clinic or dental</option><option>Fashion or retail</option><option>Events or weddings</option><option>Education or church</option><option>Professional services</option><option>Tech or startup</option><option>Other</option></select></label><label>Current website (if any)<input name="current" type="url" placeholder="https://"></label></div>
   <fieldset class="chips-f"><legend>Pages you'd like designed (up to 4)</legend><div class="chips-row" data-max="4" data-name="pages">{CHIPS}</div></fieldset>
   <label>Brand colours (optional)<input name="colours" placeholder="e.g. Black and gold, or use my logo colours"></label>
-  <label>What should the website do?<textarea name="notes" rows="4" placeholder="e.g. We sell used cars in Lekki. Buyers should see our cars with prices and contact us on WhatsApp."></textarea></label>
+  <label>What should the website do?<textarea name="notes" rows="4" placeholder="e.g. We are a plumbing company in Leeds. People should see our prices and be able to book a call-out without phoning."></textarea></label>
   <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
   <label class="agree"><input type="checkbox" name="agree" required> I understand the design is free, and building and launching the website is a separate, optional paid service.</label>
   <button class="btn btn-p" type="submit">Claim my free design <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
@@ -457,7 +457,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
     ("Who owns the design?", 'You can keep and share your preview. Full rights transfer when you launch the website with me. See the <a href="payment.html">payment</a> and <a href="refund.html">refund</a> policies.'),
   ])),
   '</div>',
- ]), extra_js='\n<script src="offer.js?v=2" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim it", "#claim")))
+ ]), extra_js='\n<script src="offer.js?v=3" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim it", "#claim")))
 
 # ---------------------------------------------------------------- Real estate
 RE_CONSOLE = '''<div class="c3d"><div class="console" id="console" aria-label="Example real estate pipeline being managed" role="img">

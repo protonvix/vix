@@ -1,9 +1,28 @@
-"""Builds the About and policy pages from one shared layout.
+"""SUPERSEDED. Do not run this.
 
-Run from the repo root:  python3 tools/make-pages.py
-Edit the page text below, run the script, then commit and push.
+It used to build About and the policy pages. tools/build_site.py builds all of
+them now, from tools/content/*.html, in the current light design. This script
+still writes about/privacy/payment/delivery/refund, but in the old dark design
+and with older text, so running it silently replaces five live pages with
+stale ones. That happened once: the pages went out dark in one commit before
+anyone noticed, because the build said nothing and the pages still looked like
+pages.
+
+It is kept only so the older policy wording can still be read. To change a
+policy, edit tools/content/<name>.html and run tools/build_site.py.
+
+The guard below stops it running by accident. If you ever genuinely need it,
+pass --i-know-this-is-stale.
 """
 import pathlib
+import sys
+
+if "--i-know-this-is-stale" not in sys.argv:
+    sys.exit(
+        "tools/make-pages.py is superseded and would overwrite five live pages\n"
+        "with the old dark design. Use tools/build_site.py instead; policy text\n"
+        "lives in tools/content/*.html."
+    )
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UPDATED = "4 November 2026"
