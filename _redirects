@@ -3,6 +3,7 @@
 # here is public unless it is shut off. These rules come first because the
 # first match wins.
 /tools/*                  / 301
+/media/tour/*             / 301
 /film-src/*               / 301
 /brag-output/*            / 301
 /content/*                / 301
@@ -19,8 +20,8 @@
 /package-lock.json        / 301
 /.gitignore               / 301
 /.github/*                / 301
-# The old tour script: unreferenced by any code, and still written round
-# the retired real-estate positioning.
+# The tour's voice script. A working file, not a page: its words reach
+# visitors as the film's captions, not as a JSON download.
 /media/vix-assist-tour-script.json / 301
 
 # Pages that moved

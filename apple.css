@@ -1,0 +1,318 @@
+/* Vix Assist — Apple-direction interface.
+ *
+ * Loaded AFTER assist.css, on the homepage ONLY. Everything here is an
+ * override, so the other ~30 pages are untouched until this direction is
+ * approved. Approve it and this folds into assist.css; reject it and the
+ * one <link> comes out and nothing else has to be undone.
+ *
+ * This is Apple's design LANGUAGE, not Apple's identity: no SF Pro (licensed
+ * to Apple's own platforms), no copied layouts, no borrowed marks. What is
+ * taken is the discipline — one sans typeface, very large tight-tracked
+ * headlines, a lot of empty space, flat near-white surfaces, hairline
+ * separators, and motion that only ever decelerates.
+ *
+ * Promise asked to keep the green at its current weight, so the accent stays
+ * exactly where assist.css already puts it. What changes is everything
+ * around it.
+ */
+
+/* ---- tokens --------------------------------------------------------- */
+:root{
+  /* Apple's surfaces are neutral, not warm. The cream (#F6F5F1) is the
+     single biggest reason the current site reads editorial rather than
+     product. Green is untouched, as asked. */
+  --bg:#FFFFFF;
+  --s1:#FFFFFF;
+  --s2:#F5F5F7;
+  --s3:#EDEDF0;
+  --s4:#D2D2D7;
+  --ink:#1D1D1F;
+  --body:#424245;
+  --mute:#5F5F66;          /* #6E6E73 lands at 4.34 on --s3, just under AA */
+  --soft:#5F5F66;          /* one secondary grey, not two: #6E6E73 measured
+                              4.34 on --s3 and 4.31 on --tint, both under AA */
+  /* The success green is used for 12px labels on tinted panels, where
+     #1F8A5B measures 4.16. Darkened until it clears AA there. */
+  --ok:#157049;
+  --line:#E8E8ED;
+  --line2:#D2D2D7;
+
+  /* One typeface. Geist is the closest legitimate stand-in for the grotesque
+     Apple uses; Inter is explicitly out under the house design rules. */
+  --sans:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:var(--sans);     /* the serif is retired, not restyled */
+}
+
+body{
+  background:var(--bg);
+  font-family:var(--sans);
+  font-size:16px;line-height:24px;       /* text-base */
+  letter-spacing:-.011em;                /* Apple sets body slightly tight too */
+}
+
+/* ---- type ------------------------------------------------------------ */
+/* Every size lands on a step of the house scale. The old values (56/60,
+   19/30) sat between steps; each is snapped to the closest step below. */
+
+.serif,.hero h1,.h2,.tagline,.price,.page-h1{
+  font-family:var(--sans);
+  font-weight:600;                       /* semibold, never black */
+  letter-spacing:-.03em;                 /* the signature: large type, tight */
+}
+
+/* No italics anywhere. The green emphasis stays — it is the brand — but it
+   stands upright now, which is what makes a heading read as Apple rather
+   than as a magazine. */
+/* Blanket, not per-selector: the first pass listed the headings it knew
+   about and missed "Answered and remembered" in the pricing card. There is
+   no italic anywhere in this direction, so the rule says that once.
+   Phosphor renders its glyphs through <i>, which is why it is excluded. */
+/* Two passes got this wrong, so it is measured now rather than listed.
+   A bare `em` rule loses to assist.css's `.h2 em` on specificity, and the
+   word-split spans inside a heading inherit the slant from that em rather
+   than setting it themselves. :where() keeps the specificity at zero for
+   the scope and lets the plain element selector do the work. */
+:where(section,header,footer,main) em,
+:where(section,header,footer,main) cite,
+:where(section,header,footer,main) address,
+em em,.split .wi,.split .wm{font-style:normal}
+em{font-style:normal}
+i{font-style:normal}                   /* incl. Phosphor, which has one style */
+/* assist.css sets the slant at `.h2 em` (0,1,1), which outranks any bare
+   `em` rule however late it loads. The only thing that reaches it is the
+   same selector again - so the upright is set here, beside the colour. */
+.h2 em,.hero h1 em,.page-h1 em,.tagline em,.fh2-copy em{font-style:normal;color:var(--brand)}
+/* The other three places assist.css sets a slant. Found by grepping for the
+   rule rather than by looking at the page, which is how the first two
+   attempts kept missing one. */
+.fcta h2 em{font-style:normal;color:#7FD3AE}
+.vxp-h em{font-style:normal;color:var(--brand)}
+.fnl-top h2 em{font-style:normal;color:var(--brand)}
+
+.hero h1,.fh2-copy h1{font-size:72px;line-height:1;letter-spacing:-.035em}   /* text-7xl */
+/* The inner pages' headline was 76px while the homepage hero is 72px, so the
+   second page a visitor saw shouted louder than the first. One scale. */
+.page-h1{font-size:72px;line-height:1;letter-spacing:-.035em;max-width:900px}
+.h2{margin-top:16px;font-size:48px;line-height:1;max-width:680px}            /* text-5xl */
+.lead{margin-top:24px;max-width:680px;font-size:18px;line-height:28px;color:var(--mute);letter-spacing:-.01em}
+
+/* The rules either side of an eyebrow are a print device, not an interface
+   one. Apple just sets the line small and in the accent. */
+.eyebrow{
+  font-size:12px;line-height:16px;
+  letter-spacing:.06em;text-transform:uppercase;font-weight:600;
+  color:var(--brand);gap:0;
+}
+.eyebrow::before,.eyebrow::after{display:none}
+
+.head{margin-bottom:64px}
+
+/* ---- rhythm ---------------------------------------------------------- */
+/* Space is the whole effect. Everything comes off the spacing scale. */
+section{padding:96px 0}
+section+section{border-top:1px solid var(--line)}
+/* The hero card is white, so the band behind it cannot also be white or the
+   card disappears and only its hairline outline is left. Apple alternates
+   #FFFFFF and #F5F5F7 bands for exactly this. */
+.hero,.fh2{padding:160px 0 96px;background:var(--s2)}
+.fh2 .fh-face{border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+
+/* ---- surfaces -------------------------------------------------------- */
+/* Apple's cards are a flat fill with a generous radius and no outline, set
+   apart by the space between them. A border plus a fill plus a shadow is
+   three ways of saying the same thing.
+
+   .eco was a three-column grid with a 1px gap over a line-coloured
+   background - hairline dividers, one outer border. Against the old cream
+   that read as a neat table; against white it reads as a spreadsheet. The
+   cards come apart instead. */
+.eco{
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  overflow:visible;
+}
+/* Four items in a three-column grid leave one card alone on a second row.
+   The old divided grid hid that; separated cards do not. Exactly four go
+   two by two instead. */
+.eco:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
+
+.ec{
+  background:var(--s2);
+  border-radius:24px;                    /* rounded-3xl */
+  padding:32px;
+  box-shadow:none;
+}
+.ec h3{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.015em}
+.ec p{font-size:16px;line-height:24px;color:var(--mute)}
+/* Gap to the card edge is 32px, so the nested-radius formula does not apply
+   and the icon tile keeps a radius of its own. */
+.ec .ic{width:44px;height:44px;border-radius:12px;font-size:22px}
+
+.box{background:var(--s2);border-color:transparent;border-radius:24px;padding:32px;box-shadow:none}
+.ti{border-bottom-color:var(--line)}
+
+/* The old group heading borrowed the serif at weight 400. The serif is gone,
+   so it needs a weight of its own rather than inheriting a light one. */
+.grp span{font-weight:600;font-size:20px;line-height:28px;letter-spacing:-.015em}
+.grp::before{background:var(--line)}
+
+/* ---- buttons --------------------------------------------------------- */
+/* Apple's buttons are compact, fully round and filled. The old 52px tall,
+   26px wide button is a web button; this is a product button. */
+.btn{
+  min-height:48px;padding:0 24px;
+  border-radius:980px;
+  font-size:16px;line-height:24px;font-weight:600;   /* text-base, semibold */
+  letter-spacing:-.01em;
+}
+.btn-sm{min-height:40px;padding:0 16px;font-size:14px;line-height:20px}
+.btn-p{background:var(--brand);color:#fff}
+.btn-p:hover{background:var(--brand2)}
+.btn-g{background:var(--s2);border-color:transparent;color:var(--ink)}
+.btn-g:hover{background:var(--s3);border-color:transparent}
+
+.tlink{border-bottom:0;color:var(--brand)}
+.tlink:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* ---- nav ------------------------------------------------------------- */
+/* Deliberately NOT the floating pill the house rules describe. Apple's bar
+   is full width, flush to the top edge, thin, and heavily translucent, and
+   that bar is a large part of what the ask is pointing at. Where the house
+   rule and the brief disagree, the brief wins — noted here so the next
+   person knows it was a decision rather than an oversight. */
+.nav{
+  padding-top:12px;padding-bottom:12px;
+  background:rgba(255,255,255,.72);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{border-bottom-color:var(--line)}
+.logo{font-size:17px;letter-spacing:-.02em}
+.logo img{border-radius:9px}
+
+/* ---- footer ---------------------------------------------------------- */
+footer{background:#F5F5F7;color:var(--mute);padding:64px 0 32px}
+footer a{color:var(--mute)}
+footer a:hover{color:var(--ink)}
+footer h4{color:var(--ink)}
+
+/* ---- motion ---------------------------------------------------------- */
+/* Transform and opacity only, always decelerating, never replayed. */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{transform:none;transition:opacity .4s linear}
+}
+
+/* ---- phone ----------------------------------------------------------- */
+@media (max-width:860px){
+  /* 48px broke "you already have." over three lines and pushed the last one
+     under the fold on a 390px screen. 36px is the next step down and is
+     about where Apple sets a phone headline. */
+  .hero h1,.fh2-copy h1,.page-h1{font-size:36px;line-height:40px;letter-spacing:-.025em}  /* text-4xl */
+  .h2{font-size:36px}                                           /* text-4xl */
+  section{padding:64px 0}
+  .hero,.fh2{padding:112px 0 64px}
+  .head{margin-bottom:40px}
+  .box,.ec{padding:24px}
+  .eco{grid-template-columns:1fr;gap:16px}
+}
+
+/* ======================================================================
+   Pass two: the sections below the fold.
+
+   One pattern runs through all of them. assist.css builds a panel as
+   white fill + 1px line + a deep shadow. Against the old cream each of
+   those read as one quiet edge; against white they stack up into three
+   separate ways of saying "this is a box". Apple says it once, with a
+   fill and a radius, and lets space do the rest.
+   ====================================================================== */
+
+/* ---- forms ----------------------------------------------------------- */
+/* Apple's fields are a filled rounded rect with no visible border until
+   focus, where the accent takes over. */
+input[type=text],input[type=email],input[type=tel],input[type=number],
+input[type=url],select,textarea,.leak-in input,.leak-in select{
+  background:#FFFFFF;
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:13px 16px;
+  font-size:16px;line-height:24px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);
+  transition:box-shadow .3s var(--ease),background-color .3s var(--ease);
+}
+input:focus,select:focus,textarea:focus,
+.leak-in input:focus,.leak-in select:focus{
+  outline:none;border-color:transparent;background:#FFFFFF;
+  box-shadow:inset 0 0 0 2px var(--brand);
+}
+
+/* ---- the calculator -------------------------------------------------- */
+.leak{border:0;border-radius:28px;box-shadow:none;background:var(--s2)}
+.leak-in input,.leak-in select{background:#FFFFFF}
+.leak-out{border-radius:0}
+
+/* ---- the street analogy ---------------------------------------------- */
+.fnl{border:0;border-radius:28px;background:var(--s2)}
+.fnl-tabs{background:#FFFFFF;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.fnl-st{background:#FFFFFF;border-color:transparent;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.fnl-st.fnl-at{background:#FFFFFF;border-color:transparent;box-shadow:0 12px 30px -18px rgba(0,0,0,.35),inset 0 0 0 2px var(--ink)}
+.fnl[data-mode=seal] .fnl-st.fnl-at{box-shadow:0 12px 30px -18px rgba(0,0,0,.35),inset 0 0 0 2px var(--brand)}
+.fnl[data-mode=seal] .fnl-st.fnl-done{border-color:transparent;box-shadow:inset 0 0 0 1px rgba(31,90,69,.3)}
+.fnl-st.fnl-gap{border-color:transparent;box-shadow:inset 0 0 0 1px rgba(176,58,46,.45)}
+.fnl[data-mode=leak] .fnl-st.fnl-seen{border-color:transparent;box-shadow:inset 0 0 0 1px rgba(176,58,46,.26)}
+.fnl-dock{border-radius:12px}
+.fnl-say{border-top-style:solid;border-top-color:var(--line)}
+
+/* ---- pricing --------------------------------------------------------- */
+.plan{background:var(--s2);border-color:transparent;border-radius:24px;box-shadow:none}
+.plan .hrs{border-bottom-color:var(--line2)}
+/* The featured plan stays dark. Apple does the same on the plan it wants
+   chosen, and it is the one piece of contrast in the section. */
+.plan.hot{background:var(--ink);border-color:transparent}
+
+/* ---- panels ---------------------------------------------------------- */
+.audit{background:var(--s2);border:0;border-radius:28px;padding:48px}
+.wstage{background:var(--s2);border:0;box-shadow:none;border-radius:24px}
+.presence{background:#FFFFFF;border-color:transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.prose .note{background:var(--s2);border:0;border-radius:16px}
+/* The film sat on a warm off-white of its own, which was invisible against
+   the cream and is a second beige against white. */
+.film.film-auto{background:var(--s2);box-shadow:none;border-radius:24px}
+
+/* ---- the black band -------------------------------------------------- */
+/* Apple uses full-bleed black sections, so this one keeps its colour; it
+   just gets the type treatment the rest of the page now has. */
+.reveal-sec{padding:128px 0}
+
+/* ---- footer ---------------------------------------------------------- */
+/* Apple's footer is a light grey band, which is why it moved. But the CTA
+   inside it was built for a dark footer: white text, white-bordered ghost
+   button, a white-filled primary. On light grey that is white on near-white
+   - the "See how it works" button vanished entirely. Caught in review, not
+   by the build, because nothing about it is invalid CSS. */
+/* Every rule assist.css paints white in the footer, found by grepping the
+   footer block rather than by reading the page - the first look caught the
+   ghost button and missed the logo, the four column headings, the "Create
+   an account" link and the copyright line, all of which were also white on
+   near-white. tools/test/contrast.cjs is what found the rest. */
+.fcta{border-bottom-color:var(--line2)}
+.fcta h2{color:var(--ink)}
+.fcta h2 em{color:var(--brand)}
+.fcta .btn-p{background:var(--brand);color:#fff}
+.fcta .btn-p:hover{background:var(--brand2)}
+.fcta .btn-g{background:#FFFFFF;border-color:transparent;color:var(--ink)}
+.fcta .btn-g:hover{background:#FFFFFF;border-color:transparent;color:var(--brand)}
+
+footer .logo,footer .logo span b{color:var(--ink)}
+footer .logo img{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.fgrid h4{color:var(--ink);letter-spacing:.06em}
+.fgrid a:hover,.fbot a:hover{color:var(--ink)}
+.fbot{border-top-color:var(--line2);color:var(--soft)}
+.fbot span{color:var(--soft)}
+.f-strong{color:var(--ink)}
