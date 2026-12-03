@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "27"  # bump to bust caches for assist.css / site.js
+V = "29"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -48,11 +48,12 @@ def head(title, desc, path, extra_css=""):
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="stylesheet" href="assist.css?v={V}">
-<link rel="stylesheet" href="chat.css?v={V}">{extra_css}
+<link rel="stylesheet" href="chat.css?v={V}">
+<link rel="stylesheet" href="apple.css?v={V}">{extra_css}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,7 +100,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Customer support and management systems. Every message answered, every booking kept, every customer remembered. Run by Promise Felix.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Bring customers in</a><a href="/#websites">Build the website</a><a href="/#system">Keep the customers</a><a href="/#ecosystem">Everything we build</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
-      <div><h4>Support</h4><a href="book.html?account=1"><b style="color:#fff">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
+      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
     <div class="fbot"><span>© 2026 Vix Assist. Customer support and management systems, built and run by Promise Felix.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
@@ -888,5 +889,6 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   ]), "faq"),
   sec(HOME_AUDIT, "audit"),
   PROMO,
- ]), extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=3" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ ]),
+ extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=3" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())

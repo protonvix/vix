@@ -287,6 +287,7 @@ footer .logo span b{color:#fff}
 .fgrid h4{margin:0 0 12px;color:#fff;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .fgrid a{display:block;padding:4px 0;transition:color .3s var(--ease)}
 .fgrid a:hover{color:#fff}
+.f-strong{color:#fff}
 .fbot{margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;line-height:18px;color:rgba(255,255,255,.45)}
 .fbot a:hover{color:#fff}
 
