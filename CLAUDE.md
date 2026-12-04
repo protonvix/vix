@@ -219,6 +219,31 @@ The short version:
   being checked. "Bigger budgets, properly governed" answers the large-budget
   question the same way: written scope, named owner, staging, approval, one
   monthly number, everything in the client's own account.
+- **The pain leads, the trade term rides behind it.** The three pillars were
+  called demand generation, conversion and retention - the name of the
+  discipline, not the name of the problem. A plumber losing jobs has never
+  used any of those words. Each section eyebrow now reads `One · Nobody knows
+  you are there (getting found)`: the owner's own words first, the trade term
+  after in `.trade`, muted and bracketed by CSS so the page still reads as an
+  expert. The brackets and the gap come from `::before`/`::after` and
+  `margin-inline-start`, never from characters or a space in the HTML -
+  `i18n.js` replaces text nodes wholesale, so HTML whitespace does not survive
+  translation and the Arabic ran the bracket straight into the word. Use
+  `margin-inline-start`, not `margin-left`: the page mirrors.
+  Naming the pain is only half of it. The bridge from "that is my problem" to
+  "I should work with these people" is the objections section after the cost
+  calculator, and every answer there is a fact about how the work is run - in
+  your own account, month to month, five numbers that decide whether we got
+  paid - never a promise.
+- **A screenshot taken during a smooth scroll tears.** An anchor jump plus a
+  short settle can photograph the page mid-flight: the top of a heading at one
+  scroll offset and the bottom at another, which looks exactly like a clipped
+  line box and sent one session hunting a `line-height:1` bug that did not
+  exist. Measure before believing a picture - the ink spilling past the border
+  box is normal and `overflow` was `visible` the whole time. Scroll with
+  `behavior:'instant'` and settle for ~2.5s before any screenshot, and
+  remember `element.screenshot()` crops to the border box, so a tight line box
+  always looks cut there.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
