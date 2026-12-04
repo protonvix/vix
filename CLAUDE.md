@@ -141,12 +141,31 @@ The short version:
     half-applied, and with no dictionaries at all no switcher is rendered,
     because a select whose only option is English is a control that does
     nothing and will still be clicked.
-  Arabic and the other RTL languages mirror the document, not just the text.
-  `tools/i18n/translate.py` fills the dictionaries through the API; it SPENDS
-  MONEY, so it never runs on its own, `--estimate` prices the job first, and
-  it only ever writes strings that are missing - so a hand-corrected
-  translation is never overwritten and a copy change costs cents, not a
-  re-run.
+  Arabic and the other RTL languages mirror the DOCUMENT, not just the text,
+  and that is the one part of translation a dictionary cannot get right on
+  its own - the copy can be perfect Arabic inside a broken page. The RTL
+  section of `tools/test/i18n-live.cjs` measures the mirrored page at phone
+  and desktop width. It found the spam honeypot on its first run: `.hp` was
+  parked at `left:-9999px` in three separate stylesheets, which is invisible
+  in English and a 9,982-pixel sideways scroll in Arabic, because off the
+  start edge the browser clips it and off the end edge it extends the
+  document. Never hide anything with a one-sided offset; hide it by clipping
+  at its own place in the flow, which has no axis.
+  The ten dictionaries are hand-written, not bought: `tools/i18n/merge.py`
+  takes them keyed on source INDEX, so a line skipped is an error rather
+  than a wrong word on every line after it, and `tools/i18n/check.py` is
+  the second net for the same mistake. That net is measured against the
+  LANGUAGE, not against English: a fixed factor is an alphabetic assumption
+  and flagged 38 good Chinese paragraphs at once, which is noise a real
+  shift would hide in. `tools/i18n/extract_live.cjs` appends the strings the
+  page writes at runtime - 118 of them existed in no HTML file, 24% of the
+  booking page - and it refuses to write one that names the supplier, which
+  is how ten public dictionaries nearly shipped it.
+  `tools/i18n/translate.py` can fill the dictionaries through the API
+  instead; it SPENDS MONEY, so it never runs on its own, `--estimate`
+  prices the job first, and it only ever writes strings that are missing -
+  so a hand-corrected translation is never overwritten and a copy change
+  costs cents, not a re-run.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
