@@ -65,7 +65,7 @@
         <label>Your full name<input name="name" autocomplete="name" required></label>
         <label>Email (for your receipt and dashboard)<input name="email" type="email" autocomplete="email" required></label>
         <label>Business name<input name="business" autocomplete="organization"></label>
-        <label>WhatsApp number<input name="whatsapp" type="tel" autocomplete="tel" placeholder="+234…"></label>
+        <label>WhatsApp number <span class="opt">with country code</span><input name="whatsapp" type="tel" autocomplete="tel" placeholder="+1 415 555 0132" inputmode="tel"></label>
         <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true" style="position:absolute;left:-9999px">
       </div>
       <label class="consent" id="consent-pkg"><input type="checkbox"><span>I authorise <b>Vix Assist</b> to charge <b class="c-amt">this amount</b> to my card or account <b>today</b>. This is a <b>one-time payment</b>. No future payment will be taken without my approval.</span></label>
@@ -94,7 +94,7 @@
     </div>
   </div>
 </main>
-<script src="/portal/common.js"></script>
+<script src="/portal/common.js?v=20261204"></script>
 <script>
 (function () {
   var qs = new URLSearchParams(location.search), r = qs.get("r") || "", pk = qs.get("p") || "", $ = function (s) { return document.getElementById(s); };

@@ -48,5 +48,53 @@ window.VX = (function () {
     var dots = rows.map(function (r, i) { return '<circle cx="' + x(i) + '" cy="' + y(r.value) + '" r="3.5" fill="#05060c" stroke="' + color + '" stroke-width="2"><title>' + short(r.value) + "</title></circle>"; }).join("");
     return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Growth chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".35"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' + grid + '<path d="' + area + '" fill="url(#ga)"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots + labels + "</svg>";
   }
-  return { api: api, esc: esc, date: date, money: money, size: size, TYPE: TYPE, short: short, chart: chart };
+  /* ---- WhatsApp numbers -------------------------------------------
+     wa.me only ever accepts a full international number: digits only,
+     no plus, no leading zero. A national number cannot be repaired
+     without knowing the country, and GUESSING the country is worse
+     than showing no link at all - the payment-link and kickoff
+     buttons put a client's secure link in the prefilled message, so a
+     wrong country code sends that link to a stranger who really
+     exists. This used to assume every leading zero was Nigerian
+     (.replace(/^0/, "234")), which turned a UK client's
+     "07723 149573" into a Nigerian number and an Australian's
+     "0412 345 678" into another one. WhatsApp answers HTTP 200 for
+     both, so nothing looked wrong until a real person was messaged.
+     So: resolve only what is unambiguous, and refuse the rest with
+     ok:false, which every caller renders as the raw number plus
+     "needs a country code" instead of a link.
+     Codes: the four markets (US/Canada 1, UK 44, Australia 61) and
+     Nigeria 234, where the work is done. Anywhere else must be typed
+     with a + and is then taken at its word. */
+  var WA_CODES = { "1": [10, 10], "44": [9, 11], "61": [9, 9], "234": [10, 10] };
+  function wa(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    var told = /^(\+|00)/.test(s);           /* they gave us the country */
+    var d = s.replace(/\D/g, "");
+    if (told) d = d.replace(/^00/, "");
+    if (!told) {
+      if (!d) return { ok: false, why: "no number", raw: s };
+      if (/^0/.test(d)) return { ok: false, why: "needs a country code", raw: s };
+      var hit = Object.keys(WA_CODES).some(function (c) {
+        if (d.indexOf(c) !== 0) return false;
+        var n = d.length - c.length, r = WA_CODES[c];
+        return n >= r[0] && n <= r[1];
+      });
+      if (!hit) return { ok: false, why: "needs a country code", raw: s };
+    }
+    if (d.length < 8 || d.length > 15) return { ok: false, why: "not a phone number", raw: s };
+    return { ok: true, num: d, raw: s };
+  }
+  /* The button, or the reason there isn't one. Same markup everywhere
+     so the four call sites cannot drift apart again. */
+  function waBtn(raw, text, cls) {
+    var r = wa(raw);
+    if (!r.raw) return "";
+    if (!r.ok) return '<span class="btn btn-g' + (cls || "") + ' wa-bad" title="wa.me needs the full international number, like +1 415 555 0132">'
+      + '<i class="ph ph-warning-circle" aria-hidden="true"></i>' + esc(r.raw) + " - " + r.why + "</span>";
+    return '<a class="btn btn-wa' + (cls || "") + '" target="_blank" rel="noopener" href="https://wa.me/' + r.num
+      + (text ? "?text=" + encodeURIComponent(text) : "") + '"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>'
+      + (text ? "Send on WhatsApp" : "WhatsApp") + "</a>";
+  }
+  return { api: api, esc: esc, wa: wa, waBtn: waBtn, date: date, money: money, size: size, TYPE: TYPE, short: short, chart: chart };
 })();

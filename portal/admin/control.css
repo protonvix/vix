@@ -248,6 +248,11 @@
 }
 .admin-page .btn-g:hover{background:var(--line);color:var(--ink)}
 .admin-page .btn-wa{background:var(--wa);color:#04140A;font-weight:700}
+/* A number wa.me cannot be given: shown instead of a link, because a
+   guessed country code messages a real stranger. Not a button - no
+   pointer, no hover - so it never reads as something to click. */
+.admin-page .wa-bad{background:rgba(251,191,74,.14);border-color:rgba(251,191,74,.4);color:var(--warn);cursor:default;font-weight:600}
+.admin-page .wa-bad:hover{background:rgba(251,191,74,.14);transform:none}
 .admin-page .svc-row{background:var(--s2);border:1px solid var(--line);border-radius:12px}
 .admin-page .svc-row span{color:var(--mute)}
 .admin-page .pill-new{

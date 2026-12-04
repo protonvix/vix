@@ -83,7 +83,7 @@ const BRIEFS = [{
 }, {
   id: 'b2', at: iso(60), read: true, source: 'design.vixassist.com', emailed: false,
   subject: 'Free design request: barber shop, Leeds', name: 'Marcus Hale', business: '',
-  email: 'marcus@halebarbers.example', whatsapp: '',
+  email: 'marcus@halebarbers.example', whatsapp: '07700 900123',
   text: 'Saw the free design offer. We are a two-chair barber shop in Leeds and we take bookings on Instagram DMs which is a nightmare.',
   replies: [{ at: iso(58), text: 'Hi Marcus, thanks for getting in touch. I can put a design together this week.', emailed: true, chat: false }]
 }];
@@ -97,7 +97,7 @@ const PAYREQS = [{
   plan: { type: 'half', items: [{ i: 0, amount: 225000, status: 'paid', due: 'now', paidAt: iso(1) }, { i: 1, amount: 225000, status: 'due', due: '2026-12-01' }] }
 }, {
   id: 'q2bbbbbb', name: 'Tom Reilly', business: 'Reilly Roofing', email: 'tom@reillyroofing.example',
-  whatsapp: '', currency: 'GBP', total: 1200, status: 'pending', createdAt: iso(10),
+  whatsapp: '(415) 555-0132', currency: 'GBP', total: 1200, status: 'pending', createdAt: iso(10),
   services: [{ type: 'website', title: '', amount: 1200 }],
   transfer: { at: iso(3), i: 0, amount: 1200, payer: 'T Reilly', currency: 'GBP', note: '' }
 }, {
@@ -123,7 +123,7 @@ const BOOKINGS = [{
   notes: 'Two vans, want more commercial work. Currently all word of mouth.',
   link: 'https://meet.google.com/abc-defg-hij', cancelled: false, invite: null, noShow: false
 }, {
-  id: 'k2', name: 'Marcus Hale', business: '', email: 'marcus@halebarbers.example', whatsapp: '',
+  id: 'k2', name: 'Marcus Hale', business: '', email: 'marcus@halebarbers.example', whatsapp: '0412 345 678',
   service: 'website', platform: 'zoom', at: iso(80), read: true,
   start: new Date(Date.now() - 36e5 * 40).toISOString(), end: new Date(Date.now() - 36e5 * 39.5).toISOString(),
   notes: '', link: '', cancelled: false,
@@ -156,7 +156,17 @@ const FIXTURES = {
   'admin/push/forget': { ok: true },
   'admin/read': { ok: true },
   'admin/payasks/done': { ok: true },
-  'admin/mail': { ok: true, sent: true, via: 'resend', chat: true }
+  'admin/mail': { ok: true, sent: true, via: 'resend', chat: true },
+  /* What creating a payment request replies with. The number is deliberately
+     the local format a US client types, because the button this reply draws
+     puts the payment link in the prefilled WhatsApp message. */
+  'POST admin/payreqs': {
+    request: { id: 'q9zzzzzz', name: 'Dana Whitfield', business: 'Whitfield Dental',
+      email: 'dana@whitfielddental.example', whatsapp: '(415) 555-0132',
+      currency: 'USD', total: 900, status: 'pending', createdAt: iso(0),
+      services: [{ type: 'website', title: '', amount: 900 }] },
+    link: 'https://vixassist.com/pay/?q=q9zzzzzz'
+  }
 };
 
 /* Each view, how to reach it, and what the page must be showing before the
@@ -174,6 +184,27 @@ const VIEWS = [
   { id: 'settings', click: '#set-btn', ready: '#save-banks' },
   { id: 'newclient', click: '#new-btn', ready: '#new-form' },
   { id: 'client', click: '.citem', ready: '#main' },
+  /* The payment-link result box. Reached only by submitting the form, and it
+     is the one view whose WhatsApp button carries a client's payment link, so
+     it is worth the extra clicks to put it on screen. */
+  { id: 'paylink', ready: '.result', open: async p => {
+      await p.click('#pay-btn');
+      await p.waitForSelector('#pay-form', { timeout: 5000 });
+      await p.evaluate(() => {
+        const f = document.querySelector('#pay-form');
+        f.name.value = 'Dana Whitfield';
+        f.email.value = 'dana@whitfielddental.example';
+        f.whatsapp.value = '(415) 555-0132';
+        const t = f.querySelector('input[type=checkbox][name=website]');
+        if (t) { t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+      await p.waitForTimeout(200);
+      await p.evaluate(() => {
+        const f = document.querySelector('#pay-form');
+        if (f.website_amount) f.website_amount.value = '900';
+        f.querySelector('button[type=submit]').click();
+      });
+    } },
   /* The login card goes LAST on purpose: showing it hides #app, and when it
      ran first every later view timed out clicking a button inside a hidden
      container. The failures looked like broken views; they were the test
@@ -198,7 +229,13 @@ const VIEWS = [
   const unstubbed = new Set();
   await ctx.route('**/api/**', route => {
     const p = new URL(route.request().url()).pathname.replace(/^\/api\//, '');
-    const body = FIXTURES[p];
+    /* A few routes answer something different to a POST than to a GET, and
+       the reply to the POST is the one that renders the payment link and its
+       Send on WhatsApp button - the one place a wrong number would carry a
+       client's secure link to a stranger. Keyed "POST path" so the GET
+       fixtures stay exactly as they were. */
+    const body = FIXTURES[route.request().method() + ' ' + p] !== undefined
+      ? FIXTURES[route.request().method() + ' ' + p] : FIXTURES[p];
     if (body === undefined) unstubbed.add(p);
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body === undefined ? { ok: true } : body) });
   });
@@ -242,6 +279,96 @@ const VIEWS = [
       rows.push(`\n${v.id}:\n  FAIL  view did not render: ${e.message.split('\n')[0]}`);
     }
   }
+  /* ---------- WhatsApp links ----------
+     wa.me takes a full international number and nothing else. These four
+     buttons used to force every leading zero to Nigeria, so a UK client's
+     "07700 900123" and an Australian's "0412 345 678" each opened a chat
+     with a real stranger - and on the payments view the prefilled message
+     carries that client's secure payment link. HTTP 200 comes back either
+     way, so there was no failure to see; the only way to catch it is to
+     read the href the page actually rendered. The fixtures above hold the
+     formats people really type for exactly this reason.
+     tools/test/whatsapp.cjs proves the resolver; this proves what ships. */
+  rows.push('\nwhatsapp:');
+  const wac = (c, m, d) => { if (!c) bad++; rows.push(`  ${c ? 'PASS' : 'FAIL'}  ${m}` + (!c && d ? `\n        ${d}` : '')); };
+  try {
+    const LOCAL = ['07700 900123', '(415) 555-0132', '0412 345 678'];
+    let links = [], chips = [], unreadable = [], missed = [];
+    /* Start from a clean page: the measurement loop above types into every
+       empty field, and a half-filled form is not the view that ships. */
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+    /* The login view hides #app, so visiting it would blank every view after
+       it - the same trap documented on VIEWS. */
+    const WA_VIEWS = VIEWS.filter(v => v.id !== 'login');
+    for (const v of WA_VIEWS) {
+      try {
+        if (v.click) await page.click(v.click, { timeout: 3000 });
+        if (v.open) await v.open(page);
+        await page.waitForSelector(v.ready, { timeout: 5000 });
+        await page.waitForTimeout(300);
+      } catch (e) { missed.push(`${v.id}: ${e.message.split('\n')[0]}`); continue; }
+      const r = await page.evaluate(() => ({
+        hrefs: [...document.querySelectorAll('a[href*="wa.me"]')].map(a => a.getAttribute('href')),
+        chips: [...document.querySelectorAll('.wa-bad')].map(e => {
+          const st = getComputedStyle(e), b = e.getBoundingClientRect();
+          return { text: e.textContent.trim(), fg: st.color, bg: st.backgroundColor,
+                   size: parseFloat(st.fontSize), weight: st.fontWeight,
+                   shown: b.width > 1 && b.height > 1 && st.visibility !== 'hidden' && +st.opacity > 0.05,
+                   clickable: e.tagName === 'A' || st.cursor === 'pointer' };
+        })
+      }));
+      links.push(...r.hrefs.map(h => `${v.id}: ${h}`));
+      chips.push(...r.chips.map(c => ({ ...c, view: v.id })));
+    }
+
+    /* The bug itself: no rendered link may carry a number this page invented.
+       Every real number in the fixtures is Promise's own 234801... client or
+       an international one; a 234 built out of a local number is the fault. */
+    /* A view that never opened measures clean, which is the failure mode
+       this whole file exists to refuse. */
+    wac(!missed.length, `${WA_VIEWS.length} view(s) opened for reading`, missed.join('\n        '));
+
+    const invented = links.filter(l => /wa\.me\/234/.test(l) && !/wa\.me\/2348012345678/.test(l));
+    wac(!invented.length, `${links.length} rendered wa.me link(s), none with an invented country code`,
+      invented.join('\n        '));
+
+    /* And none may be a number wa.me always rejects. */
+    const broken = links.filter(l => {
+      const n = (l.match(/wa\.me\/(\d+)/) || [])[1] || '';
+      return !n || /^0/.test(n) || n.length < 8 || n.length > 15;
+    });
+    wac(!broken.length, 'no rendered link has a leading zero or an impossible length',
+      broken.join('\n        '));
+
+    /* The three local-format fixtures must each have produced a visible
+       explanation instead, or Promise just sees a button quietly missing. */
+    /* One per local-format fixture: the UK number on a brief (inbox), the
+       Australian one on a booking (calls), and the US one on the payment
+       link that has just been created (paylink). */
+    const where = chips.map(c => c.view).sort().join(',');
+    wac(chips.length >= LOCAL.length && /calls/.test(where) && /inbox/.test(where) && /paylink/.test(where),
+      `${chips.length} chip(s) explain a number that cannot be used, on ${where || 'no view'}`,
+      'chips found: ' + JSON.stringify(chips.map(c => c.view + ': ' + c.text)));
+    wac(chips.every(c => c.shown), 'every explanation is actually painted, not just in the DOM');
+    wac(chips.every(c => /country code|not a phone/.test(c.text)), 'and each one says what is wrong');
+    /* It is not a link, so it must not look like one. */
+    wac(chips.every(c => !c.clickable), 'none of them reads as something to click');
+
+    /* Readability is NOT re-derived here. The measurement loop above runs
+       MEASURE over every one of these views, and MEASURE already walks up
+       for a real painted colour and composites alpha in order - which a
+       hand-rolled ratio did not: it read the chip's own
+       rgba(251,191,74,.14) fill as opaque and scored amber on amber at
+       1.00:1, a failure of the test and not of the page. One compositing
+       implementation, used by both. */
+    wac(chips.every(c => c.size >= 11), 'no explanation is painted too small to read',
+      chips.filter(c => c.size < 11).map(c => c.view + ': ' + c.size + 'px').join('\n        '));
+  } catch (e) {
+    bad++;
+    rows.push(`  FAIL  whatsapp check did not run: ${e.message.split('\n')[0]}`);
+  }
+
   /* ---------- motion ----------
      The same reason the colours are measured here: a still screenshot of a
      control room that animates and one that does not are the same picture.

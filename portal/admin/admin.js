@@ -68,7 +68,7 @@
           '<div class="acts" style="margin-top:8px">' + (!isPast ? (b.link ? '<a class="btn btn-p btn-sm" href="' + esc(b.link) + '" target="_blank" rel="noopener">Open call link</a>' : '<span class="note" style="color:var(--warn)">No call link was created. Send them one.</span>') : "") +
           (!b.invite && !b.noShow ? '<button class="btn btn-p btn-sm" type="button" data-inv="send" data-id="' + esc(b.id) + '">Send dashboard link now</button><button class="btn btn-g btn-sm" type="button" data-inv="noshow" data-id="' + esc(b.id) + '">They didn\'t show up</button>' : "") +
           (b.invite ? '<button class="btn btn-g btn-sm" type="button" data-inv="resend" data-id="' + esc(b.id) + '">Send again</button>' : "") +
-          '<a class="btn btn-g btn-sm" href="mailto:' + esc(b.email) + '?subject=' + encodeURIComponent("Our strategy call") + '">Email</a>' + (b.whatsapp ? '<a class="btn btn-g btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(b.whatsapp.replace(/\D/g, "")) + '">WhatsApp</a>' : "") +
+          '<a class="btn btn-g btn-sm" href="mailto:' + esc(b.email) + '?subject=' + encodeURIComponent("Our strategy call") + '">Email</a>' + VX.waBtn(b.whatsapp, "", " btn-sm") +
           (!isPast ? '<button class="btn btn-g btn-sm" type="button" data-cancel="' + esc(b.id) + '">Free up this slot</button>' : "") + "</div></div>";
       };
       var when = function (iso) { try { return new Intl.DateTimeFormat("en-GB", { timeZone: s.tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); } catch (e) { return iso; } };
@@ -594,11 +594,10 @@
         .then(function (d) {
           var q = d.request, first = q.name.split(" ")[0], amount = VX.money(q.total, q.currency);
           var msg = "Hi " + first + ", thank you for choosing Vix Assist! 🙏\n\nHere is your secure payment link for " + amount + ":\n" + d.link + "\n\nYou can pay by card, bank transfer or USSD through Paystack. As soon as payment is confirmed, your project starts and you'll get access to your client dashboard.\n\n– Promise, Vix Assist";
-          var wa = (q.whatsapp || "").replace(/[^\d]/g, "").replace(/^0/, "234");
           var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(q.email) + "&su=" + encodeURIComponent("Your payment link: " + (q.business || "your project") + " | Vix Assist") + "&body=" + encodeURIComponent(msg);
           var box = document.createElement("div"); box.className = "card result"; box.style.marginTop = "16px";
           box.innerHTML = '<h2 class="ok"><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Payment link ready: ' + esc(amount) + '</h2><label>Link<input readonly value="' + esc(d.link) + '"></label><label>Message<textarea readonly style="min-height:150px">' + esc(msg) + "</textarea></label>" +
-            '<div class="acts">' + (wa ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + wa + "?text=" + encodeURIComponent(msg) + '"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>Send on WhatsApp</a>' : "") +
+            '<div class="acts">' + VX.waBtn(q.whatsapp, msg, "") +
             '<a class="btn btn-p" target="_blank" rel="noopener" href="' + esc(gmail) + '"><i class="ph ph-envelope-simple" aria-hidden="true"></i>Send by Gmail</a><button class="btn btn-g" type="button" id="pl-copy">Copy link</button><a class="btn btn-g" target="_blank" rel="noopener" href="' + esc(d.link) + '">Preview</a></div>';
           f.after(box); f.reset(); btn.disabled = false; load();
           box.querySelector("#pl-copy").onclick = function () { navigator.clipboard.writeText(d.link).then(function () { box.querySelector("#pl-copy").textContent = "Copied ✓"; }); };
@@ -652,14 +651,13 @@
         '<div class="acts"><button class="btn btn-g btn-sm" type="button" id="test-mail"><i class="ph ph-envelope-simple" aria-hidden="true"></i>Send a test email</button></div></div>' +
         (d.emailReady ? '<p class="note ok" id="mail-state">Email delivery is on: new briefs are also emailed to vixautomations@gmail.com.</p>' : '<p class="note" id="mail-state" style="color:var(--warn)">Email delivery is not set up yet (RESEND_API_KEY missing). Briefs are saved here, but not emailed.</p>') + "</div>";
       var list = d.briefs.map(function (b) {
-        var wa = (b.whatsapp || "").replace(/[^\d]/g, "").replace(/^0/, "234");
         return '<div class="card" style="margin-top:12px' + (b.read ? ";opacity:.75" : "") + '"><div class="help"><div><h2 style="margin:0">' + (b.read ? "" : '<span class="pill-new" style="margin:0 8px 0 0">New</span>') + esc(b.subject) + '</h2><p class="muted">' + esc([b.name, b.business, b.email, b.whatsapp].filter(Boolean).join(" · ")) + " · " + VX.date(b.at, true) + " · via " + esc(b.source) + (b.emailed ? " · emailed ✓" : " · not emailed") + "</p></div></div>" +
           '<details class="box" style="margin-top:12px"' + (b.read ? "" : " open") + '><summary>Full message</summary><div><pre style="white-space:pre-wrap;margin:0;font:inherit;font-size:14px;color:var(--mute)">' + esc(b.text) + "</pre></div></details>" +
           ((b.replies || []).length ? '<div class="chat" style="margin-top:12px;max-height:none">' + b.replies.map(function (r) { return '<div class="msg mine">' + esc(r.text) + "<time>You · " + VX.date(r.at, true) + (r.emailed ? " · emailed ✓" : " · not emailed") + (r.chat ? " · in their dashboard ✓" : "") + "</time></div>"; }).join("") + "</div>" : "") +
           (b.email ? '<form class="reply-box" data-rf="' + b.id + '" hidden style="margin-top:12px"><label>Reply to ' + esc(b.name) + " (" + esc(b.email) + ')<textarea name="text" rows="6" required placeholder="Write your reply…">Hi ' + esc((b.name || "").split(" ")[0]) + ',\n\nThank you for your message.\n\n</textarea></label><div class="acts" style="margin-top:10px"><button class="btn btn-p btn-sm" type="submit"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Send email</button><button class="btn btn-g btn-sm" type="button" data-cx>Cancel</button></div><p class="note" data-rmsg style="margin:8px 0 0"></p></form>' : "") +
           '<div class="acts" style="margin-top:12px">' +
           (b.email ? '<button class="btn btn-p btn-sm" type="button" data-reply="' + b.id + '"><i class="ph ph-envelope-simple" aria-hidden="true"></i>Reply by email</button>' : "") +
-          (wa ? '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a>' : "") +
+          VX.waBtn(b.whatsapp, "", " btn-sm") +
           '<button class="btn btn-g btn-sm" type="button" data-read="' + b.id + '" data-v="' + (!b.read) + '">' + (b.read ? "Mark unread" : "Mark as read") + "</button>" +
           '<button class="btn btn-g btn-sm" type="button" data-del="' + b.id + '">Delete</button></div></div>';
       }).join("");
@@ -785,14 +783,13 @@
       "We'll be in touch shortly with your next steps. If you need anything, just reply to this email or message us on WhatsApp: +44 7723 149573.\n\n" +
       "Welcome aboard,\nPromise Felix\nVix Assist\nhttps://vixassist.com";
     var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(c.email) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    var waNum = (c.whatsapp || "").replace(/[^\d]/g, "").replace(/^0/, "234");
     var waText = "Hi " + first + ", " + (total ? "thank you for your payment! " : "great news! ") + "Your " + list + " project has officially started 🚀\n\n" + (invite ? "Create your client dashboard here to track progress and receive your deliveries:\n" + invite : "Track your progress here:\n" + loginUrl) + "\n\nWe've also sent this to your email.\n– Promise, Vix Assist";
     $("#main").innerHTML = '<div class="card result"><h2 class="ok"><i class="ph-fill ph-check-circle" aria-hidden="true"></i>' + esc(c.name) + "'s project has started</h2>" +
       (res.clientEmailed ? '<p class="ok" style="margin:0"><i class="ph-fill ph-envelope-simple-open" aria-hidden="true"></i> Payment confirmation and dashboard link emailed to ' + esc(c.email) + ' automatically. You can also send it on WhatsApp below.</p>'
         : '<p class="muted" style="margin:0">Send the kickoff message: the email opens in Gmail, ready to send from your own inbox.' + (res.clientEmailError ? ' <span style="color:var(--warn)">(Automatic email not sent: ' + esc(res.clientEmailError) + ")</span>" : "") + "</p>") +
       '<label>Subject<input readonly value="' + esc(subject) + '"></label><label>Email<textarea readonly>' + esc(body) + "</textarea></label>" +
       '<div class="acts"><a class="btn btn-p" target="_blank" rel="noopener" href="' + esc(gmail) + '"><i class="ph ph-envelope-simple" aria-hidden="true"></i>Open in Gmail</a>' +
-      (waNum ? '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + waNum + "?text=" + encodeURIComponent(waText) + '"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>Send on WhatsApp</a>' : "") +
+      VX.waBtn(c.whatsapp, waText, "") +
       '<button class="btn btn-g" type="button" id="copy"><i class="ph ph-copy" aria-hidden="true"></i>Copy email</button>' +
       '<button class="btn btn-g" type="button" id="open-c">Open client</button></div></div>';
     $("#copy").onclick = function () { navigator.clipboard.writeText(body).then(function () { $("#copy").textContent = "Copied ✓"; }); };

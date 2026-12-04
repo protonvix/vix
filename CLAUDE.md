@@ -54,6 +54,39 @@ The short version:
   Not naming a supplier is fine. Claiming Promise built the software is not, and
   the chatbot is told never to deny the platform either.
 - `tools/test/chatbot.cjs` asserts the name appears in no answer. Keep that test.
+- **A phone number is never normalised by hand.** `wa.me` takes a full
+  international number and nothing else: digits only, no plus, no leading
+  zero. Every WhatsApp link built from a client's own number goes through
+  `VX.wa()` / `VX.waBtn()` in `portal/common.js`, which resolves what is
+  unambiguous and **refuses the rest** rather than guessing a country. The
+  four control-room buttons used to do `.replace(/^0/, "234")`, which assumes
+  every leading zero is Nigerian; the markets are the US, UK, Canada and
+  Australia, so a UK client's `07723 149573` became `wa.me/2347723149573` - a
+  real Nigerian number, not the client - and an Australian's `0412 345 678`
+  became another one. The payment-link and kickoff buttons carry a client's
+  secure payment link in the prefilled message, so that is a client's link
+  sent to a stranger. Nothing looked wrong because `wa.me` answers 200 for
+  any digits at all and only checks the number in the browser, and because
+  the fixtures in `admin.cjs` happened to hold numbers that were already
+  international. A refusal is shown as the number plus "needs a country
+  code", never as a missing button. `tools/test/whatsapp.cjs` measures the
+  resolver against the way people in all four markets really write their
+  number, and the WhatsApp section of `tools/test/admin.cjs` reads the href
+  that actually shipped on every view - including the payment-link box,
+  which only exists after the form is submitted, so the stub answers a POST
+  differently from a GET to reach it. Ask for the country code in every form
+  field too: a field with no placeholder invites the local format, and
+  `+234…` is the wrong example to show a client in Boston or Perth.
+- `portal/common.js` is loaded by five pages and had **no `?v=` at all**, so
+  a change to a shared helper never reached anyone who had already visited.
+  It has one now. Bump it with the file.
+- Readability is measured in one place. `MEASURE` in `tools/test/measure.cjs`
+  walks up for a real painted colour and composites alpha in order; a
+  hand-rolled ratio in a second test read a `rgba(…,.14)` fill as opaque and
+  scored amber on amber at 1.00:1 - a failure of the test, not the page.
+- Pages generated from `tools/build_site.py` do not get `book.css`, so a
+  class used in a generated form has to exist in `assist.css`. `.opt` lived
+  only in `book.css`, where only `book.html` could see it.
 - Prefix any new state class with its block (`fnl-done`, not `done`). There is a
   site-wide `.done{display:none}` utility, and an unprefixed `done` on the
   street-analogy cards silently hid three of the five. `tools/test/funnel.cjs`

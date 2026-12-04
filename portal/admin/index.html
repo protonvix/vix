@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="stylesheet" href="/portal/portal.css?v=9">
 <link rel="stylesheet" href="/pay/pay.css?v=6">
-<link rel="stylesheet" href="/portal/admin/control.css?v=2">
+<link rel="stylesheet" href="/portal/admin/control.css?v=3">
 </head>
 <body class="admin-page">
 <main class="auth" id="login-view" hidden>
@@ -74,7 +74,7 @@
     <p class="note" style="margin:-6px 0 16px">Send this link to a client after they accept your quote. When they pay with Paystack, their dashboard and projects are created automatically and you get an email.</p>
     <div style="display:grid;gap:12px">
       <div class="row"><label>Client's full name<input name="name" required></label><label>Client's email<input name="email" type="email" required></label></div>
-      <div class="row3"><label>Business name<input name="business"></label><label>WhatsApp number<input name="whatsapp" placeholder="+234…"></label>
+      <div class="row3"><label>Business name<input name="business"></label><label>WhatsApp number<input name="whatsapp" placeholder="+1 415 555 0132" inputmode="tel"></label>
         <label>Currency<select name="currency"><option value="NGN">₦ Naira</option><option value="USD">$ Dollar (only if enabled on Paystack)</option></select></label></div>
       <div class="svc-pick">
         <span class="note">Services and prices (tick each one)</span>
@@ -95,7 +95,7 @@
     <p class="note" style="margin:-6px 0 16px">Do this once their payment has arrived. It creates their dashboard and writes the kickoff email for you.</p>
     <div style="display:grid;gap:12px">
       <div class="row"><label>Full name<input name="name" required></label><label>Email<input name="email" type="email" required></label></div>
-      <div class="row3"><label>Business name<input name="business"></label><label>WhatsApp number<input name="whatsapp" placeholder="+234…"></label>
+      <div class="row3"><label>Business name<input name="business"></label><label>WhatsApp number<input name="whatsapp" placeholder="+1 415 555 0132" inputmode="tel"></label>
         <label>Currency<select name="currency"><option value="NGN">₦ Naira</option><option value="GBP">£ Pound</option><option value="USD">$ Dollar</option></select></label></div>
       <div class="svc-pick">
         <span class="note">Services paid for (tick each one, add the amount paid and the expected finish date)</span>
@@ -110,7 +110,7 @@
   </form>
 </template>
 
-<script src="/portal/common.js"></script>
-<script src="/portal/admin/admin.js?v=20261203c"></script>
+<script src="/portal/common.js?v=20261204"></script>
+<script src="/portal/admin/admin.js?v=20261204"></script>
 </body>
 </html>

@@ -257,6 +257,9 @@ a.vi:hover b{text-decoration:underline;text-underline-offset:3px}
 .alist li{display:flex;gap:12px}.alist i{color:var(--brand);font-size:20px;flex:none;margin-top:3px}
 form.f{display:grid;gap:14px}
 .f label{display:grid;gap:8px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink)}
+/* The quiet half of a field label ("optional, with country code").
+   book.css has its own .opt; this is the one the generated pages use. */
+.f label .opt{color:var(--mute);font-weight:400}
 .f input,.f select,.f textarea{width:100%;padding:13px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:16px;line-height:24px;color:var(--ink);font-weight:400;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--ink);background:var(--s1)}
 .f .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}

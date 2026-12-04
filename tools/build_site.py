@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "34"  # bump to bust caches for assist.css / site.js
+V = "35"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -179,7 +179,7 @@ def brief_form(source, subject, options, heading, sub):
   <div>
     <form class="f" data-brief="{html.escape(source)}" data-subject="{html.escape(subject)}" novalidate>
       <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
-      <div class="two"><label>Business name<input name="business" autocomplete="organization"></label><label>WhatsApp (optional)<input name="whatsapp" type="tel" autocomplete="tel"></label></div>
+      <div class="two"><label>Business name<input name="business" autocomplete="organization"></label><label>WhatsApp <span class="opt">optional, with country code</span><input name="whatsapp" type="tel" autocomplete="tel" placeholder="+1 415 555 0132" inputmode="tel"></label></div>
       <label>What do you need?<select name="service">{opts}</select></label>
       <label>Tell me a little about it<textarea name="message" rows="4" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
@@ -445,7 +445,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
       f'''<form class="f claim rv" id="claim-form" novalidate>
   <div class="claim-head"><div><h3>Tell me about your brand</h3><p class="muted">I'll email your free design. Your details stay private.</p></div><div class="chosen" id="chosen"><span>Style</span><b>Not chosen yet</b></div></div>
   <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
-  <div class="two"><label>Business or brand name<input name="business" autocomplete="organization" required></label><label>WhatsApp number<input name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 or +44"></label></div>
+  <div class="two"><label>Business or brand name<input name="business" autocomplete="organization" required></label><label>WhatsApp number <span class="opt">with country code</span><input name="whatsapp" type="tel" autocomplete="tel" placeholder="+1 415 555 0132" inputmode="tel"></label></div>
   <div class="two"><label>Industry<select name="industry" required><option value="">Choose one…</option><option>Car dealer or car rental</option><option>Real estate</option><option>Restaurant, café or food</option><option>Hotel or shortlet</option><option>Beauty, salon or spa</option><option>Health, clinic or dental</option><option>Fashion or retail</option><option>Events or weddings</option><option>Education or church</option><option>Professional services</option><option>Tech or startup</option><option>Other</option></select></label><label>Current website (if any)<input name="current" type="url" placeholder="https://"></label></div>
   <fieldset class="chips-f"><legend>Pages you'd like designed (up to 4)</legend><div class="chips-row" data-max="4" data-name="pages">{CHIPS}</div></fieldset>
   <label>Brand colours (optional)<input name="colours" placeholder="e.g. Black and gold, or use my logo colours"></label>
@@ -633,7 +633,7 @@ HOME_AUDIT = '''<div class="audit rv" id="contact">
   <div>
     <form class="f" id="audit-form" novalidate>
       <div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Work email<input name="email" type="email" autocomplete="email" required></label></div>
-      <div class="two"><label>Business name<input name="business" autocomplete="organization"></label><label>WhatsApp (optional)<input name="whatsapp" type="tel" autocomplete="tel"></label></div>
+      <div class="two"><label>Business name<input name="business" autocomplete="organization"></label><label>WhatsApp <span class="opt">optional, with country code</span><input name="whatsapp" type="tel" autocomplete="tel" placeholder="+1 415 555 0132" inputmode="tel"></label></div>
       <div class="two">
         <label>You are<select name="setup"><option>Running it on my own</option><option>A small team</option><option>Several staff or vans</option><option>More than one branch or location</option><option>Other</option></select></label>
         <label>Plan you are considering<select name="plan"><option>Not sure yet</option><option>Front Desk</option><option>Customer Bridge</option><option>Company-wide</option><option>One off build or rescue</option></select></label>
