@@ -72,11 +72,48 @@ const PRIVATE_FILES = new Set([
   "i18n/strings.json",
 ]);
 
+/* A filename is a public URL. The allowlist above decides which DIRECTORIES
+   are the website, which is the right question for a directory and the wrong
+   one for a name: media/ is public because the tour film lives there, so
+   media/gohighlevel-explained.mp4 was fetchable at a guessable address for
+   as long as it existed, 4MB of video with the supplier's name in the URL,
+   linked from no page and noticed by nobody. Every main-path page, the
+   chatbot and ten dictionaries are checked for that name; the one place it
+   could still escape was the part of a URL that no test reads.
+
+   So nothing whose PATH carries the name ships, whatever directory it is in,
+   and the build fails rather than quietly dropping it - a file that should
+   not be public is a decision for a person, not something to skip in silence. */
+const FORBIDDEN_IN_PATH = /gohighlevel|highlevel|\bghl\b/i;
+
+/* The deliberate exceptions: the SEO guide cluster, which keeps the name on
+   purpose and keeps ranking for it. They are listed one by one rather than
+   matched by a pattern, so a file added tomorrow cannot inherit the exemption
+   by being named to look like one of them. */
+const SUPPLIER_NAMED_ON_PURPOSE = new Set([
+  "gohighlevel-expert.html",
+  "gohighlevel-virtual-assistant.html",
+  "gohighlevel-pipelines.html",
+  "gohighlevel-workflows.html",
+  "gohighlevel-for-real-estate.html",
+  "gohighlevel-ai-employee.html",
+  "gohighlevel-vs-follow-up-boss.html",
+  "a2p-10dlc-gohighlevel.html",
+  "gohighlevel-uk.html",
+  "gohighlevel-cost.html",
+  "gohighlevel-guides.html",
+  "best-crm-for-real-estate-teams.html",
+]);
+
+const forbiddenPath = rel =>
+  FORBIDDEN_IN_PATH.test(rel) && !SUPPLIER_NAMED_ON_PURPOSE.has(rel);
+
 /* functions/ is deliberately NOT copied. Cloudflare Pages compiles the
    functions directory from the project root; a copy inside dist would be
    served as static JavaScript, which would publish the API source. */
 
 const unknown = [];
+const forbidden = [];
 let files = 0, dirs = 0;
 
 async function count(dir) {
@@ -99,7 +136,9 @@ async function main() {
       if (DIRS.includes(name)) {
         const keep = src => {
           const rel = relative(ROOT, src).split(sep).join("/");
-          return !PRIVATE_SUBDIRS.has(rel) && !PRIVATE_FILES.has(rel);
+          if (forbiddenPath(rel)) forbidden.push(rel);
+          return !PRIVATE_SUBDIRS.has(rel) && !PRIVATE_FILES.has(rel)
+              && !forbiddenPath(rel);
         };
         await cp(join(ROOT, name), join(DIST, name), { recursive: true, filter: keep });
         dirs++;
@@ -112,11 +151,20 @@ async function main() {
 
     if (FILES.has(name) || EXTS.has(extname(name).toLowerCase())) {
       if (KNOWN_PRIVATE.has(name)) continue;   // e.g. a stray wrangler.jsonc
+      if (forbiddenPath(name)) { forbidden.push(name); continue; }
       await cp(join(ROOT, name), join(DIST, name));
       files++;
     } else if (!KNOWN_PRIVATE.has(name)) {
       unknown.push(name);
     }
+  }
+
+  if (forbidden.length) {
+    console.error("publish: these paths name the supplier and were NOT published:");
+    for (const f of forbidden.sort()) console.error("  " + f);
+    console.error("A filename is a public URL. Rename the file or delete it; do not");
+    console.error("widen this check. Nothing has been published.");
+    process.exit(1);
   }
 
   if (!existsSync(join(DIST, "index.html"))) {
