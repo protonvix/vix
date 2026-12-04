@@ -524,6 +524,10 @@ footer .logo span b{color:#fff}
 .prose li+li{margin-top:6px}
 .prose a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .prose a:hover{text-decoration-color:var(--ink)}
+/* A button is not a prose link. Without this, a .btn dropped into a
+   .prose block renders with the body-link underline through its label,
+   which reads as struck through on a filled button. */
+.prose a.btn{text-decoration:none}
 .prose .note{padding:20px 24px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:15px;line-height:24px;color:var(--mute);margin:24px 0}
 .ptable{width:100%;border-collapse:collapse;font-size:15px;line-height:24px;margin:16px 0}
 .ptable th,.ptable td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}

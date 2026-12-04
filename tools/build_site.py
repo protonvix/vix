@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "35"  # bump to bust caches for assist.css / site.js
+V = "36"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -70,9 +70,9 @@ def nav(cur=""):
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#marketing">Demand generation</a>
-    <a href="/#websites">Conversion</a>
-    <a href="/#system">Retention</a>
+    <a href="/#marketing">Getting found</a>
+    <a href="/#websites">Your website</a>
+    <a href="/#system">Keeping customers</a>
     <a href="/#work">See the work</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
   </nav>
@@ -81,11 +81,11 @@ def nav(cur=""):
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#marketing">Demand generation</a>
-  <a href="/#websites">Conversion</a>
-  <a href="/#system">Retention and lifecycle</a>
+  <a href="/#marketing">Getting found</a>
+  <a href="/#websites">Your website</a>
+  <a href="/#system">Keeping customers</a>
   <a href="/#work">See the work</a>
-  <a href="/#leak">Revenue leakage calculator</a>
+  <a href="/#leak">What it is costing you</a>
   <a href="pricing.html">Pricing</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
@@ -102,8 +102,8 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get 
   <div class="wrap">
     <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
-      <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">Full-funnel performance marketing for service businesses: demand generation, conversion rate optimisation and lifecycle retention, run inside your own account. Built by Promise Felix.</p></div>
-      <div><h4>What we do</h4><a href="/#marketing">Demand generation</a><a href="/#websites">Conversion</a><a href="/#system">Retention and lifecycle</a><a href="/#ecosystem">The full stack</a><a href="/#leak">Revenue leakage calculator</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
+      <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">I help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Built and run by Promise Felix, inside your own account.</p></div>
+      <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">The full stack</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
       <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
@@ -321,15 +321,58 @@ page("pricing.html", "Pricing · Vix Assist",
  ]), extra_js='\n<script src="pricing.js?v=2"></script>')
 
 # ---------------------------------------------------------------- About
-page("about.html", "About · Vix Assist",
- "Vix Assist is run by Promise Felix, who builds and runs the customer systems that help real estate brokers, teams and agents win and keep more clients.",
+# The four sentences below are the ones Promise actually hears on a first
+# call, in the caller's own words. They lead the page on purpose: an About
+# page that opens by explaining itself is a page about the wrong person.
+HEARD = [
+  ("ph-snowflake", "&ldquo;Leads go cold on me.&rdquo;",
+   "They enquired at nine at night. You replied the next morning. By then they had already booked the one who answered in four minutes. There was nothing wrong with the lead."),
+  ("ph-coins", "&ldquo;I am paying for ads that go nowhere.&rdquo;",
+   "The ads are usually working. The enquiries are arriving and then dying in an inbox nobody is watching. More budget buys more of exactly the same."),
+  ("ph-clock-user", "&ldquo;I am too busy to follow up.&rdquo;",
+   "You should be busy. You are meant to be doing the work people pay you for. Chasing is the part that should happen without you in the room."),
+  ("ph-ghost", "&ldquo;They ghost me after the quote.&rdquo;",
+   "They never said no. They went quiet. Most of them buy from whoever is still politely in touch three weeks later, and that is almost never the person who sent the quote and waited."),
+]
+
+page("about.html", "About &middot; Vix Assist",
+ "Vix Assist is Promise Felix. I build and run the system that answers every enquiry, chases every quote and keeps every customer, for any business that is tired of losing the ones it already paid for.",
  "about", "\n".join([
-  hero("About", "I'm Promise. I help real estate teams <em>keep the clients they already paid for.</em>",
-       "Vix Assist builds and runs the systems that answer every lead in seconds, follow up until they are ready, and keep past clients coming back with referrals.",
-       BOOK + f'<a class="btn btn-g" href="{LINKEDIN}" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>LinkedIn</a>'),
-  sec('<div class="grid2"><div class="prose rv"><h2>Why this exists</h2><p>Most agents do not have a lead problem. They have a follow up problem. A buyer enquires at night and the first agent to reply wins them. A seller who is six months away gets forgotten. A happy client from two years ago uses someone else, simply because nobody stayed in touch.</p><p>All of that is fixable, but only with a system built properly and looked after every week. That is the job I do, so brokers and agents can focus on showings, negotiations and closings.</p></div>'
-      '<div class="tlist rv"><div class="ti"><i class="ph-fill ph-seal-check" aria-hidden="true"></i><span><b>Fixed price first</b>You know the full cost before any work starts.</span></div><div class="ti"><i class="ph-fill ph-key" aria-hidden="true"></i><span><b>You own everything</b>Your account, data and campaigns stay yours.</span></div><div class="ti"><i class="ph-fill ph-video" aria-hidden="true"></i><span><b>Documented and recorded</b>Every system comes with walkthrough videos and written notes.</span></div><div class="ti"><i class="ph-fill ph-chat-circle-text" aria-hidden="true"></i><span><b>Direct access</b>You talk to the person building your system, on WhatsApp, email or video call.</span></div></div></div>', style="padding-top:0;border-top:0"),
-  sec('<div class="prose rv"><h2>Honest by design</h2><p>Vix Assist is a young business, so you will not find fake reviews or borrowed client logos here. Instead, the work is shown openly on this website, every price is fixed up front, and you can follow every task in your own client dashboard.</p><p>I work remotely with brokers, teams, agents and investors anywhere in the world, across time zones, in English. Email <a href="mailto:support@vixassist.com">support@vixassist.com</a>, message me on <a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp</a>, or <a href="book.html">book a call</a>.</p></div>'),
+  hero("About", "I am Promise. I fix the reason <em>your leads go cold.</em>",
+       "You are probably not short of enquiries. You are short of time to chase them. The call at 7:40pm, the quote they said they would think about, the customer from March who never heard from you again \u2014 I build the system that handles all three without you touching it, and then I run it every week.",
+       BOOK + f'<a class="btn btn-g" href="{LINKEDIN}" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>LinkedIn</a>',
+       "Any business &middot; Your own account &middot; Month to month"),
+
+  sec(head2("What I hear", "You have probably said <em>one of these.</em>",
+      "These four come up on nearly every first call, whatever the business. They are the same problem wearing different clothes: somebody was interested, and nothing happened fast enough.", True)
+    + boxes([(i, t, b) for i, t, b in HEARD], 2)
+    + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>'
+      'None of these is a selling problem, and none of them is your fault. They are all the same gap between somebody raising their hand and somebody answering. That gap is a system, and a system can be built.</p>',
+    "heard", style="padding-top:0;border-top:0"),
+
+  sec('<div class="grid2"><div class="prose rv"><h2>You are hiring one person</h2>'
+      '<p>Not an agency. Not a reseller. Not a junior account manager you get handed to once the sales call is over. The person who writes your follow-up is the person who answers your WhatsApp, and if something breaks on a Sunday you are messaging the man who built it.</p>'
+      '<p>I design and build all of it myself: the website, the follow-up, the booking, the reporting, and the dashboard you watch it from. This website, the client portal behind it and the system running underneath are my own work, start to finish. That is the only portfolio I think is worth showing you, because you are reading it right now.</p>'
+      '<p>What I will not do is guess. Before anything is quoted I look at how your enquiries are actually answered today, and if the problem turns out to be somewhere I cannot help, I will tell you that instead of selling you a plan.</p></div>'
+      '<div class="tlist rv">'
+      '<div class="ti"><i class="ph-fill ph-seal-check" aria-hidden="true"></i><span><b>You know the price before I start</b>Agreed in writing, and that is the price. Anything extra is quoted first.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-key" aria-hidden="true"></i><span><b>It is yours, in your name</b>The account, the data and the campaigns. Walk away whenever you like and it all stays with you.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never message your customers on my own</b>Every message goes out in your name, approved by you first.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-video" aria-hidden="true"></i><span><b>Written down and recorded</b>Walkthrough videos and plain notes, so nothing lives only in my head.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-chat-circle-text" aria-hidden="true"></i><span><b>You talk to me</b>WhatsApp, email or video call. No ticket queue, no account manager in between.</span></div>'
+      '</div></div>', style="padding-top:0;border-top:0"),
+
+  sec('<div class="prose rv"><h2>I am new, and here is why that is good for you</h2>'
+      '<p>Vix Assist is young. You will not find borrowed client logos on this website, or testimonials I wrote myself, or a case study with numbers nobody can check. I would rather be short of proof than be caught inventing it, and if I am willing to make up a review I am willing to make up a report.</p>'
+      '<p>What you get instead is founding client pricing that will not be on offer once the roster is full, a fixed price agreed before any work starts, and the attention of somebody who still has room for you. A bigger agency has more case studies and less time. You find out which of those two you actually wanted the first afternoon you need something changed in a hurry.</p>'
+      '<p>Everything is built in an account in your own name from day one. If this does not work out, you keep every workflow, every contact and every campaign, and you leave with the system working.</p></div>'),
+
+  sec('<div class="prose rv"><h2>Tell me where it is leaking</h2>'
+      '<p>Fifteen minutes, free, and nothing is owed afterwards. I look at how an enquiry gets answered, booked and remembered in your business today, and I send back the three fixes that will keep the most customers soonest. If what you actually need is more enquiries rather than better follow-up, I will say that too.</p>'
+      '<p>Email <a href="mailto:support@vixassist.com">support@vixassist.com</a>, message me on <a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp</a>, or <a href="book.html">book the call</a>. I work remotely, across time zones, in English, with businesses anywhere.</p>'
+      '</div>'
+      f'<div class="cta rv" style="margin-top:8px">{BOOK}'
+      '<a class="btn btn-g" href="https://wa.me/447723149573" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div>'),
  ]))
 
 # ---------------------------------------------------------------- Reviews
@@ -547,7 +590,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
       ("ph-buildings", "Brokerages", "Snapshots and support across agents"), ("ph-house-line", "Investors and wholesalers", "Seller pipelines and texting"),
       ("ph-bank", "Mortgage brokers", "Long nurture and rate watch follow up"), ("ph-key", "Property managers", "Tenant enquiries, reminders and reviews"),
       ("ph-bed", "Short let hosts", "Guest messages, reminders and reviews"), ("ph-handshake", "New construction sales", "Site visit bookings and nurture")]) + "</div>"),
-  sec('<div class="trust"><div>' + head2("Governance", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
+  sec('<div class="trust"><div>' + head2("Your business stays yours", "Your customers, your data, <em>your name on all of it.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your clients on my own</b>Every campaign and message is approved by you before it goes live, in your brand and your voice.</span></div>
@@ -718,7 +761,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 
         <div class="fh-face fh-front">
           <div class="fh2-copy">
-            <span class="eyebrow">Full-funnel performance marketing</span>
+            <span class="eyebrow">Customer systems, built and run for you</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. That is leaked pipeline, and you have already paid the acquisition cost on every one of them.</p>
             <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
@@ -810,26 +853,26 @@ FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">''' + FUNNEL
 </div></section>'''
 
 PILLARS = sec(head2("The model",
-    "Full funnel. <em>In that order.</em>",
-    "Demand generation fills the top. Conversion rate optimisation stops the leak in the middle. Lifecycle and retention grow the bottom. Most businesses buy the first in isolation, which is why their customer acquisition cost climbs every year and never comes back down.", True)
+    "Get found. Get them to act. <em>Then never lose them.</em>",
+    "Three jobs, in that order. Most businesses only ever buy the first one, then wonder why they are paying more every year to stand still. If the enquiries you already get are going cold, buying more of them is the expensive way to fix nothing.", True)
   + '''<div class="eco">
-<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Demand generation</h3><p>Organic search, short-form video, and paid media run against a target cost per acquisition rather than impressions. Plus a retargeting sequence for every visitor who landed and left without converting.</p><a class="ec-more" href="#marketing">The channel mix <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; Conversion</h3><p>Traffic is worthless if the landing experience does not convert. The site is built or rebuilt around conversion rate, with booking, live chat and the customer record wired into the page itself.</p><a class="ec-more" href="#websites">How we lift conversion <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; Retention</h3><p>Lifecycle marketing on your own customer database: every enquiry answered, every booking reminded, every lapsed customer reactivated. This is the cheapest revenue you will ever buy, and almost nobody works it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Demand generation</h3><p>Being there when somebody searches for what you do, in the short videos they already watch, and in ads judged on customers won rather than people reached. Plus a quiet follow-up to everyone who looked at your website and left without getting in touch.</p><a class="ec-more" href="#marketing">The channel mix <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; Conversion</h3><p>Getting people to your website is pointless if they leave again. Yours is built or rebuilt so there is one obvious thing to do on every page, with booking and live chat right there on it instead of a contact form nobody checks.</p><a class="ec-more" href="#websites">How we lift conversion <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; Retention</h3><p>Your own customer list, finally worked: every enquiry answered, every appointment reminded, every customer who has gone quiet brought back. These people already know you and already paid once. It is the cheapest money in your business and almost nobody goes after it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
 </div>''', "what-we-do")
 
 MARKETING = sec(head2("One &middot; Demand generation",
-    "Qualified pipeline, <em>not traffic.</em>",
-    "Channels chosen on cost per acquisition and return on ad spend, not on reach. All of them report into one place, so blended CAC is a number you can actually see.", True) + boxes([
-  ("ph-magnifying-glass", "Local and organic search", "Ranking for the high-intent queries that end in a booking, with the map listing properly optimised and review velocity behind it. The highest-margin channel there is, and the one most businesses leave half-built."),
-  ("ph-video", "Short-form video", "Planned, filmed and published for you. Every comment, DM and share it earns is captured as a lead and routed into the same inbox as every other channel, instead of dying inside an app you do not own."),
-  ("ph-door-open", "Retargeting the non-converter", "The overwhelming majority of first-time visitors leave without converting. They get a genuinely useful follow-up a day later rather than a hard sell. You have already paid to acquire that click \u2014 this is what stops you paying for it twice."),
-  ("ph-target", "Paid media against a CAC target", "Search and social run to a target cost per acquisition and scaled only while return on ad spend holds. Spend, attributed revenue and blended CAC land on the same monthly report as everything else."),
-]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>We will tell you when acquisition is not your constraint. If enquiries already arrive and go dark, buying more of them is the expensive way to stand still: the loss is further down the funnel, and no amount of spend reaches it.</p>', "marketing")
+    "People who are ready to buy, <em>not people who scroll past.</em>",
+    "Every channel is picked on what a customer actually costs you, not on how many people saw it. They all report into one place, so you can finally see which ad, post or search brought the money in \u2014 and which one you have been quietly funding for nothing.", True) + boxes([
+  ("ph-magnifying-glass", "Local and organic search", "Showing up when somebody nearby searches for exactly what you sell, with your map listing done properly and a steady flow of fresh reviews behind it. It costs nothing per customer once it works, and it is the thing most businesses leave half-finished."),
+  ("ph-video", "Short-form video", "Planned, filmed and posted for you. Every comment and message it brings in lands in the same inbox as your calls and emails, instead of being lost inside an app you do not own and cannot export."),
+  ("ph-door-open", "The ones who looked and left", "Almost everyone who finds you the first time leaves without saying a word. A day later they see something genuinely useful from you rather than a hard sell. You already paid to get them there once; this is what stops you paying to get them there again."),
+  ("ph-target", "Ads judged on customers, not clicks", "We agree what one customer is worth to you, and the ads are only pushed harder while they stay under it. What you spent, what came back and what each customer cost are on the same monthly report as everything else, in plain figures."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i>If more enquiries is not what you need, I will say so. When the ones you already get arrive and then go quiet, buying more of them is the expensive way to stand still: the money is being lost after they get in touch, and no advertising budget reaches that.</p>', "marketing")
 
 WEBSITES = sec(head2("Two &middot; Conversion rate optimisation",
-    "Built to convert, <em>not to look right.</em>",
-    "A new site, or a rebuild of the one you have, engineered around conversion rate. It is the only lever that makes every channel above it cheaper at the same time.", True) + boxes([
+    "A website that books people, <em>not one that just sits there.</em>",
+    "If visitors land, look around and leave, the site is costing you every enquiry you paid to send to it. A new one, or a rebuild of yours, built around one thing: the visitor doing something before they close the tab.", True) + boxes([
   ("ph-browser", "One conversion goal per page", "Not a brochure with your logo on it. Every page carries a single primary action, and anything that does not move the visitor toward it comes off the page."),
   ("ph-calendar-plus", "Booking at the point of intent", "No callback, no contact form landing in an inbox nobody checks. They self-serve a genuinely available slot and it writes straight into your calendar, at the moment intent is highest."),
   ("ph-chat-circle-dots", "Live chat with handoff to SMS", "On-site chat that answers immediately, and keeps the thread when they close the tab so the conversation continues by text rather than being abandoned."),
@@ -839,12 +882,12 @@ WEBSITES = sec(head2("Two &middot; Conversion rate optimisation",
 ]), "websites")
 
 SYSTEM = sec(head2("Three &middot; Retention and lifecycle",
-    "Every customer remembered, <em>automatically.</em>",
-    "The lifecycle engine behind the website, built inside your own account. Retained revenue carries no acquisition cost, which is why this is the highest-margin line in the whole model. We build it, run it and optimise it monthly. You own it.", True) + boxes([
-  ("ph-door-open", "The Front Door &middot; speed to lead", "Every call, text, WhatsApp, DM and form in one inbox. Missed calls texted back in seconds, answered outside business hours. Speed to lead is where most enquiries are won or lost, and the cheapest part of the funnel to fix."),
-  ("ph-arrows-clockwise", "The Follow-Through &middot; nurture", "Confirmation, reminders and on-my-way texts to cut no-shows, a post-service check-in, and the review request timed to the moment satisfaction peaks. This is what protects review velocity."),
-  ("ph-heart", "The Memory &middot; reactivation and LTV", "Purchase history and churn signals on every customer. Lapsed segments reactivated with an offer matched to what they actually bought, advocates routed into a referral loop. This is the part that moves lifetime value."),
-]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Five numbers every month: speed to lead, response rate, review velocity, repeat purchase rate and reactivated revenue. Not impressions, not reach, not clicks.</p>', "system")
+    "Nobody slips through, <em>and nobody is forgotten.</em>",
+    "The part that runs quietly behind the website: every enquiry answered in seconds, every quote chased until they reply, every past customer brought back. A customer you keep costs you nothing to win again, which is why this is the cheapest money in the whole business and the part almost nobody does. Built in your own account, run and improved every month, owned by you.", True) + boxes([
+  ("ph-door-open", "The front door &middot; answered in seconds", "Every call, text, WhatsApp, message and form in one inbox. A missed call gets a text back within seconds, including at nine at night and on a Sunday. This is where most enquiries are won or lost, and it is the cheapest thing on this page to fix."),
+  ("ph-arrows-clockwise", "The follow-through &middot; nobody left hanging", "Confirmations, reminders and an on-my-way text so people actually turn up, a check-in once the job is done, and the review asked for at the one moment they are most pleased with you. That is how reviews keep arriving instead of drying up."),
+  ("ph-heart", "The memory &middot; they come back", "What each customer bought and when, and a quiet flag when somebody has been gone too long. They get brought back with an offer that fits what they actually bought, and the ones who love you get asked, at the right moment, who else they know. This is the part that decides what a customer is worth over the years rather than once."),
+]) + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-chart-line-up" aria-hidden="true"></i>Five numbers every month, in plain English: how fast enquiries get answered, how many get a reply at all, how many new reviews came in, how many customers came back, and what the ones you brought back were worth. Not impressions, not reach, not clicks.</p>', "system")
 
 
 
@@ -857,17 +900,17 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   WEBSITES,
   SYSTEM,
   FILM_SECTION,
-  sec(head2("Revenue leakage", "What is the gap <em>costing you?</em>", "Your inputs, not our averages. Model the revenue lost between enquiry and repeat purchase each year.", True) + LEAK, "leak"),
+  sec(head2("The cost of doing nothing", "What is this <em>already costing you?</em>", "Your numbers, not our averages. Put in what you actually get and what a customer is actually worth, and see what walks out of the door in a year.", True) + LEAK, "leak"),
   WORK,
   FLIP_BANNER,
-  '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every message answered. Every customer remembered. Every referral asked for. That is how you grow without buying more customers.</p></div></section>',
-  sec(head2("The stack", "Every customer touchpoint, <em>in one system.</em>", "Deployed in your own account, tested end to end and documented. Take the full stack, or start with the stage of the funnel that is leaking hardest.") + GROUPS, "ecosystem"),
-  sec(head2("Engagement model", "Live in days. <em>Optimised every month after.</em>") + steps([
-    ("Free funnel audit", "You add me as a team user. I map the funnel end to end \u2014 speed to lead, conversion rate, follow-up, retention \u2014 and send back a written diagnosis ranked by revenue impact, cheapest fixes first."),
-    ("Speed to lead in week one", "Missed-call text back, unified inbox and instant response go live first. Nothing further up the funnel pays until the leads you already generate are being answered."),
-    ("Optimise every month", "Nurture, reactivation, review velocity and referral loops are layered in and tested, with a monthly report on what moved and what it returned."),
+  '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every message answered. Every quote chased. Every customer remembered. That is how a business grows without paying for a single new lead.</p></div></section>',
+  sec(head2("Everything included", "Every place a customer reaches you, <em>in one place.</em>", "Set up in your own account, tested properly and written down. Take all of it, or start with the one part that is losing you the most right now.") + GROUPS, "ecosystem"),
+  sec(head2("How we start", "Working in days. <em>Better every month after.</em>") + steps([
+    ("A free look at what is happening now", "You add me as a team member, so you never hand over a password. I follow a real enquiry all the way through \u2014 how fast it gets answered, whether it books, what happens when it goes quiet, whether anyone hears from that customer again \u2014 and send back in writing what is costing you most, with the cheapest fixes first."),
+    ("Nothing goes unanswered, week one", "A text back on every missed call, one inbox for every channel, and an instant reply day or night. This comes first every time, because there is no point sending more people to a business that is not answering the ones it has."),
+    ("Better every month after that", "Then the long follow-up, bringing back customers who went quiet, asking for reviews at the right moment, and turning happy customers into referrals. One report a month, in plain numbers, on what changed and what it brought in."),
   ]), "how"),
-  sec('<div class="trust"><div>' + head2("Governance", "Your customers, your data, <em>your brand.</em>") + '''<div class="tlist">
+  sec('<div class="trust"><div>' + head2("Your business stays yours", "Your customers, your data, <em>your name on all of it.</em>") + '''<div class="tlist">
 <div class="ti rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i><span><b>Team user access only</b>You add me as a staff user with the permissions you choose, and remove me in one click.</span></div>
 <div class="ti rv"><i class="ph-fill ph-file-lock" aria-hidden="true"></i><span><b>NDA before I start</b>For companies and teams, I sign your NDA before touching any customer data.</span></div>
 <div class="ti rv"><i class="ph-fill ph-user-circle-check" aria-hidden="true"></i><span><b>I never contact your customers on my own</b>Every message is approved by you before it goes live, in your brand and your voice.</span></div>
