@@ -87,7 +87,7 @@
 #s2 input,#s2 textarea{width:100%;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);font-size:16px;transition:border-color .25s var(--ease)}
 #s2 input:focus,#s2 textarea:focus{outline:none;border-color:var(--ink);background:var(--s1)}
 #s2 .invalid{border-color:var(--bad)}
-.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .acts.center{justify-content:center}

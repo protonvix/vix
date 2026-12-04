@@ -262,7 +262,7 @@ form.f{display:grid;gap:14px}
 .f .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .f .err{color:var(--bad);font-size:14px;line-height:20px;min-height:20px}
 .f .invalid{border-color:var(--bad)}
-.f .hp{position:absolute;left:-9999px}
+.f .hp{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
 .f .note{font-size:12px;line-height:18px;color:var(--soft)}
 .done{display:none;gap:12px;padding:24px;border-radius:16px;background:var(--tint);border:1px solid rgba(31,90,69,.25)}
 .done.show{display:grid}

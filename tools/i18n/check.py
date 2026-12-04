@@ -12,6 +12,16 @@ ORDER of length. "too." does not become a 150-character sentence. Compare
 the two and a one-line shift lights up, because a shifted pair is a short
 string against a long one.
 
+How long is measured against the LANGUAGE, not against English. A fixed
+factor is an alphabetic assumption: Chinese and Japanese say the same
+sentence in a third of the characters, so every long paragraph in those
+dictionaries tripped the test at once - 38 of them in Chinese, which is
+not a report, it is noise, and a real shift hiding in it would never be
+seen. So the typical ratio for the dictionary is measured first, from the
+dictionary itself, and a pair is only flagged when it is far off ITS OWN
+language. A shift still lights up, because a 4-character source against a
+150-character translation is an outlier in any script.
+
   python3 tools/i18n/check.py          # every dictionary
   python3 tools/i18n/check.py es
 """
@@ -35,16 +45,21 @@ SAME_OK = re.compile(
 def check(lang, strings):
     path = os.path.join(I18N, lang + '.json')
     d = json.load(open(path, encoding='utf-8'))
+    pairs = [(i, en, d[en]) for i, en in enumerate(strings) if en in d]
+
+    # How long a translation runs in THIS language, taken from this
+    # dictionary: the median of every pair long enough to mean anything.
+    # German runs above 1, Chinese well below, and neither is a fault.
+    ratios = sorted(len(tr) / len(en) for _, en, tr in pairs if len(en) >= 12)
+    typical = ratios[len(ratios) // 2] if ratios else 1.0
+
     shift, same = [], []
-    for i, en in enumerate(strings):
-        tr = d.get(en)
-        if tr is None:
-            continue
-        a, b = len(en), len(tr)
-        # A real translation stays within a factor of roughly two either
-        # way. Three is slack for German compounds and Spanish verbosity;
-        # past that the pair is almost always a shift, not a long word.
-        if a >= 4 and (b > a * 3 + 12 or a > b * 3 + 12):
+    for i, en, tr in pairs:
+        a, b = len(en) * typical, len(tr)
+        # Within a factor of three of what this language usually does,
+        # plus 12 characters of slack for short strings. Past that the
+        # pair is almost always a shift, not a long word.
+        if len(en) >= 4 and (b > a * 3 + 12 or a > b * 3 + 12):
             shift.append((i, en, tr))
         elif tr == en and not SAME_OK.match(en):
             same.append((i, en))
@@ -57,8 +72,9 @@ def check(lang, strings):
     if len(same) > 8:
         print('  SAME   ... and %d more' % (len(same) - 8))
 
-    print('%s: %d/%d translated, %d length mismatch(es), %d untranslated'
-          % (lang, len(d), len(strings), len(shift), len(same)))
+    print('%s: %d/%d translated, %d length mismatch(es) (typical %.2fx), '
+          '%d untranslated'
+          % (lang, len(d), len(strings), len(shift), typical, len(same)))
     return len(shift)
 
 
