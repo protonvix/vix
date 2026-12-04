@@ -41,7 +41,8 @@
     ar: { name: "العربية", en: "Arabic" },
     hi: { name: "हिन्दी",       en: "Hindi"  },
     zh: { name: "中文",  en: "Chinese"    },
-    ja: { name: "日本語", en: "Japanese" }
+    ja: { name: "日本語", en: "Japanese" },
+    cs: { name: "Čeština",       en: "Czech"      }
   };
 
   var saved = null;
