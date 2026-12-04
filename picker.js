@@ -27,7 +27,7 @@
     { id: "customer",    icon: "ph-users-three",  name: "Keeping the customers",    desc: "One inbox, booking, reminders, offers and follow-up, in your own account.", href: "/#system" },
     { id: "real-estate", icon: "ph-buildings",    name: "Real estate",              desc: "Buyer and seller leads answered in seconds and booked for a showing.", href: "/real-estate.html" },
     { id: "va",          icon: "ph-user-focus",   name: "A virtual assistant",      desc: "A trained person running the daily work inside your own account.", href: "/va-services.html" },
-    { id: "unsure",      icon: "ph-compass",      name: "Not sure yet",             desc: "Tell me what is going wrong and I'll say what would fix it.", href: "/book.html" }
+    { id: "unsure",      icon: "ph-compass",      name: "Not sure yet",             desc: "Tell us what is going wrong and we will say what would fix it.", href: "/book.html" }
   ];
 
   var el = null, lastFocus = null, chosen = null;
@@ -97,7 +97,7 @@
         '<button class="vxp-x" type="button" data-close aria-label="Close">&times;</button>' +
         '<p class="vxp-eyebrow">One question</p>' +
         '<h2 class="vxp-h">What brought you <em>here today?</em></h2>' +
-        '<p class="vxp-sub">Pick the one that fits and I\'ll take you straight to it.</p>' +
+        '<p class="vxp-sub">Pick the one that fits and we will take you straight to it.</p>' +
         '<div class="vxp-list">' + items + '</div>' +
       '</div>', "What are you looking for?");
 
@@ -117,11 +117,11 @@
     chosen = service;
     var picked = !!service;
     var head = picked
-      ? { h: 'Good choice. <em>Where do I send it?</em>',
+      ? { h: 'Good choice. <em>Where do we send it?</em>',
           sub: 'Leave your details and I\'ll follow up about ' + esc(service.name).toLowerCase() + '. Taking you to that page either way.',
           cta: 'Send and take me there' }
       : { h: 'No problem. <em>What would help?</em>',
-          sub: 'If you tell me what you are after, I\'ll point you at the right thing. Or close this and carry on reading.',
+          sub: 'Tell us what you are after and we will point you at the right thing. Or close this and carry on reading.',
           cta: 'Send it' };
 
     shell(
@@ -142,7 +142,7 @@
           '</div>' +
           '<p class="vxp-fine">Goes straight to Promise. Stored on Cloudflare, emailed through Resend, and nowhere else. No marketing list.</p>' +
         '</form>' +
-      '</div>', picked ? "Your details" : "Tell me what you need");
+      '</div>', picked ? "Your details" : "Tell us what you need");
 
     var form = el.querySelector(".vxp-form");
     form.querySelector('input[name="name"]').focus();
@@ -161,7 +161,7 @@
         d[k] = f ? f.value.trim() : "";
       });
       if (!d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) {
-        err.textContent = "A name and a working email, and I'll do the rest.";
+        err.textContent = "A name and a working email, and we will do the rest.";
         err.hidden = false;
         return;
       }

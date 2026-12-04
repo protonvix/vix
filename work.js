@@ -52,7 +52,7 @@
 
   scenes.workflow = async function (c) {
     c.cap("Building the speed-to-lead workflow");
-    stage.innerHTML = '<div class="wf wfade"><div class="wf-pal"><small>Actions</small></div><div class="wf-can"><div class="wf-top"><span>New lead · Speed to lead</span><span class="pub" id="pub"><i class="ph ph-circle"></i>Draft</span></div><div class="wf-chain" id="chain"></div></div></div>';
+    stage.innerHTML = '<div class="wf wfade"><div class="wf-pal"><small>Actions</small></div><div class="wf-can"><div class="wf-top"><span>New enquiry · Reply in seconds</span><span class="pub" id="pub"><i class="ph ph-circle"></i>Draft</span></div><div class="wf-chain" id="chain"></div></div></div>';
     cursor();
     var pal = stage.querySelector(".wf-pal"), chain = stage.querySelector("#chain");
     var steps = [
