@@ -24,6 +24,20 @@ from collections import OrderedDict
 DIST = os.path.join(os.path.dirname(__file__), '..', '..', 'dist')
 OUT  = os.path.join(os.path.dirname(__file__), '..', '..', 'i18n')
 
+# Legal and contractual pages are NOT translated, for three reasons that all
+# point the same way:
+#   1. A machine translation of a refund policy, a privacy notice or delivery
+#      terms is a liability. The convention everywhere is that the English
+#      version is the authoritative one, and the way to mean that is to only
+#      have an English one.
+#   2. privacy.html and security.html are the two pages that name the supplier
+#      on purpose, because disclosure law requires the sub-processor list.
+#      Translating them would copy that name into ten PUBLIC json files -
+#      which is the exact leak the rest of the site is built to avoid, through
+#      a door nobody was watching.
+#   3. They are a third of the word count and almost none of the persuasion.
+LEGAL = {'privacy', 'security', 'refund', 'delivery', 'payment'}
+
 GUIDES = {
  'gohighlevel-expert','gohighlevel-virtual-assistant','gohighlevel-pipelines',
  'gohighlevel-workflows','gohighlevel-for-real-estate','gohighlevel-ai-employee',
@@ -64,7 +78,7 @@ def strings_in(path):
 
 def main():
     pages = sorted(f for f in os.listdir(DIST) if f.endswith('.html'))
-    main_path = [f for f in pages if f[:-5] not in GUIDES]
+    main_path = [f for f in pages if f[:-5] not in GUIDES and f[:-5] not in LEGAL]
     seen = OrderedDict()
     per_page = {}
     for f in main_path:
@@ -74,7 +88,7 @@ def main():
             seen.setdefault(t, 0)
             seen[t] += 1
 
-    print(f'{len(main_path)} main-path page(s), {len(pages) - len(main_path)} guides skipped\n')
+    print(f'{len(main_path)} page(s) translated, {len(GUIDES)} guide(s) and {len(LEGAL)} legal page(s) left in English\n')
     for f, n in sorted(per_page.items(), key=lambda kv: -kv[1])[:12]:
         print(f'  {n:5d}  {f}')
     words = sum(len(t.split()) for t in seen)

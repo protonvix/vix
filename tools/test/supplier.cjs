@@ -112,5 +112,30 @@ for (const f of scripts) {
 }
 ok(jsBad === 0, jsBad ? `${jsBad} script(s) leak the name` : `${scripts.length} script(s) clean (chatbot.js keyword match allowed)`);
 
+/* The translation dictionaries are published JSON that anyone can fetch, and
+   they are generated, so nobody reads them. They carried the supplier's name
+   before this check existed: privacy.html and security.html name it on
+   purpose for the sub-processor disclosure, the extractor swept every
+   main-path page, and the name would have been copied into ten public files
+   - the exact leak the rest of the site is built to prevent, through a door
+   nobody was watching. extract.py now leaves the legal pages in English,
+   which is right on its own terms as well: a machine-translated privacy
+   notice or refund policy is a liability, and the English version is meant
+   to be the authoritative one. This makes sure it stays that way. */
+console.log('\ntranslation dictionaries');
+const I18N = path.join(DIST, 'i18n');
+let dicts = [], dictBad = 0;
+try { dicts = fs.readdirSync(I18N).filter(f => f.endsWith('.json')); } catch (e) {}
+for (const f of dicts) {
+  const raw = fs.readFileSync(path.join(I18N, f), 'utf8');
+  const hits = raw.match(/gohighlevel|high ?level/gi) || [];
+  if (!hits.length) continue;
+  dictBad++;
+  console.log(`  FAIL  i18n/${f}: ${hits.length} mention(s)`);
+}
+ok(dictBad === 0, dicts.length
+  ? `${dicts.length} dictionar(ies) clean`
+  : 'no dictionaries published yet (nothing to leak)');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
