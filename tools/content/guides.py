@@ -31,7 +31,7 @@ GUIDES = [
 <p>Real estate brokers, teams, agents and investors are the main focus, in the US (realtors) and the UK (estate and letting agents). The same systems also work for home services, clinics, coaches and agencies who want leads answered fast and followed up properly.</p>
 <h2>How it works</h2>
 <ol>
-<li><b>Free audit.</b> I review your current account or lead process and send a written plan.</li>
+<li><b>Free audit.</b> We review your current account or lead process and send a written plan.</li>
 <li><b>Fixed quote.</b> You see the full price before anything starts.</li>
 <li><b>Build and test.</b> Every workflow is tested end to end on desktop and mobile.</li>
 <li><b>Handover.</b> Walkthrough videos, written notes and access you control.</li>
@@ -48,7 +48,7 @@ GUIDES = [
 """,
  "faq": [
   ("How much does it cost to hire a GoHighLevel expert?", "It depends on scope. At Vix Assist a full one-off build or rescue starts from $499, and monthly plans that include ongoing support start at $300 a month. You get a fixed quote before any work starts."),
-  ("Do you work with UK businesses as well as the US?", "Yes. I work remotely with clients in the US, UK and worldwide, across time zones. UK setups use UK numbers and consent-based messaging; US setups include A2P 10DLC registration."),
+  ("Do you work with UK businesses as well as the US?", "Yes. We work remotely with clients in the US, UK and worldwide, across time zones. UK setups use UK numbers and consent-based messaging; US setups include A2P 10DLC registration."),
   ("Do I need to give you my password?", "No. You add me as a user on your GoHighLevel account with the permissions you choose and can remove access at any time."),
   ("Is Vix Assist part of HighLevel?", "No. Vix Assist is an independent service. GoHighLevel is a trademark of HighLevel Inc."),
  ],
@@ -121,7 +121,7 @@ GUIDES = [
 <li>Deals marked lost when they were really "not yet", so follow-up stops.</li>
 <li>Opportunity values left empty, so reporting can't show revenue by source.</li>
 </ul>
-<p>If your pipeline needs a rebuild, I can map it with you and set it up in your account. To start, """ + BOOK + """.</p>
+<p>If your pipeline needs a rebuild, we can map it with you and set it up in your account. To start, """ + BOOK + """.</p>
 """,
  "faq": [
   ("What is a pipeline in GoHighLevel?", "A set of stages (for example New lead, Qualified, Appointment booked, Won) that opportunities move through. It shows where every deal is and can trigger automations when a deal changes stage."),
@@ -198,7 +198,7 @@ GUIDES = [
  "faq": [
   ("Is GoHighLevel good for real estate agents?", "Yes, when it's set up for real estate. It handles speed to lead, booking, nurture, past client marketing and reviews in one place. Out of the box it's generic, so the setup is what makes it work."),
   ("Can GoHighLevel connect to Zillow or Rightmove?", "Portal leads usually arrive by email or through an integration. They can be routed into GoHighLevel so each enquiry triggers an instant reply and lands in the right pipeline. The exact method depends on the portal and your plan."),
-  ("Does GoHighLevel have an IDX website?", "GoHighLevel builds websites and funnels, but property search (IDX in the US) usually comes from a separate provider embedded on the site. I can connect the two so enquiries flow into your pipeline."),
+  ("Does GoHighLevel have an IDX website?", "GoHighLevel builds websites and funnels, but property search (IDX in the US) usually comes from a separate provider embedded on the site. We can connect the two so enquiries flow into your pipeline."),
  ],
  "related": ["speed-to-lead", "gohighlevel-pipelines", "gohighlevel-uk"],
 },
@@ -225,7 +225,7 @@ GUIDES = [
 <li>Booking and rescheduling appointments.</li>
 <li>Answering the same ten questions every business gets every week.</li>
 </ul>
-<h2>The guardrails I set up</h2>
+<h2>The guardrails we set up</h2>
 <ul>
 <li>A clear knowledge base, so the AI answers from your facts, not guesses.</li>
 <li>Topics it must hand to a human (pricing exceptions, legal or financial advice, complaints).</li>
@@ -367,7 +367,7 @@ GUIDES = [
 <li>A website with no privacy policy or no visible opt-in wording.</li>
 <li>Sample messages that don't match the use case or don't include opt-out language.</li>
 </ul>
-<p>This guide is general information, not legal advice. Rules and fees change, so check HighLevel's current documentation. If your registration keeps failing, I can prepare and submit it with you. """ + BOOK + """.</p>
+<p>This guide is general information, not legal advice. Rules and fees change, so check HighLevel's current documentation. If your registration keeps failing, we can prepare and submit it with you. """ + BOOK + """.</p>
 """,
  "faq": [
   ("Do I need A2P 10DLC in GoHighLevel?", "If you send texts to US numbers from a standard 10-digit US number, yes. Unregistered traffic is likely to be filtered or blocked by carriers."),

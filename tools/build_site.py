@@ -187,7 +187,7 @@ def brief_form(source, subject, options, heading, sub):
       <p class="err" role="alert"></p>
       <p class="note">We reply within one working day with a fixed quote. Your details are only used to answer you.</p>
     </form>
-    <div class="done" role="status"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><b>Request received.</b><p class="muted">I'll reply within one working day.</p></div>
+    <div class="done" role="status"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><b>Request received.</b><p class="muted">We'll reply within one working day.</p></div>
   </div>
 </div>'''
 
@@ -527,7 +527,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
   <button class="btn btn-p" type="submit">Claim my free design <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
   <p class="form-status" role="status" aria-live="polite"></p>
 </form>
-<div class="claimed box" id="claimed" hidden><div class="burst" aria-hidden="true"></div><i class="ph-fill ph-check-circle" aria-hidden="true" style="font-size:40px;color:var(--brand)"></i><h3 style="margin-top:12px">You're in.</h3><p id="claimed-text">Your request is in. I'll email you within one business day to confirm, and your free design will be ready in 5 to 7 business days.</p><a class="btn btn-g" href="/" style="margin-top:16px">Back to the website</a></div>''', "claim"),
+<div class="claimed box" id="claimed" hidden><div class="burst" aria-hidden="true"></div><i class="ph-fill ph-check-circle" aria-hidden="true" style="font-size:40px;color:var(--brand)"></i><h3 style="margin-top:12px">You're in.</h3><p id="claimed-text">Your request is in. We'll email you within one business day to confirm, and your free design will be ready in 5 to 7 business days.</p><a class="btn btn-g" href="/" style="margin-top:16px">Back to the website</a></div>''', "claim"),
   sec(head2("Questions", "Offer <em>questions.</em>", center=True) + faq([
     ("Is the design really free?", "Yes. Your homepage and up to 3 key pages, for desktop and mobile, at no cost. No card and no commitment."),
     ("What do I pay for?", "Only if you decide to go live. Building the working website, connecting your domain and hosting is a separate fixed quote you approve first."),
