@@ -138,9 +138,26 @@
     b.addEventListener("click", function () { var s = $("form[data-brief] select[name=service]"); if (!s) return; var k = b.dataset.pick.toLowerCase(); Array.prototype.some.call(s.options, function (o) { if (o.text.toLowerCase() === k) { s.value = o.value; return true; } }); });
   });
 
-  /* split headlines into masked words */
+  /* Split headlines into masked words.
+   *
+   * This turns one text node into one span per word, which is what makes
+   * the mask animation possible - and it is also why the translator cannot
+   * see a headline. The walker in i18n.js finds "help", "real", "estate"
+   * instead of the sentence those words came from, so no dictionary key
+   * ever matches and every headline on the page stays in English. The body
+   * text still translated, so the page cleared the 80% coverage gate and
+   * shipped half in each language. That is worse than not translating at
+   * all, and no screenshot of one language would show it.
+   *
+   * So the element remembers the markup it had before it was split, and
+   * the splitter is published on window for i18n.js to re-run. One copy of
+   * the logic, used by both, rather than a second copy in the translator
+   * to drift out of step with this one.
+   */
+  var splitEls = [];
   function split(el) {
     if (el.dataset.split === "done") return;
+    if (!el.__vxHTML) { el.__vxHTML = el.innerHTML; splitEls.push(el); }
     var i = 0;
     (function walk(node) {
       Array.prototype.slice.call(node.childNodes).forEach(function (n) {
@@ -160,6 +177,68 @@
     el.dataset.split = "done";
     el.classList.add("split");
   }
+
+  /* Re-render a split headline from the markup it started with, passing
+     each original text node through tr(). Keeps .in, so a headline that
+     has already been revealed does not animate again. */
+  function resplit(el, tr) {
+    if (!el.__vxHTML) return false;
+    el.innerHTML = el.__vxHTML;
+    if (tr) {
+      (function walk(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            var t = n.nodeValue.trim();
+            if (t) n.nodeValue = n.nodeValue.replace(t, tr(t));
+          } else if (n.nodeType === 1) walk(n);
+        });
+      })(el);
+    }
+    el.dataset.split = "";
+    el.classList.remove("split");
+    split(el);
+    return true;
+  }
+
+  /* The translator needs two things from here: the English a headline
+     started as, so coverage is measured against the real string set, and a
+     way to put the translation back through the same splitter. */
+  /* A page can have more than one splitter: site.js cuts the headlines and
+     assist.js cuts the home-page tagline. Assigning window.__vxSplit from
+     each one means the last to load silently replaces the first, which is
+     exactly what happened - the tagline translated and every headline on
+     the home page stayed English. So it is a registry, created by whichever
+     splitter loads first, and each one adds itself. */
+  var vxSplit = (window.__vxSplit = window.__vxSplit || (function () {
+    var parts = [];
+    return {
+      register: function (p) { parts.push(p); },
+      sources: function () {
+        var out = [];
+        parts.forEach(function (p) { out = out.concat(p.sources()); });
+        return out;
+      },
+      retranslate: function (tr) { parts.forEach(function (p) { p.retranslate(tr); }); }
+    };
+  })());
+  vxSplit.register({
+    sources: function () {
+      var out = [];
+      splitEls.forEach(function (el) {
+        var d = document.createElement("div");
+        d.innerHTML = el.__vxHTML || "";
+        var w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+        for (var n = w.nextNode(); n; n = w.nextNode()) {
+          var t = n.nodeValue.trim();
+          if (t) out.push(t);
+        }
+      });
+      return out;
+    },
+    retranslate: function (tr) {
+      splitEls.slice().forEach(function (el) { resplit(el, tr); });
+    }
+  });
   var heads = $$(".hero h1, .page-h1, .h2, .fcta h2, .cta-band h2, .prose h2, [data-split]").filter(function (el) { return !el.closest(".no-split"); });
   var paras = $$(".hero .sub, .page-hero .lead, .head .lead, [data-fade]");
   var blocks = $$(".rv");

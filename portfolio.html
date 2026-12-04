@@ -513,10 +513,47 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   }, { passive: true });
   requestAnimationFrame(sweep);
 
-  // Tagline: words light up one by one as they cross the trigger line
+  // Tagline: words light up one by one as they cross the trigger line.
+  // This page has its own splitter, so it needs its own __vxSplit contract:
+  // one span per word matches no dictionary key, and without this the
+  // tagline is the one line on the page that stays in English.
   var tag = document.getElementById("tagline");
-  tag.innerHTML = tag.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + "</span>"; }).join(" ");
-  var words = tag.querySelectorAll(".w");
+  var tagEn = tag.textContent.trim();
+  function cutTagline(text) {
+    tag.innerHTML = text.split(/\s+/).map(function (w) {
+      return '<span class="w">' + w + "</span>";
+    }).join(" ");
+    return tag.querySelectorAll(".w");
+  }
+  var words = cutTagline(tagEn);
+  tag.classList.add("split");
+  /* A page can have more than one splitter: site.js cuts the headlines and
+     assist.js cuts the home-page tagline. Assigning window.__vxSplit from
+     each one means the last to load silently replaces the first, which is
+     exactly what happened - the tagline translated and every headline on
+     the home page stayed English. So it is a registry, created by whichever
+     splitter loads first, and each one adds itself. */
+  var vxSplit = (window.__vxSplit = window.__vxSplit || (function () {
+    var parts = [];
+    return {
+      register: function (p) { parts.push(p); },
+      sources: function () {
+        var out = [];
+        parts.forEach(function (p) { out = out.concat(p.sources()); });
+        return out;
+      },
+      retranslate: function (tr) { parts.forEach(function (p) { p.retranslate(tr); }); }
+    };
+  })());
+  vxSplit.register({
+    sources: function () { return [tagEn]; },
+    retranslate: function (tr) {
+      var revealed = tag.querySelector(".w.on") !== null;
+      cutTagline(tr(tagEn)).forEach(function (w) {
+        if (revealed) w.classList.add("on");
+      });
+    }
+  });
   if (reduce) { words.forEach(function (w) { w.classList.add("on"); }); }
   else {
     var wo = new IntersectionObserver(function (entries) {
@@ -535,6 +572,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--text)}
   ["top", "work", "concepts", "process", "skills", "contact"].forEach(function (id) { so.observe(document.getElementById(id)); });
 })();
 </script>
+<script src="i18n.js?v=32" defer></script>
 <script src="/book-widget.js?v=1" defer></script>
 </body>
 </html>

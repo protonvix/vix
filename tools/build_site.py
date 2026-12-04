@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "30"  # bump to bust caches for assist.css / site.js
+V = "32"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -491,7 +491,7 @@ window.VX_CONSOLE = {
   toasts: [["Lead revival campaign live", "1,240 old leads re-engaged"], ["Open house sign ins synced", "48 contacts tagged and nurtured"], ["A2P 10DLC approved", "US texting is live"], ["Agent round robin on", "Leads shared across 6 agents"], ["Just listed campaign sent", "Past clients and sphere notified"]]
 };
 </script>
-<script src="assist.js?v=9"></script>'''
+<script src="assist.js?v=11"></script>'''
 
 JOURNEY = [
   ("0:00", "ph-lightning", "A Zillow lead comes in at 9:47pm", "The lead lands in the system, tagged by source and assigned to the right agent."),
@@ -895,5 +895,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=9"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=4" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=3" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=4" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())

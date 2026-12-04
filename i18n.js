@@ -73,7 +73,12 @@
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (skip[n.parentNode.nodeName]) return NodeFilter.FILTER_REJECT;
-        if (n.parentNode.closest && n.parentNode.closest("[translate=no], .vx-no-translate"))
+        /* .split is skipped because its text has been shredded into one
+           span per word by site.js. Those fragments match no dictionary
+           key and must not be counted as coverage or swapped one word at
+           a time; the headline is handled whole, through __vxSplit. */
+        if (n.parentNode.closest &&
+            n.parentNode.closest("[translate=no], .vx-no-translate, .split"))
           return NodeFilter.FILTER_REJECT;
         return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }
@@ -84,6 +89,8 @@
   }
 
   var ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  var SKIP_SEL = "script, style, code, pre, textarea, noscript, "
+               + "[translate=no], .vx-no-translate, .split";
 
   /* How much of THIS page a dictionary covers. Measured on the page in front
      of the visitor, not on the site as a whole: a dictionary can be complete
@@ -103,6 +110,15 @@
       var t = n.nodeValue.trim();
       if (t.length > 1 && /[A-Za-z]{2}/.test(t)) out.push(t);
     });
+    /* Headlines come from the markup they had before the splitter ran, so
+       coverage is measured against the sentence a dictionary can actually
+       hold rather than the words it was cut into. Leaving them out would
+       flatter every dictionary: the hardest, most visible strings on the
+       page would not be counted at all. */
+    var S = window.__vxSplit;
+    if (S) S.sources().forEach(function (t) {
+      if (t.length > 1 && /[A-Za-z]{2}/.test(t)) out.push(t);
+    });
     return out;
   }
   function coverage(d) {
@@ -114,6 +130,9 @@
   }
 
   function apply(d) {
+    applying = true;
+    var S = window.__vxSplit;
+    if (S) S.retranslate(function (t) { return d[t] || t; });
     walkText(function (n) {
       var t = n.nodeValue.trim();
       var hit = d[t];
@@ -129,6 +148,70 @@
     html.setAttribute("lang", lang);
     if (RTL[lang]) html.setAttribute("dir", "rtl"); else html.removeAttribute("dir");
     document.body.classList.add("vx-translated");
+    applying = false;
+    watch(d);
+  }
+
+  /* Everything above translates the page as it stands. Plenty of this site
+     is written later: the calendar renders when its fetch returns, the chat
+     appends each message, the review list arrives over the network. All of
+     that lands after the dictionary has been applied and stays in English -
+     on the booking page the calendar's own status line was the last English
+     text left, which is the worst place on the site to leave it.
+     So the dictionary keeps watching. Only added nodes are examined, never
+     character data, because this function edits character data itself and
+     would otherwise retranslate its own output forever. */
+  var applying = false;
+
+  function watch(d) {
+    if (!window.MutationObserver) return;
+    var queue = [], timer = null;
+    var flush = function () {
+      timer = null;
+      var nodes = queue; queue = [];
+      applying = true;
+      nodes.forEach(function (root) {
+        if (!root.parentNode && root !== document.body) return;
+        if (root.nodeType === 3) {
+          var p = root.parentNode;
+          if (!p || (p.closest && p.closest(SKIP_SEL))) return;
+          var t = root.nodeValue.trim();
+          if (t && d[t]) root.nodeValue = root.nodeValue.replace(t, d[t]);
+          return;
+        }
+        if (root.nodeType !== 1) return;
+        if (root.closest && root.closest(SKIP_SEL)) return;
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var list = [], n;
+        while ((n = w.nextNode())) list.push(n);
+        list.forEach(function (tn) {
+          var p = tn.parentNode;
+          if (!p || (p.closest && p.closest(SKIP_SEL))) return;
+          var t = tn.nodeValue.trim();
+          if (t && d[t]) tn.nodeValue = tn.nodeValue.replace(t, d[t]);
+        });
+        ATTRS.forEach(function (a) {
+          var els = root.matches && root.matches("[" + a + "]") ? [root] : [];
+          els = els.concat(Array.prototype.slice.call(
+            root.querySelectorAll ? root.querySelectorAll("[" + a + "]") : []));
+          els.forEach(function (el) {
+            var v = el.getAttribute(a), hit = v && d[v.trim()];
+            if (hit) el.setAttribute(a, hit);
+          });
+        });
+      });
+      applying = false;
+    };
+    new MutationObserver(function (recs) {
+      if (applying) return;
+      var any = false;
+      recs.forEach(function (r) {
+        Array.prototype.forEach.call(r.addedNodes, function (n) {
+          queue.push(n); any = true;
+        });
+      });
+      if (any && !timer) timer = setTimeout(flush, 0);
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   function load(code, cb) {

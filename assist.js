@@ -5,11 +5,50 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- tagline: words light up one by one ---------- */
+  /* One span per word matches no dictionary key, so without the __vxSplit
+     contract below this tagline is the one block on the home page that
+     stays in English while everything around it translates. site.js and
+     portfolio.html publish the same two functions for the same reason. */
   var tag = $("#tagline");
   if (tag) {
-    var words = tag.textContent.trim().split(/\s+/);
-    tag.innerHTML = words.map(function (w) { return '<span class="w">' + w + "</span>"; }).join(" ");
-    var ws = tag.querySelectorAll(".w");
+    var tagEn = tag.textContent.trim();
+    var cut = function (text) {
+      tag.innerHTML = text.trim().split(/\s+/).map(function (w) {
+        return '<span class="w">' + w + "</span>";
+      }).join(" ");
+      return tag.querySelectorAll(".w");
+    };
+    var ws = cut(tagEn);
+    tag.classList.add("split");
+  /* A page can have more than one splitter: site.js cuts the headlines and
+     assist.js cuts the home-page tagline. Assigning window.__vxSplit from
+     each one means the last to load silently replaces the first, which is
+     exactly what happened - the tagline translated and every headline on
+     the home page stayed English. So it is a registry, created by whichever
+     splitter loads first, and each one adds itself. */
+  var vxSplit = (window.__vxSplit = window.__vxSplit || (function () {
+    var parts = [];
+    return {
+      register: function (p) { parts.push(p); },
+      sources: function () {
+        var out = [];
+        parts.forEach(function (p) { out = out.concat(p.sources()); });
+        return out;
+      },
+      retranslate: function (tr) { parts.forEach(function (p) { p.retranslate(tr); }); }
+    };
+  })());
+    vxSplit.register({
+      sources: function () { return [tagEn]; },
+      retranslate: function (tr) {
+        var lit = tag.querySelectorAll(".w.on").length;
+        ws = cut(tr(tagEn));
+        /* Re-light whatever the scroll position had already lit, so
+           applying a dictionary never darkens a tagline mid-page. */
+        for (var i = 0; i < ws.length && i < lit; i++) ws[i].classList.add("on");
+        if (lit >= ws.length) ws.forEach(function (w) { w.classList.add("on"); });
+      }
+    });
     if (reduce) ws.forEach(function (w) { w.classList.add("on"); });
     else {
       var ticking = false;
