@@ -199,6 +199,26 @@ The short version:
   prices the job first, and it only ever writes strings that are missing -
   so a hand-corrected translation is never overwritten and a copy change
   costs cents, not a re-run.
+- **The site speaks as the team, not as one man.** Vix Assist is presented as
+  a team led by its Chief Executive, **Promise Felix Onome**, named in full on
+  the About page, in both photo captions, in the footer, in the email
+  signatures and in the chatbot brief. The supplier's own voice is "we"
+  everywhere. The VISITOR's voice is not: "Claim my free design", "Do I have
+  to appear on camera?", "Show me what I am missing" and every form button are
+  the customer speaking, and rewriting those produces nonsense. A voice change
+  is never only the About page - the footer ships on all 16 pages, and an
+  About page saying "we" above a footer saying "I help businesses" reads as
+  one man pretending to be a team.
+- **Authority without a history that is not true.** The About page makes no
+  claim about how long the company has existed, how many clients it has or
+  what it achieved for them. The same rule that bans a fake review bans a fake
+  founding year: a buyer who checks is lost twice over. Authority comes
+  instead from showing exactly where the money leaks, exactly how the system
+  is built, and the six standards in `STANDARDS` that are offered in writing -
+  which is what a serious buyer is actually testing for, and which survives
+  being checked. "Bigger budgets, properly governed" answers the large-budget
+  question the same way: written scope, named owner, staging, approval, one
+  monthly number, everything in the client's own account.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get

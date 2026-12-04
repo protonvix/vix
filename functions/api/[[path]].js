@@ -1106,7 +1106,7 @@ async function adminMail(env, req, origin) {
 
   const html = '<div style="font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f">' +
     escH(text).replace(/\n/g, "<br>") +
-    '<p style="margin-top:22px;color:#6e6e73">Promise Felix · Vix Assist</p></div>';
+    '<p style="margin-top:22px;color:#6e6e73">Promise Felix Onome · Vix Assist</p></div>';
 
   const r = await sendClientEmail(env, { to, name: to.split("@")[0], subject, html, text });
 
@@ -1160,10 +1160,10 @@ function messageEmail({ name, text, link, project, subject }) {
 <tr><td style="padding:26px 28px;color:#3a4152;font-size:15px;line-height:1.65">
 <p style="margin:0 0 14px">Hi ${escH(first)},</p>${paras}
 ${link ? `<p style="margin:22px 0 6px"><a href="${escH(link)}" style="display:inline-block;background:#111113;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px">${project ? "Reply in your dashboard" : "Open your client dashboard"}</a></p>` : ""}
-<p style="margin:22px 0 0">Best regards,<br><b>Promise Felix</b><br>Vix Assist</p></td></tr>
+<p style="margin:22px 0 0">Best regards,<br><b>Promise Felix Onome</b><br>Vix Assist</p></td></tr>
 <tr><td style="padding:16px 28px;background:#f8f9fc;color:#7c849c;font-size:12px">You can reply to this email directly${link ? " or message us from your dashboard" : ""}. WhatsApp: +44 7723 149573</td></tr>
 </table></td></tr></table></body></html>`;
-  const plain = `Hi ${first},\n\n${text}\n\n${link ? (project ? "Reply in your dashboard: " : "Your client dashboard: ") + link + "\n\n" : ""}Best regards,\nPromise Felix\nVix Assist\nWhatsApp: +44 7723 149573`;
+  const plain = `Hi ${first},\n\n${text}\n\n${link ? (project ? "Reply in your dashboard: " : "Your client dashboard: ") + link + "\n\n" : ""}Best regards,\nPromise Felix Onome\nVix Assist\nWhatsApp: +44 7723 149573`;
   return { subject, html, text: plain };
 }
 function fmtMoney(n, c) { return ({ NGN: "₦", USD: "$", GBP: "£", EUR: "€" }[c] || c + " ") + Number(n).toLocaleString("en-GB", { maximumFractionDigits: 2 }); }
@@ -1196,10 +1196,10 @@ ${invite ? '<div style="font-size:12px;color:#7c849c;margin-top:12px">This perso
 <p style="margin:0 0 6px;font-weight:700;color:#0b1020">What happens next</p>
 <ol style="margin:0 0 18px;padding-left:20px"><li>We'll contact you within one business day with your next steps.</li><li>You'll see each stage of your project on your dashboard.</li><li>Your deliveries will appear there as soon as they're ready.</li></ol>
 <p style="margin:0">Questions? Just reply to this email or message us on WhatsApp: <a href="https://wa.me/447723149573" style="color:#5b4bff">+44 7723 149573</a>.</p>
-<p style="margin:18px 0 0">Welcome aboard,<br><b>Promise Felix</b><br>Vix Assist</p></td></tr>
+<p style="margin:18px 0 0">Welcome aboard,<br><b>Promise Felix Onome</b><br>Vix Assist</p></td></tr>
 <tr><td style="padding:16px 28px;background:#f8f9fd;color:#9aa1b5;font-size:12px;line-height:1.5">Vix Assist · <a href="${escH(origin)}" style="color:#9aa1b5">${escH(origin.replace("https://", ""))}</a> · <a href="${escH(origin)}/refund.html" style="color:#9aa1b5">Refund policy</a></td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `Hi ${first},\n\nPayment confirmed. Thank you! Your project has officially started.\n\n${services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + fmtMoney(s.amount, currency)).join("\n")}\nTotal paid: ${fmtMoney(total, currency)}\nPaid by ${method} · ${date}${reference ? " · Ref " + reference : ""}\n\n${cta}:\n${link}\n${invite ? "(This personal link works once and lasts 14 days. After that, log in at " + loginUrl + ")\n" : ""}\nWe'll contact you within one business day with your next steps.\n\nWelcome aboard,\nPromise Felix\nVix Assist\nWhatsApp: +44 7723 149573`;
+  const text = `Hi ${first},\n\nPayment confirmed. Thank you! Your project has officially started.\n\n${services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + fmtMoney(s.amount, currency)).join("\n")}\nTotal paid: ${fmtMoney(total, currency)}\nPaid by ${method} · ${date}${reference ? " · Ref " + reference : ""}\n\n${cta}:\n${link}\n${invite ? "(This personal link works once and lasts 14 days. After that, log in at " + loginUrl + ")\n" : ""}\nWe'll contact you within one business day with your next steps.\n\nWelcome aboard,\nPromise Felix Onome\nVix Assist\nWhatsApp: +44 7723 149573`;
   return { subject, html, text };
 }
 async function emailPaidClient(env, q, r, origin, method, reference) {
@@ -1382,9 +1382,9 @@ async function bookCreate(env, req, origin) {
   const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111;max-width:560px">' +
     "<p>Hi " + escH(bk.name.split(" ")[0]) + ",</p><p>Your free strategy call is booked.</p>" +
     '<p style="background:#E5EFE9;border-radius:10px;padding:14px 16px"><b>' + escH(theirWhen) + "</b> (" + escH(bk.tz) + ")<br>" + s.length + " minutes on " + PLAT + "<br>" +
-    (link ? '<a href="' + escH(link) + '" style="color:#1F5A45;font-weight:bold">Join the call: ' + escH(link) + "</a>" : "I'll send your " + PLAT + " link before the call.") + "</p>" +
+    (link ? '<a href="' + escH(link) + '" style="color:#1F5A45;font-weight:bold">Join the call: ' + escH(link) + "</a>" : "We'll send your " + PLAT + " link before the call.") + "</p>" +
     '<p><a href="' + escH(gcal) + '" style="color:#1F5A45">Add it to Google Calendar</a></p>' +
-    "<p>After our call I'll send you a link to set up your own client dashboard, where you'll follow every step of the work.</p><p>If you'd like to get ahead, reply with the one thing about how customers reach you that frustrates you most. I'll look at it before we talk.</p>" +
+    "<p>After our call we'll send you a link to set up your own client dashboard, where you'll follow every step of the work.</p><p>If you'd like to get ahead, reply with the one thing about how customers reach you that frustrates you most. We'll look at it before we talk.</p>" +
     '<p>Need to move the time? Reply to this email or message me on <a href="https://wa.me/' + OWNER_WA.replace(/\D/g, "") + '">WhatsApp</a>. You can also find me on <a href="' + LINKEDIN + '">LinkedIn</a>.</p><p>Talk soon,<br>Promise<br>Vix Assist</p></div>';
   const [mail, wa, cmail] = await Promise.all([
     sendEmail(env, { subject: "📅 Strategy call booked: " + (bk.business || bk.name) + " · " + ownerWhen, text: ownerText + "\n\nAll calls are listed in your admin portal: " + origin + "/portal/admin/", replyTo: bk.email }),
@@ -1508,7 +1508,7 @@ const CHAT_MODEL = "claude-opus-5-5";
 const CHAT_KNOWLEDGE = `You are the website assistant for Vix Assist (vixassist.com), chatting with visitors in a small chat window on the website.
 
 ABOUT VIX ASSIST
-- Vix Assist does three things, in this order: (1) MARKETING, bringing customers in: being found in search, short video planned and posted, paid ads only where the numbers justify them, and a follow-up email to website visitors who looked and left without doing anything; (2) WEBSITES, built new or rebuilt, designed to turn a visit into a booking, with booking and chat wired into the page; (3) THE CUSTOMER SYSTEM, which keeps the customers once they are won. It is for any business that has customers calling, messaging and booking: home services, clinics and salons, property management, auto repair, gyms, agencies and professional services. Real estate is one of the industries served and has its own page (vixassist.com/real-estate). Run by Promise Felix. Works remotely with clients worldwide (US, Canada, UK, Australia and elsewhere), across time zones, in English.
+- Vix Assist does three things, in this order: (1) MARKETING, bringing customers in: being found in search, short video planned and posted, paid ads only where the numbers justify them, and a follow-up email to website visitors who looked and left without doing anything; (2) WEBSITES, built new or rebuilt, designed to turn a visit into a booking, with booking and chat wired into the page; (3) THE CUSTOMER SYSTEM, which keeps the customers once they are won. It is for any business that has customers calling, messaging and booking: home services, clinics and salons, property management, auto repair, gyms, agencies and professional services. Real estate is one of the industries served and has its own page (vixassist.com/real-estate). Vix Assist is a team, led by its Chief Executive, Promise Felix Onome, who is on every first call. Works remotely with clients worldwide (US, Canada, UK, Australia and elsewhere), across time zones, in English.
 - What the systems do: answer every call and message in seconds from one inbox, text back missed calls, let customers book themselves in with reminders both ways, chase quotes until they answer, give customers their own account to rebook and earn loyalty points, send newsletters and campaigns, win back customers who have gone quiet, and ask for reviews and referrals at the right moment.
 - What we build, in five groups. THE FRONT DOOR: one inbox for calls, texts, WhatsApp, Instagram, Facebook, web chat and forms; missed call text back in seconds; after-hours AI answering; two-way texting. BOOKING: online booking page and widget; reminders for the customer and for the team; team calendars and routing; no-show rebooking and waitlist fill; deposits and payment links. THEIR OWN ACCOUNT: a self-service portal to see past jobs, invoices and rebook; loyalty points that earn a free service; memberships and plans; gift cards and vouchers; a referral programme. STAYING IN TOUCH: newsletters; campaigns and segments; service and renewal reminders; birthdays and anniversaries; win-back campaigns; review requests with a private feedback question first. UNDER THE BONNET: one customer record with the whole history; reporting on reply time, repeat rate and customers brought back; texting compliance; automations; and a specialist who keeps it running. Also: what each customer buys, how often and when they go quiet, which decides who gets which newsletter and which offer; coupons, bonuses and free extras set to the business's own rules and measured on what they bring back; and telling customers the things the business does that they never find out about (the guarantee, the extra service, the quiet advantage). Also CRM choice and migration (for example from Follow Up Boss); A2P 10DLC registration for US texting and consent-based setups for the UK; ongoing support; conversion-focused websites (30 templates at design.vixassist.com).
 

@@ -81,7 +81,7 @@ GUIDES = [
 """,
  "faq": [
   ("What is a GoHighLevel virtual assistant?", "A remote specialist who manages your GoHighLevel (HighLevel) account day to day: keeping pipelines up to date, checking automations, managing calendars, updating templates and reporting on results."),
-  ("Can a GoHighLevel assistant talk to my leads?", "Only if you want them to. By default every message goes out in your name using the templates you approve. I never contact your clients on my own."),
+  ("Can a GoHighLevel assistant talk to my leads?", "Only if you want them to. By default every message goes out in your name using the templates you approve. We never contact your clients on our own."),
   ("How many hours do I need?", "Most solo agents need a few hours a week; teams and brokerages need more. The free audit shows what your account actually needs."),
  ],
  "related": ["gohighlevel-workflows", "gohighlevel-pipelines", "gohighlevel-expert"],
@@ -137,7 +137,7 @@ GUIDES = [
  "desc": "The GoHighLevel (HighLevel) workflows that make the biggest difference: speed to lead, missed call text back, appointment reminders, no-show recovery, nurture and reviews.",
  "eyebrow": "GoHighLevel workflows",
  "h1": "The GoHighLevel workflows <em>worth building first.</em>",
- "lead": "GoHighLevel's workflow builder can automate almost anything, which is exactly why people get lost in it. These are the automations that pay for themselves first, in roughly the order I build them.",
+ "lead": "GoHighLevel's workflow builder can automate almost anything, which is exactly why people get lost in it. These are the automations that pay for themselves first, in roughly the order we build them.",
  "body": """
 <h2>1. Speed to lead</h2>
 <p>Trigger: form submitted, lead from a portal or ad, or new contact created. Action: a personal-sounding text and email within seconds, an internal alert, and a task to call. This is the single biggest win for most businesses. See <a href="speed-to-lead">speed to lead</a>.</p>
@@ -483,7 +483,7 @@ GUIDES += [
 <li>Follow local rules: A2P 10DLC and consent in the US, PECR and UK GDPR in the UK.</li>
 </ul>
 <h2>Automating it in GoHighLevel</h2>
-<p>Every step above can run as a GoHighLevel workflow, with tasks for the calls only a person should make. See <a href="gohighlevel-workflows">GoHighLevel workflows</a>, or """ + BOOK + """ and I'll build it for your team.</p>
+<p>Every step above can run as a GoHighLevel workflow, with tasks for the calls only a person should make. See <a href="gohighlevel-workflows">GoHighLevel workflows</a>, or """ + BOOK + """ and we'll build it for your team.</p>
 """,
  "faq": [
   ("How many times should you follow up with a real estate lead?", "Far more than most agents do. Several touches in the first week, then useful contact every few weeks for months. Many leads only become active long after their first enquiry."),
@@ -569,7 +569,7 @@ GUIDES += [
 </ul>
 <h2>Automating Zillow follow-up with GoHighLevel</h2>
 <p>Zillow leads can be routed into GoHighLevel (usually by email parsing or an integration), so each one triggers an instant personal text, a call task and a booking link, then a nurture sequence if they're not ready. If you use Follow Up Boss for routing, GoHighLevel can run alongside it. Zillow's own programs, rules and integrations change, so check what applies to your account.</p>
-<p>See the <a href="real-estate-lead-follow-up">real estate lead follow-up guide</a>, or """ + BOOK + """ and I'll look at your Zillow funnel with you.</p>
+<p>See the <a href="real-estate-lead-follow-up">real estate lead follow-up guide</a>, or """ + BOOK + """ and we'll look at your Zillow funnel with you.</p>
 """,
  "faq": [
   ("Why are my Zillow leads not converting?", "Usually slow replies, a generic first message, or follow-up that stops after a few days. Many Zillow leads are early in their search and convert months later with consistent, helpful contact."),
