@@ -40,7 +40,14 @@ lines = json.load(open(SCRIPT, encoding="utf-8"))
 timings = []
 start = 0.0
 
-OWN_EXTS = (".wav", ".m4a", ".mp3", ".ogg", ".aac", ".opus", ".flac", ".webm")
+# Audio first, then the video containers. Promise records by talking to a
+# camera, so what lands here is usually a .mp4 or a .mov off a phone, not an
+# audio file at all. ffmpeg lifts the audio track out of a video exactly the
+# same way it converts an .m4a, so the only thing that was ever missing was
+# the extension being on this list - a recording that existed and was simply
+# not looked for is the worst way to lose one.
+OWN_EXTS = (".wav", ".m4a", ".mp3", ".ogg", ".aac", ".opus", ".flac", ".webm",
+            ".mp4", ".mov", ".m4v", ".3gp", ".mkv", ".avi")
 
 
 def own_recording(line_id):
@@ -59,7 +66,11 @@ def own_recording(line_id):
             return src
         if os.path.exists(wav) and os.path.getmtime(wav) >= os.path.getmtime(src):
             return wav                      # already converted, and still current
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src,
+        # -vn drops the picture explicitly. ffmpeg already ignores a video
+        # stream when the target is a .wav, so this is not fixing a failure -
+        # it is saying out loud that a video input is expected here, and it
+        # stops the encoder doing any work on frames nobody wants.
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vn",
                         "-ac", "1", "-ar", "22050", wav], check=True)
         print("  converted %s -> %s" % (os.path.basename(src), os.path.basename(wav)))
         return wav
