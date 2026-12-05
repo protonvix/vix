@@ -7,32 +7,37 @@
  {
   "id": "pillars",
   "at": "#what-we-do",
-  "text": "So we do three things, in this order. Bring customers in. Build the place they land. Keep them once they're yours. Most only pay for the first, which is why it never pays off."
+  "text": "There are three places a business leaks. Nobody knows you're there. They look, and they leave. They go quiet, and nobody notices. Most owners only pay to fix the first, which is why it never pays off."
  },
  {
   "id": "marketing",
   "at": "#marketing",
-  "text": "First, bringing them in. Being found where people actually search. Short video planned and posted for you. And a follow up for every visitor who left without doing anything."
+  "text": "First, nobody knows you're there. So we get you found where people actually search, plan and post the short video for you, and follow up with every visitor who left without doing anything."
  },
  {
   "id": "websites",
   "at": "#websites",
-  "text": "Second, the website. New, or a rebuild of what you have, built to turn a visit into a booking rather than just to look right."
+  "text": "Second, they look and they leave. A new site, or a rebuild of the one you have, built to turn a visit into a booking rather than just to look right."
  },
  {
   "id": "rebrand",
   "at": "#system",
-  "text": "And here's what most people miss. We can rebuild the site you already have as the front door to your whole customer system. Same brand, same pages. Only now every enquiry, booking and payment lands in one customer record, instead of an inbox nobody owns."
+  "text": "Third, they go quiet and nobody notices. And here's what most people miss. We can rebuild the site you already have as the front door to your whole customer system. Same brand, same pages, but now every enquiry, booking and payment lands in one customer record, instead of an inbox nobody owns."
  },
  {
   "id": "system",
   "at": "#how-it-works",
-  "text": "That system is what keeps them. Every call, text and message in one inbox. Missed calls texted back in seconds."
+  "text": "That system is what keeps them. Every call, text and message in one inbox. Missed calls texted back in seconds, day or night."
  },
  {
   "id": "leak",
   "at": "#leak",
-  "text": "Not sure what the gaps are costing you? Put your own figures in and see what they may be leaving on the table every year."
+  "text": "Not sure what those gaps are costing you? Put your own figures in and see what they may be leaving on the table every year."
+ },
+ {
+  "id": "hesitate",
+  "at": "#hesitate",
+  "text": "No time? Paid an agency once and got a report? Those are the four reasons this never gets fixed, answered here. Everything is built in your own account, month to month, and the report is five numbers that decide whether we earned it."
  },
  {
   "id": "work",
@@ -42,11 +47,11 @@
  {
   "id": "pricing",
   "at": "#pricing",
-  "text": "Plans start at three hundred dollars a month, no long contract, and every plan begins with a free audit. The account is always in your name."
+  "text": "Plans start at three hundred dollars a month, no long contract, and every plan begins with a free look at where you're losing customers. The account is always in your name."
  },
  {
   "id": "outro",
   "at": "top",
-  "text": "So book your free fifteen minute audit, and we'll find the one gap that's costing you most."
+  "text": "So book your free fifteen minutes, and we'll find the one gap that's costing you most."
  }
 ]

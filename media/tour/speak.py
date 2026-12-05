@@ -17,10 +17,15 @@ Then:
 
     python3 media/tour/speak.py /path/to/en_US-ryan-high.onnx
 
-Promise's own recordings take precedence: a <id>.own.wav in media/tour/vo/ is
-used as it is and never overwritten.
+Promise's own recordings take precedence: an <id>.own.<ext> in media/tour/vo/
+is used as it is and never overwritten. Any format a phone produces works -
+.m4a from a voice memo, .mp3, .wav, .ogg, .aac - because requiring a .wav
+meant converting eleven files by hand before the pipeline would look at them,
+which is the kind of small obstacle that stops a thing getting done at all.
+Anything that is not already a wav is converted once into <id>.own.wav and
+the original is left alone.
 """
-import json, os, sys
+import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))   # the repo root
@@ -35,11 +40,37 @@ lines = json.load(open(SCRIPT, encoding="utf-8"))
 timings = []
 start = 0.0
 
+OWN_EXTS = (".wav", ".m4a", ".mp3", ".ogg", ".aac", ".opus", ".flac", ".webm")
+
+
+def own_recording(line_id):
+    """The path to Promise's own take for this line, as a wav, or None.
+
+    A phone writes .m4a and the rest of the pipeline wants a wav, so anything
+    that is not one is converted here, once, into <id>.own.wav. The original
+    is never touched or deleted: it is the master, and a conversion that goes
+    wrong should cost a re-run, not a recording."""
+    wav = os.path.join(OUT, line_id + ".own.wav")
+    for ext in OWN_EXTS:
+        src = os.path.join(OUT, line_id + ".own" + ext)
+        if not os.path.exists(src):
+            continue
+        if ext == ".wav":
+            return src
+        if os.path.exists(wav) and os.path.getmtime(wav) >= os.path.getmtime(src):
+            return wav                      # already converted, and still current
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src,
+                        "-ac", "1", "-ar", "22050", wav], check=True)
+        print("  converted %s -> %s" % (os.path.basename(src), os.path.basename(wav)))
+        return wav
+    return None
+
+
 print("%-10s %8s %8s  %s" % ("line", "length", "pace", ""))
 for item in lines:
     wav = os.path.join(OUT, item["id"] + ".wav")
-    own = os.path.join(OUT, item["id"] + ".own.wav")
-    if os.path.exists(own):
+    own = own_recording(item["id"])
+    if own:
         # Promise recorded this one himself; never overwrite it.
         wav = own
         dur = duration(wav)
