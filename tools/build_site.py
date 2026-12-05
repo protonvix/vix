@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "39"  # bump to bust caches for assist.css / site.js
+V = "40"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -876,6 +876,93 @@ PILLARS = sec(head2("Three places it leaks",
 <article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; They go quiet, and nobody notices</h3><p>Your own customer list, finally worked: every enquiry answered, every appointment reminded, every customer who has gone quiet brought back. These people already know you and already paid once. It is the cheapest money in your business and almost nobody goes after it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
 </div>''', "what-we-do")
 
+# ---------------------------------------------------------------------------
+# The six explainers. Below the three pillars, one service at a time, each one
+# led by the PROBLEM in the owner's company rather than the thing we sell.
+#
+# Every entry is the same shape on purpose: the moment it happens, what it is
+# costing, what changes. An owner should recognise their own Tuesday in the
+# first line and only then find out there is a service attached to it. The
+# full narration lives in media/explainers/SCRIPTS.md and the film for each
+# one drops into media/explainers/<id>.mp4 - until it does, the written
+# version IS the content, which is why the copy below stands on its own and
+# does not say "watch the video to find out".
+# ---------------------------------------------------------------------------
+EXPLAINERS = [
+  ("found", "ph-magnifying-glass", "One &middot; Getting found",
+   "Nobody knows you are there",
+   "Somebody three miles from you types what you do into their phone, and finds three other names before yours. They are not comparing you and choosing them. They never saw you.",
+   "That search was not somebody browsing. That was a person with the problem, today, with the money. Count how many happen near you in a week, and put down what one job is worth. That sum is running whether or not anybody is watching it.",
+   "Your map listing filled in properly. Pages built around the words people actually type, not the words the trade uses for itself. Reviews arriving steadily, because twelve recent ones win the tap over two from last year. Then the enquiry lands somewhere that is being watched, with the answer already on its way.",
+   "/#marketing"),
+
+  ("website", "ph-browser", "Two &middot; Your website",
+   "They look, and they leave",
+   "They found you, came to your website, and were gone in eight seconds. You will never know they were there. They were not unconvinced \u2014 they could not work out quickly enough whether you do the thing they need.",
+   "This one you have already paid for. Every visitor who leaves without asking you anything was bought with your time, your advertising, or the years you spent building a name. The traffic is not the problem. Those eight seconds are.",
+   "Built, or rebuilt, around one question: what is this page for? One line saying what you do and who for. One obvious thing to do next on every screen. Proof next to the claim it supports. Fast on a phone on a bad signal. And the enquiry goes into your system and gets answered, instead of emailing an inbox nobody opens on a Saturday.",
+   "web-design.html"),
+
+  ("system", "ph-heart", "Three &middot; Keeping customers",
+   "They go quiet, and nobody notices",
+   "Twenty to eight on a Tuesday. Your phone rings while you are under a sink, or driving, or eating. It stops. Nobody leaves a message and nobody complains. They call the next name on the list.",
+   "Then the quote you sent on Thursday that neither of you has mentioned since. They did not choose somebody else; they got busy, exactly like you did. Count the missed calls in a normal week and the quotes nobody chased. That is money you already earned and did not collect.",
+   "One inbox for every call, text, message and form, with the whole history attached to the name. A text back on every missed call, in your words, in seconds, at any hour \u2014 usually live in week one and usually the thing that pays for the rest. Every quote chased on a schedule until you get a yes or a no. Then reviews asked for at the right moment, and the customers you already served brought back before they forget you.",
+   "pricing.html"),
+
+  ("va", "ph-user-focus", "Four &middot; Executive virtual assistance",
+   "The week you never get back",
+   "It is half past nine at night and you are doing admin. Not because it is urgent, but because it is the first moment today that nobody needed you for something else.",
+   "Shade in the real week \u2014 email, chasing, the diary, paperwork, the live chat \u2014 and look at the thin strip left over. That strip is the work only you can do. Put a price on an hour of your attention and multiply it by the shaded part. You pay it twice: once for the admin, and again for the work you did not do.",
+   "The inbox sorted and drafted so you read decisions rather than noise. The diary booked across time zones, reminders and reschedules handled. Messages answered in your tone. Invoices followed up politely until they are paid. Research, proposals and documents ready to send. All of it visible in your own dashboard, with a short report each Friday.",
+   "va-services.html"),
+
+  ("tiktok", "ph-tiktok-logo", "Five &middot; TikTok marketing",
+   "Seen by the right people",
+   "Every person you want as a customer spends part of the day scrolling, and something stops them four or five times. Your competitors are already there, and to somebody who has heard of neither of you, the one that posts looks like the one that is busy.",
+   "Busy is what people choose. The reason it does not work when owners try it themselves is not that you cannot make a video \u2014 it is that it takes consistency over weeks and you have a business to run. Four posts in January and nothing in February reaches nobody, and the time still went.",
+   "What your buyers actually watch, which openings hold them in your market, and a calendar built from that. Scripts, hooks, captions and cuts. Four uploads a week at the times your audience is on \u2014 and you do not have to be on camera. Comments and messages answered daily, because that is where a viewer becomes a conversation. Enquiries into the same system as everything else.",
+   "tiktok.html"),
+
+  ("property", "ph-house-line", "Six &middot; Real estate",
+   "The lead you lost at 9pm",
+   "Somebody stood outside one of your listings at ten past nine last night and asked about it. You replied at ten the next morning. In those thirteen hours they enquired on four other properties, and one of those agents answered in five minutes.",
+   "And that is one enquiry. Yours arrive across portals, your own site, social, the board outside and the phone \u2014 five letterboxes on five different walls, and a day already full of viewings. Put your own numbers on it: how many enquiries a month, how many answered inside five minutes, what one completed sale earns you.",
+   "Every enquiry, from every source, in one place and answered immediately \u2014 day, night, Sunday \u2014 with viewing times offered straight away. Every lead on a track you can see, so nobody stalls quietly. The ones who looked eight months ago kept on the list, because they are still moving house eventually. And past clients reminded at the right moment, which turns one sale into the next two.",
+   "real-estate.html"),
+]
+
+def explainer(x):
+    """One row. The film is rendered ONLY if the file is actually on disk.
+
+    A <video> with no source is not a neutral placeholder: Chrome paints a
+    black box with a dead scrubber and a play button that does nothing, which
+    reads as a broken page rather than an unfinished one. Six of those down
+    the home page would be worse than no section at all.
+
+    So until media/explainers/<id>.mp4 exists the row is the writing, set
+    wider and centred, which is a finished thing in its own right. Drop the
+    film in and rebuild, and the row becomes two columns on its own."""
+    xid, icon, eyebrow, title, moment, cost, fix, href = x
+    has_film = os.path.exists(os.path.join(ROOT, "media", "explainers", f"{xid}.mp4"))
+    film = (f'''<div class="xp-film"><video id="xpv-{xid}" preload="none" playsinline controls poster="media/explainers/{xid}.jpg" aria-label="{title}"><source src="media/explainers/{xid}.mp4" type="video/mp4"></video></div>'''
+            if has_film else "")
+    return f'''<article class="xp{"" if has_film else " xp-solo"} rv" id="xp-{xid}" data-xp="{xid}">
+{film}
+<div class="xp-copy"><span class="eyebrow"><i class="ph {icon}" aria-hidden="true"></i>{eyebrow}</span>
+<h3>{title}</h3>
+<p class="xp-moment">{moment}</p>
+<p class="xp-cost"><b>What it is costing you.</b> {cost}</p>
+<p class="xp-fix"><b>What changes.</b> {fix}</p>
+<a class="btn btn-g btn-sm" href="{href}">Show me this one <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+</article>'''
+
+EXPLAINER_SEC = sec(head2("Every service, one at a time",
+    "Six problems. <em>Not six products.</em>",
+    "Each one starts where it actually happens in your week, what it is quietly costing, and what changes. Play them straight through, or jump to the one that is yours.", True)
+  + '<div class="xpl">' + "".join(explainer(x) for x in EXPLAINERS) + '</div>', "explainers")
+
+
 MARKETING = sec(head2("One &middot; Nobody knows you are there <span class='trade'>getting found</span>",
     "People who are ready to buy, <em>not people who scroll past.</em>",
     "Every channel is picked on what a customer actually costs you, not on how many people saw it. They all report into one place, so you can finally see which ad, post or search brought the money in \u2014 and which one you have been quietly funding for nothing.", True) + boxes([
@@ -911,6 +998,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
  "home", "\n".join([
   FLIP_HERO,
   PILLARS,
+  EXPLAINER_SEC,
   MARKETING,
   WEBSITES,
   SYSTEM,

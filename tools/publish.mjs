@@ -72,6 +72,18 @@ const PRIVATE_FILES = new Set([
   "i18n/strings.json",
 ]);
 
+/* Working files by SHAPE, anywhere inside a published directory. Naming them
+   one by one is the wrong move and this is why: media/ is published whole, so
+   media/explainers/SCRIPTS.md - the narration and scene directions for the six
+   explainer films, an internal working document - became a public URL the
+   moment it was written, and the publisher counted it as one more media file
+   without comment. Nobody would have thought to add it to the list above,
+   because nobody thinks of a notes file as part of the website.
+   So the rule is the shape, not the name: no document, script or working file
+   ships from inside a published directory, whatever it is called and whoever
+   adds it tomorrow. */
+const WORKING_EXT = /\.(md|py|sh|bash|zsh|mjs|cjs|log|bak|orig|swp|tmp|psd|ai|sketch|fig)$/i;
+
 /* A filename is a public URL. The allowlist above decides which DIRECTORIES
    are the website, which is the right question for a directory and the wrong
    one for a name: media/ is public because the tour film lives there, so
@@ -138,6 +150,7 @@ async function main() {
           const rel = relative(ROOT, src).split(sep).join("/");
           if (forbiddenPath(rel)) forbidden.push(rel);
           return !PRIVATE_SUBDIRS.has(rel) && !PRIVATE_FILES.has(rel)
+              && !WORKING_EXT.test(rel)
               && !forbiddenPath(rel);
         };
         await cp(join(ROOT, name), join(DIST, name), { recursive: true, filter: keep });
