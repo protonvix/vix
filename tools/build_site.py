@@ -962,5 +962,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=5" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())
