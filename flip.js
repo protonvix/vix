@@ -79,39 +79,4 @@
     }
   });
 
-  /* ---------- the banner ---------- */
-  var fb = document.querySelector(".fb");
-  if (fb) {
-    var fbFront = fb.querySelector(".fb-front"),
-        fbBack = fb.querySelector(".fb-back"),
-        video = fb.querySelector("video");
-    var flipped = false, touched = false;
-
-    function setFb(state) {
-      if (flipped === state) return;
-      flipped = state;
-      fb.classList.toggle("on", state);
-      fbFront.setAttribute("aria-hidden", String(state));
-      fbBack.setAttribute("aria-hidden", String(!state));
-      /* never leave the video talking to an empty room */
-      if (!state && video && !video.paused) { try { video.pause(); } catch (e) {} }
-    }
-
-    Array.prototype.forEach.call(fb.querySelectorAll("[data-turn]"), function (b) {
-      b.addEventListener("click", function () { touched = true; setFb(!flipped); });
-    });
-
-    /* turns over by itself the first time the visitor scrolls to it */
-    if ("IntersectionObserver" in window) {
-      var seen = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting || touched) return;
-          touched = true;
-          seen.disconnect();
-          setTimeout(function () { if (!flipped) setFb(true); }, 1100);
-        });
-      }, { threshold: 0.45 });
-      seen.observe(fb);
-    }
-  }
 })();

@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "38"  # bump to bust caches for assist.css / site.js
+V = "39"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -76,7 +76,7 @@ def nav(cur=""):
     <a href="/#work">See the work</a>
     <a href="pricing.html"{c("pricing")}>Pricing</a>
   </nav>
-  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book a strategy call</a>
+  <a class="btn btn-p btn-sm nav-cta" href="book.html">Find my lost sales</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span><span></span></button>
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
@@ -93,14 +93,14 @@ def nav(cur=""):
   <a class="sub" href="{DESIGN}/" target="_blank" rel="noopener">Websites</a>
   <a class="sub" href="book.html?account=1">Create an account</a>
   <a class="sub" href="portal/">Client login</a>
-  <a class="btn btn-p" href="book.html">Book a strategy call</a>
+  <a class="btn btn-p" href="book.html">Find my lost sales</a>
 </div>
 '''
 
-def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get a free funnel audit", "/#audit")):
+def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Show me where I am losing customers", "/#audit")):
     return f'''<footer>
   <div class="wrap">
-    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
+    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">We help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Led by Promise Felix Onome, inside your own account.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">Everything included</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
@@ -164,7 +164,7 @@ def quote_plans(plans, link="#enquire"):
     cards = []
     for name, sub, items, hot in plans:
         lis = "".join(f'<li><i class="ph-fill ph-check-circle"></i>{x}</li>' for x in items)
-        cards.append(f'<div class="plan{" hot" if hot else ""} rv"><span class="tg">{name}</span><h3>{sub}</h3><div class="price" style="font-size:40px;line-height:44px">Custom quote</div><ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="{link}" data-pick="{html.escape(name)}">Ask for a quote</a></div>')
+        cards.append(f'<div class="plan{" hot" if hot else ""} rv"><span class="tg">{name}</span><h3>{sub}</h3><div class="price" style="font-size:40px;line-height:44px">Custom quote</div><ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="{link}" data-pick="{html.escape(name)}">Get my fixed price</a></div>')
     return '<div class="plans">' + "".join(cards) + "</div>"
 
 def brief_form(source, subject, options, heading, sub):
@@ -174,7 +174,7 @@ def brief_form(source, subject, options, heading, sub):
     <span class="eyebrow">Get a quote</span>
     <h2 class="h2">{heading}</h2>
     <p class="lead" style="margin-top:16px">{sub}</p>
-    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book a call on Zoom or Google Meet</a><a class="btn btn-g btn-sm" href="https://wa.me/{WA}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
+    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book my free 15 minutes</a><a class="btn btn-g btn-sm" href="https://wa.me/{WA}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
   </div>
   <div>
     <form class="f" data-brief="{html.escape(source)}" data-subject="{html.escape(subject)}" novalidate>
@@ -183,7 +183,7 @@ def brief_form(source, subject, options, heading, sub):
       <label>What do you need?<select name="service">{opts}</select></label>
       <label>Tell us a little about it<textarea name="message" rows="4" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
-      <button class="btn btn-p" type="submit">Send my request <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn btn-p" type="submit">Get my price <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p class="err" role="alert"></p>
       <p class="note">We reply within one working day with a fixed quote. Your details are only used to answer you.</p>
     </form>
@@ -192,10 +192,10 @@ def brief_form(source, subject, options, heading, sub):
 </div>'''
 
 def cta_band(h, sub="", btns=None):
-    btns = btns or '<a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+    btns = btns or '<a class="btn btn-p" href="book.html">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
     return f'<div class="cta-band rv"><div><h2>{h}</h2>{f"<p style=margin-top:12px>{sub}</p>" if sub else ""}</div><div class="talk-row">{btns}</div></div>'
 
-BOOK = '<a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+BOOK = '<a class="btn btn-p" href="book.html">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
 
 # ---------------------------------------------------------------- VA services
 page("va-services.html", "Virtual Assistant Services · Vix Assist",
@@ -229,7 +229,7 @@ page("tiktok.html", "TikTok Marketing · Vix Assist",
  "tiktok", "\n".join([
   hero("TikTok marketing", "TikTok content that brings <em>customers, not just views.</em>",
        "Four planned videos a week, posted and managed for you, with every enquiry routed into your pipeline so views turn into bookings.",
-       '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book a call</a>'),
+       '<a class="btn btn-p" href="#enquire">Get videos that bring me customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book my free 15 minutes</a>'),
   sec(boxes([
     ("ph-lightbulb", "Niche and trend research", "What your buyers watch, which hooks work in your market, and a calendar built from it."),
     ("ph-video-camera", "Scripts and editing", "Hooks, captions, B roll and sounds. You film, or we plan the shoot for you."),
@@ -250,7 +250,7 @@ page("tiktok.html", "TikTok Marketing · Vix Assist",
     ("How do TikTok leads reach me?", "Enquiries go into your pipeline with an instant reply, so no message sits unanswered."),
   ])),
   sec(brief_form("TikTok page", "TikTok marketing enquiry", ["Growth management", "Editing only", "Growth and ads", "Not sure yet"], "Tell us about <em>your account.</em>", "Share your niche and goals. We'll come back with a plan and a fixed monthly quote.")),
- ]), foot=footer("Turn your views into <em>booked customers.</em>", ("Ask for a quote", "#enquire")))
+ ]), foot=footer("Turn your views into <em>booked customers.</em>", ("Get videos that bring me customers", "#enquire")))
 
 # ---------------------------------------------------------------- Web design
 page("web-design.html", "Website Design · Vix Assist",
@@ -258,7 +258,7 @@ page("web-design.html", "Website Design · Vix Assist",
  "web", "\n".join([
   hero("Website design", "Websites that make your business <em>look established.</em>",
        "New websites, redesigns and fixes, built fast and mobile first, and connected to your customer system so every enquiry gets an answer.",
-       '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="free-design.html">Free design offer</a>'),
+       '<a class="btn btn-p" href="#enquire">Get a site that brings me customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="free-design.html">Free design offer</a>'),
   sec(boxes([
     ("ph-paint-brush", "New website or redesign", "A custom design around your brand, with copy written to turn visitors into enquiries."),
     ("ph-wrench", "Fixes and speed", "Broken pages, forms and layouts fixed on custom code, WordPress, Shopify, Wix or Webflow."),
@@ -278,7 +278,7 @@ page("web-design.html", "Website Design · Vix Assist",
     ("Discovery and quote", "A short call or form, then a fixed quote."), ("Design", "You review the homepage design before anything is built."),
     ("Build and test", "Built, tested on every screen size, and connected to your tools."), ("Launch and support", "Domain connected, live, and supported after launch.")], 1)) + "</div>"),
   sec(brief_form("Web design page", "Website enquiry", ["Starter website", "Business growth", "Brand and ecommerce", "Website redesign", "Website fix", "A landing page or funnel", "Not sure yet"], "Tell us about <em>your website.</em>", "Share what you need and a link to your current site if you have one. We'll reply with a fixed quote.")),
- ]), foot=footer("A website your brand is <em>proud of.</em>", ("Ask for a quote", "#enquire")))
+ ]), foot=footer("A website your brand is <em>proud of.</em>", ("Get a site that brings me customers", "#enquire")))
 
 # ---------------------------------------------------------------- Pricing
 PKG = []
@@ -292,9 +292,9 @@ for key, name, sub, usd, items, hot in [
 <ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="pay/?p={key}">Pay and start</a><a class="tlink" style="align-self:center;font-size:14px" href="book.html">or book a free call first</a></div>''')
 
 MONTHLY = '''<div class="plans">
-<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Front Desk">Start with a free audit</a></div>
-<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Customer Bridge">Start with a free audit</a></div>
-<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Company-wide">Start with a free audit</a></div>
+<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Front Desk">Find my lost sales first</a></div>
+<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Customer Bridge">Find my lost sales first</a></div>
+<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Company-wide">Find my lost sales first</a></div>
 </div>'''
 
 page("pricing.html", "Pricing · Vix Assist",
@@ -312,7 +312,7 @@ page("pricing.html", "Pricing · Vix Assist",
       f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired into your system</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
       f'<a class="ex rv" href="{DESIGN}/" target="_blank" rel="noopener"><span><b>E-commerce and home service websites</b><span>30 templates to start from</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a></div>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
-    ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. My prices cover building, running and improving the system on top of it."),
+    ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. Our prices cover building, running and improving the system on top of it."),
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
     ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
@@ -502,7 +502,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
     <div class="cta" data-live><a class="btn btn-p" href="#claim">Claim my free design <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#styles">See the styles</a></div>
   </div>
 </section>
-<section id="ended" hidden><div class="wrap">{cta_band("This offer has ended.", "You can still get a website designed with a fixed quote.", '<a class="btn btn-p" href="web-design.html">Website design</a>')}</div></section>''',
+<section id="ended" hidden><div class="wrap">{cta_band("This offer has ended.", "You can still get a website designed with a fixed quote.", '<a class="btn btn-p" href="web-design.html">Get a site that brings me customers</a>')}</div></section>''',
   '<div data-live>',
   sec(boxes([
     ("ph-devices", "Homepage and up to 3 pages", "Designed for desktop and mobile, around your business and customers."),
@@ -535,7 +535,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
     ("Who owns the design?", 'You can keep and share your preview. Full rights transfer when you launch the website with us. See the <a href="payment.html">payment</a> and <a href="refund.html">refund</a> policies.'),
   ])),
   '</div>',
- ]), extra_js='\n<script src="offer.js?v=3" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim it", "#claim")))
+ ]), extra_js='\n<script src="offer.js?v=4" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim my free design", "#claim")))
 
 # ---------------------------------------------------------------- Real estate
 RE_CONSOLE = '''<div class="c3d"><div class="console" id="console" aria-label="Example real estate pipeline being managed" role="img">
@@ -584,7 +584,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
       <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · Customer systems for real estate</span></span>
       <h1 id="h1">Every buyer and seller lead answered in seconds. <em>Booked for a showing.</em></h1>
       <p class="sub">We build and run the system behind your team: instant replies to Zillow and portal leads, booked showings, follow up that never stops, and reviews after every closing. You and your agents just show up and sell.</p>
-      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book a free strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
+      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Show me the leads I am losing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
       <div class="proofline"><span><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Team access, never your password</span><span><i class="ph-fill ph-file-lock" aria-hidden="true"></i>NDA on request</span><span><i class="ph-fill ph-clock" aria-hidden="true"></i>US, Canada and Australia hours</span></div>
     </div>
     {RE_CONSOLE}
@@ -643,7 +643,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
     ("How fast can this be live?", "Speed to lead and showing reminders are usually live within the first week. Nurture, revival and reporting follow in the first month."),
   ])),
   sec(brief_form("Real estate page", "Real estate account audit request", ["Solo agent", "Real estate team", "Brokerage", "Investor or wholesaler", "Mortgage broker", "Property manager", "Other"], "Get a free real estate <em>account audit.</em>", "Tell us about your team and lead sources. We'll review how leads are handled today and send a written plan with the first fixes that will bring in more showings.")),
- ]), extra_js=RE_DATA, foot=footer("Never lose another lead <em>to a faster agent.</em>", ("Get a free audit", "#enquire")))
+ ]), extra_js=RE_DATA, foot=footer("Never lose another lead <em>to a faster agent.</em>", ("Show me the leads I am losing", "#enquire")))
 
 # ---------------------------------------------------------------- Homepage (real estate growth)
 WORK = open(os.path.join(ROOT, "tools", "content", "work_section.html"), encoding="utf-8").read()
@@ -676,7 +676,7 @@ HOME_AUDIT = '''<div class="audit rv" id="contact">
       <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>The three fixes that will keep the most customers, fastest</li>
       <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>A clear plan and price, with no obligation</li>
     </ul>
-    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book a call on Zoom or Google Meet</a><a class="btn btn-g btn-sm" href="''' + LINKEDIN + '''" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>Message us on LinkedIn</a></div></div>
+    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book my free 15 minutes</a><a class="btn btn-g btn-sm" href="''' + LINKEDIN + '''" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>Message us on LinkedIn</a></div></div>
   </div>
   <div>
     <form class="f" id="audit-form" novalidate>
@@ -688,7 +688,7 @@ HOME_AUDIT = '''<div class="audit rv" id="contact">
       </div>
       <label>What should we look at first?<textarea name="message" rows="4" placeholder="For example: calls go to voicemail after 5pm, quotes never get chased, nobody has heard from last year's customers" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
-      <button class="btn btn-p" type="submit">Get my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn btn-p" type="submit">Show me where I am losing money <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p class="err" id="audit-err" role="alert"></p>
       <p class="note">We reply within one working day. Your details are only used to answer your request.</p>
     </form>
@@ -756,7 +756,7 @@ FEATURE_GROUPS = [
 GROUPS = "".join(
   f'<h3 class="grp"><span>{name}</span><em>{blurb}</em></h3>' + boxes(items)
   for name, blurb, items in FEATURE_GROUPS
-) + '<p style="margin-top:28px"><a class="btn btn-g" href="book.html">Talk it through on a call <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
+) + '<p style="margin-top:28px"><a class="btn btn-g" href="book.html">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
 
 
 FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
@@ -769,7 +769,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <span class="eyebrow">Customer systems, built and run for you</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. That is leaked pipeline, and you have already paid the acquisition cost on every one of them.</p>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See it in 40 seconds</button></div>
             <p class="fh2-meta">Your own account &middot; Month to month &middot; NDA on request</p>
             <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
@@ -782,7 +782,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <h1>Every message answered <em>in nine seconds.</em></h1>
             <p class="sub">Day or night, whoever they message you on. Then chased until they reply, booked into your calendar, and reminded months later so they come back.</p>
             <div class="fh2-proof"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
+            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See it in 40 seconds</button></div>
             <button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button>
           </div>
           <div class="fh2-stack"><div class="fh2-chan"><b>All in one inbox</b><span>Calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div></div>
@@ -837,23 +837,15 @@ PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-lab
 
 FUNNEL = '''<div class="fnl rv" id="funnel"><div class="fnl-top"><span class="eyebrow">The simplest way we can put it</span><h2>Your business is a shop <em>on a busy street.</em></h2><p class="lead">There are five places a customer can walk away, and most businesses are only watching one of them. Here is the same street twice. Watch one customer walk it.</p><div class="fnl-tabs" role="tablist" aria-label="Which street"><button class="fnl-tab on" type="button" data-fnl="leak" role="tab" aria-selected="true">Without a system</button><button class="fnl-tab" type="button" data-fnl="seal" role="tab" aria-selected="false">With one</button></div></div><div class="fnl-track"><div class="fnl-stages"><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-person-simple-walk" aria-hidden="true"></i></span><span class="fnl-n">01</span><h3>They walk past</h3><p class="fnl-an">Thousands go by your shop every week without ever knowing it is there.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>They never find you. You are not in the search, not in the feed, not on the street they walk down.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Found where they search, and in the short video they are already watching.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-storefront" aria-hidden="true"></i></span><span class="fnl-n">02</span><h3>They stop at the window</h3><p class="fnl-an">Something catches their eye and they look in. This is the moment you either earn the next step or lose it.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The window is dusty. Slow, confusing, nothing to do next, so they keep walking.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>A page built for one thing: the next step taken while they are still interested.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-hand-waving" aria-hidden="true"></i></span><span class="fnl-n">03</span><h3>They come in</h3><p class="fnl-an">They call, they message, they fill in the form. They are as close to buying as they will ever be.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Nobody looks up. The call is missed, the message sits until tomorrow, and by then they have booked elsewhere.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Answered in seconds, day or night, on whatever they messaged you on.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span class="fnl-n">04</span><h3>They get seated</h3><p class="fnl-an">A time in the diary. Nothing is real until this bit happens.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The quote goes out and nobody chases it. They did not say no. They just went quiet.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Booked from the page, chased until they answer, reminded so they turn up.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-heart" aria-hidden="true"></i></span><span class="fnl-n">05</span><h3>The waiter remembers</h3><p class="fnl-an">They come back, and they bring someone. This is the only customer you do not have to pay to find twice.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Never heard from again. In eight months they will search for what you do and find somebody else.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Remembered: the right offer, the service reminder, the coupon that fits, the review asked at the right moment.</span></p></article></div><span class="fnl-dot" aria-hidden="true"><i class="ph-fill ph-user" aria-hidden="true"></i></span></div><p class="fnl-note">An illustration of the journey, not a claim about your numbers. Which of the five is costing you most is exactly what the free audit is for.</p><div class="fnl-cta"><a class="btn btn-p" href="#audit">Show me which one is costing me <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book a call about my own street <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div></div>'''
 
-FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">''' + FUNNEL + '''
+FLIP_BANNER = '''<section aria-label="Free look"><div class="wrap">''' + FUNNEL + '''
 <div class="fb"><div class="fb-in">
 <div class="fb-face fb-front">
 <div class="fb-copy"><span class="eyebrow">Free 15 minute look</span><h2>Find out what you are missing.</h2>
-<p>We look at how your business answers people today, your phone, your website and your inbox, and show you exactly where customers are slipping through.</p>
+<p>We follow one real enquiry through your business the way a customer does &mdash; your phone, your website, your inbox &mdash; and send back, in writing, the places people are walking away and what each one is worth.</p>
 <a class="btn btn-p" href="#audit">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-<p class="note">No charge. Nothing to install. You keep the findings either way.</p>
-<button class="fb-turn" type="button" data-turn>&#9654; Watch the video</button></div>
+<p class="note">No charge. Nothing to install. You keep the findings either way.</p></div>
 <figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix Onome" width="780" height="980" loading="lazy"><figcaption>Promise Felix Onome &middot; Chief Executive, Vix Assist</figcaption></figure>
 </div>
-<div class="fb-face fb-back" aria-hidden="true"><div class="fb-binner">
-<div class="fb-vid" style="background-image:url(assets/video/how-it-works-poster.jpg);background-size:cover;background-position:center"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>Watch the 40 second film</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
-<div class="fb-copy"><span class="eyebrow">Seven steps</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What we actually do</h2>
-<p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
-<a class="btn btn-p" href="#audit">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-<button class="fb-turn" type="button" data-turn>&larr; Back</button></div>
-</div></div>
 </div></div>
 </div></section>'''
 
@@ -962,5 +954,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=2" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())
