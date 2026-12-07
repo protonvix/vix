@@ -43,50 +43,62 @@
   <div id="root" data-composition-id="s1" data-duration="18" data-layout-allow-overlap>
     <svg id="s1svg" width="1920" height="1080" viewBox="0 0 1920 1080">
       <!-- floor -->
-      <path id="p-floor" class="mk" d="M 210 902 L 1700 902" />
+      <path id="p-floor" class="mk" d="M 170 952 L 1780 952" />
 
-      <!-- vanity unit: carcass, then the open door swung left -->
-      <path id="p-unit" class="mk" d="M 430 612 L 980 612 L 980 902 L 430 902 Z" />
-      <path id="p-top"  class="mk" d="M 406 612 L 1004 612" />
-      <path id="p-door" class="mk" d="M 430 640 L 300 672 L 300 884 L 430 876" />
+      <!-- vanity: counter, carcass, and the door swung open to the left.
+           The door is a parallelogram, not a rectangle: a rectangle beside a
+           box reads as a second box, which is what it did the first time. -->
+      <path id="p-top"  class="mk" d="M 290 574 L 910 574" />
+      <path id="p-unit" class="mk" d="M 336 574 L 336 952 M 884 574 L 884 952" />
+      <path id="p-open" class="mk thin" d="M 372 606 L 848 606 L 848 926 L 372 926 Z" />
+      <path id="p-door" class="mk" d="M 336 598 L 156 650 L 156 918 L 336 928" />
+      <path id="p-dknob" class="mk thin" d="M 186 790 L 186 816" />
 
-      <!-- basin sunk into the top, and the tap -->
-      <path id="p-basin" class="mk thin" d="M 600 612 C 600 560 810 560 810 612" />
-      <path id="p-tap"   class="mk" d="M 705 560 L 705 498 C 705 470 752 470 752 492 L 752 520" />
+      <!-- tap above the counter, basin rim sitting on it -->
+      <ellipse id="p-basin" class="mk thin" cx="654" cy="566" rx="108" ry="23" />
+      <path id="p-tap"   class="mk" d="M 654 520 L 654 428 C 654 396 714 396 714 420 L 714 470" />
 
-      <!-- the U-bend. This is what makes it a sink job and not a desk. -->
-      <path id="p-pipe" class="mk" d="M 700 640 L 700 742 C 700 800 628 800 628 742 C 628 700 672 700 672 742 L 672 812" />
+      <!-- the trap, INSIDE the open carcass. Down, U, up, back to the wall.
+           This is the single object that makes it a sink job. -->
+      <path id="p-pipe" class="mk" d="M 640 618 L 640 742 C 640 816 722 816 722 742 L 722 686 L 842 686" />
 
-      <!-- spanner lying on the floor -->
-      <path id="p-span" class="mk thin" d="M 1046 884 L 1148 866" />
-      <path id="p-span2" class="mk thin" d="M 1040 872 C 1022 870 1022 894 1042 894" />
+      <!-- spanner on the floor -->
+      <path id="p-span" class="mk thin" d="M 962 932 L 1086 908" />
+      <path id="p-span2" class="mk thin" d="M 958 918 C 936 916 936 946 960 946" />
 
-      <!-- the owner: knelt, leaning in, one arm inside the unit.
-           Jaw and shoulder angle, not a circle on a stick. -->
-      <path id="p-head" class="mk" d="M 1198 556 C 1160 556 1150 592 1156 616 C 1162 642 1186 654 1206 650 C 1230 645 1240 620 1238 594 C 1236 568 1222 556 1198 556 Z" />
-      <path id="p-torso" class="mk" d="M 1196 654 C 1150 672 1120 714 1112 772 C 1106 818 1118 862 1130 886" />
-      <path id="p-back" class="mk" d="M 1232 652 C 1278 676 1300 730 1296 790 C 1294 836 1282 870 1270 888" />
-      <path id="p-arm" class="mk" d="M 1136 714 C 1086 712 1028 724 980 748" />
-      <path id="p-leg" class="mk" d="M 1132 886 L 1288 886" />
-      <path id="p-leg2" class="mk" d="M 1270 888 C 1300 886 1322 876 1332 862" />
+      <!-- The owner, kneeling, seen FROM BEHIND, leaning into the cabinet.
+           Two attempts at a profile figure with limbs failed: the first came
+           out a snowman, the second a man lying down. A back view has no face
+           to get wrong and no foreshortened limbs to merge, and it puts the
+           viewer at his shoulder rather than opposite him, which is where
+           this film wants him. -->
+      <path id="p-head"  class="mk" d="M 1234 440 C 1174 440 1146 486 1156 534 C 1166 578 1216 594 1258 578 C 1296 562 1306 512 1292 476 C 1280 450 1262 440 1234 440 Z" />
+      <path id="p-neck"  class="mk thin" d="M 1192 582 L 1186 614 M 1268 576 L 1278 608" />
+      <path id="p-shldr" class="mk" d="M 1116 666 C 1152 616 1314 610 1352 664" />
+      <path id="p-sideL" class="mk" d="M 1116 666 C 1098 724 1096 798 1110 856" />
+      <path id="p-sideR" class="mk" d="M 1352 664 C 1372 726 1374 806 1356 862" />
+      <path id="p-seat"  class="mk" d="M 1110 856 C 1156 902 1314 906 1356 862" />
+      <path id="p-armL"  class="mk" d="M 1120 678 C 1044 712 940 752 836 772" />
+      <path id="p-armR"  class="mk" d="M 1348 684 C 1356 744 1346 806 1324 850" />
+      <path id="p-legs"  class="mk" d="M 1126 890 C 1070 920 1030 944 1012 952 L 1420 952 C 1402 926 1378 900 1352 886" />
 
-      <!-- the phone on the vanity top -->
-      <path id="p-phone" class="mk" d="M 452 506 L 556 506 C 566 506 572 512 572 522 L 572 606 C 572 612 566 612 556 612 L 452 612 C 444 612 438 606 438 596 L 438 522 C 438 512 444 506 452 506 Z" />
-      <path id="p-speak" class="mk thin" d="M 486 524 L 524 524" />
+      <!-- the phone, on the counter top -->
+      <path id="p-phone" class="mk" d="M 396 412 L 462 412 C 472 412 478 420 478 430 L 478 560 C 478 570 472 576 462 576 L 396 576 C 386 576 380 570 380 560 L 380 430 C 380 420 386 412 396 412 Z" />
+      <path id="p-speak" class="mk thin" d="M 414 428 L 444 428 M 394 444 L 464 444 L 464 550 L 394 550 Z" />
 
-      <!-- ring arcs. The only thing that moves while it rings. -->
-      <path id="a1" class="mk thin" d="M 594 532 C 608 552 608 578 594 598" />
-      <path id="a2" class="mk thin" d="M 618 514 C 642 548 642 582 618 616" />
-      <path id="a3" class="mk thin" d="M 642 496 C 676 544 676 586 642 634" />
+      <!-- ring arcs, large enough to read at a glance -->
+      <path id="a1" class="mk thin" d="M 506 450 C 534 486 534 524 506 558" />
+      <path id="a2" class="mk thin" d="M 542 416 C 588 474 588 540 542 592" />
+      <path id="a3" class="mk thin" d="M 578 382 C 642 462 642 548 578 626" />
 
-      <!-- the smoke line that rises when it stops. Shot 2 picks this up. -->
-      <path id="p-smoke" class="mk thin" d="M 530 494 C 516 452 548 430 534 388 C 522 352 552 332 542 296" />
+      <!-- the smoke line, once it has stopped -->
+      <path id="p-smoke" class="mk thin" d="M 428 392 C 408 338 452 306 432 252 C 414 204 458 176 442 130" />
     </svg>
 
-    <div id="t-when" class="stamp" style="left: 210px; top: 150px;">20:40. Tuesday.</div>
-    <div id="t-ring" class="label" style="left: 214px; top: 260px;">Your phone rings.</div>
-    <div id="t-busy" class="label" style="left: 214px; top: 316px;">You are under a sink.</div>
-    <div id="t-stop" class="label" style="left: 214px; top: 404px; color: var(--accent, #1f5a45);">It stops ringing.</div>
+    <div id="t-when" class="stamp" style="left: 250px; top: 128px;">20:40. Tuesday.</div>
+    <div id="t-ring" class="label" style="left: 254px; top: 232px;">Your phone rings.</div>
+    <div id="t-busy" class="label" style="left: 254px; top: 284px;">You are under a sink.</div>
+    <div id="t-stop" class="label" style="left: 254px; top: 358px; color: var(--accent, #1f5a45);">It stops ringing.</div>
 
     <div id="dot" class="dot"></div>
   </div>
@@ -114,25 +126,30 @@
 
       /* The room builds first, bottom up, the way you would actually draw it. */
       draw("#p-floor", 0.0, 0.50);
-      draw("#p-unit", 0.30, 0.70);
-      draw("#p-top", 0.80, 0.26);
-      draw("#p-door", 0.95, 0.46);
-      draw("#p-basin", 1.30, 0.30);
-      draw("#p-tap", 1.50, 0.38);
-      draw("#p-pipe", 1.80, 0.80);
-      draw("#p-span", 2.50, 0.22);
-      draw("#p-span2", 2.62, 0.18);
+      draw("#p-top", 0.30, 0.34);
+      draw("#p-unit", 0.52, 0.40);
+      draw("#p-open", 0.74, 0.44);
+      draw("#p-door", 0.80, 0.52);
+      draw("#p-dknob", 1.22, 0.12);
+      draw("#p-basin", 1.32, 0.30);
+      draw("#p-tap", 1.52, 0.40);
+      draw("#p-pipe", 1.86, 0.90);
+      draw("#p-span", 2.62, 0.22);
+      draw("#p-span2", 2.74, 0.18);
 
       wipe("#t-when", 0.60, 0.40);
 
-      /* Then the man. He arrives after his world, so the frame reads as a place
-         he is in rather than a figure with props. */
-      draw("#p-head", 3.10, 0.46);
-      draw("#p-torso", 3.45, 0.46);
-      draw("#p-back", 3.70, 0.46);
-      draw("#p-arm", 4.00, 0.44);
-      draw("#p-leg", 4.25, 0.30);
-      draw("#p-leg2", 4.45, 0.22);
+      /* Then the man, from the head down. He arrives after his world, so the
+         frame reads as a place he is in rather than a figure with props. */
+      draw("#p-head", 3.10, 0.52);
+      draw("#p-neck", 3.48, 0.14);
+      draw("#p-shldr", 3.58, 0.40);
+      draw("#p-sideL", 3.84, 0.32);
+      draw("#p-sideR", 4.00, 0.32);
+      draw("#p-seat", 4.20, 0.30);
+      draw("#p-armL", 4.38, 0.46);
+      draw("#p-armR", 4.62, 0.32);
+      draw("#p-legs", 4.82, 0.52);
 
       wipe("#t-busy", 4.70, 0.46);
 
