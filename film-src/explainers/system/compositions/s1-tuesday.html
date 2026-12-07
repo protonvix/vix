@@ -1,0 +1,177 @@
+<template>
+  <style>
+    #root { width: 1920px; height: 1080px; position: relative; font-family: Inter, sans-serif; }
+    /* Every stroke is the same marker. Width, cap and join live here so no
+       single path can quietly become a different pen. */
+    #root svg .mk {
+      fill: none;
+      stroke: var(--ink, #17171a);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #root svg .mk.thin { stroke-width: 4; }
+    #root svg .mk.acc { stroke: var(--accent, #1f5a45); stroke-width: 7; }
+    #root .stamp {
+      position: absolute;
+      font-weight: 900;
+      font-size: 76px;
+      letter-spacing: -0.02em;
+      color: var(--ink, #17171a);
+      white-space: nowrap;
+      /* Set, not handwritten, and wiped on like a marker crossing it. */
+      clip-path: inset(0 100% 0 0);
+    }
+    #root .label {
+      position: absolute;
+      font-weight: 700;
+      font-size: 34px;
+      color: var(--ink, #17171a);
+      white-space: nowrap;
+      clip-path: inset(0 100% 0 0);
+    }
+    /* The pen position. 5px of dot instead of a photographic hand. */
+    #root .dot {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--ink, #17171a);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1" data-duration="18" data-layout-allow-overlap>
+    <svg id="s1svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <!-- floor -->
+      <path id="p-floor" class="mk" d="M 210 902 L 1700 902" />
+
+      <!-- vanity unit: carcass, then the open door swung left -->
+      <path id="p-unit" class="mk" d="M 430 612 L 980 612 L 980 902 L 430 902 Z" />
+      <path id="p-top"  class="mk" d="M 406 612 L 1004 612" />
+      <path id="p-door" class="mk" d="M 430 640 L 300 672 L 300 884 L 430 876" />
+
+      <!-- basin sunk into the top, and the tap -->
+      <path id="p-basin" class="mk thin" d="M 600 612 C 600 560 810 560 810 612" />
+      <path id="p-tap"   class="mk" d="M 705 560 L 705 498 C 705 470 752 470 752 492 L 752 520" />
+
+      <!-- the U-bend. This is what makes it a sink job and not a desk. -->
+      <path id="p-pipe" class="mk" d="M 700 640 L 700 742 C 700 800 628 800 628 742 C 628 700 672 700 672 742 L 672 812" />
+
+      <!-- spanner lying on the floor -->
+      <path id="p-span" class="mk thin" d="M 1046 884 L 1148 866" />
+      <path id="p-span2" class="mk thin" d="M 1040 872 C 1022 870 1022 894 1042 894" />
+
+      <!-- the owner: knelt, leaning in, one arm inside the unit.
+           Jaw and shoulder angle, not a circle on a stick. -->
+      <path id="p-head" class="mk" d="M 1198 556 C 1160 556 1150 592 1156 616 C 1162 642 1186 654 1206 650 C 1230 645 1240 620 1238 594 C 1236 568 1222 556 1198 556 Z" />
+      <path id="p-torso" class="mk" d="M 1196 654 C 1150 672 1120 714 1112 772 C 1106 818 1118 862 1130 886" />
+      <path id="p-back" class="mk" d="M 1232 652 C 1278 676 1300 730 1296 790 C 1294 836 1282 870 1270 888" />
+      <path id="p-arm" class="mk" d="M 1136 714 C 1086 712 1028 724 980 748" />
+      <path id="p-leg" class="mk" d="M 1132 886 L 1288 886" />
+      <path id="p-leg2" class="mk" d="M 1270 888 C 1300 886 1322 876 1332 862" />
+
+      <!-- the phone on the vanity top -->
+      <path id="p-phone" class="mk" d="M 452 506 L 556 506 C 566 506 572 512 572 522 L 572 606 C 572 612 566 612 556 612 L 452 612 C 444 612 438 606 438 596 L 438 522 C 438 512 444 506 452 506 Z" />
+      <path id="p-speak" class="mk thin" d="M 486 524 L 524 524" />
+
+      <!-- ring arcs. The only thing that moves while it rings. -->
+      <path id="a1" class="mk thin" d="M 594 532 C 608 552 608 578 594 598" />
+      <path id="a2" class="mk thin" d="M 618 514 C 642 548 642 582 618 616" />
+      <path id="a3" class="mk thin" d="M 642 496 C 676 544 676 586 642 634" />
+
+      <!-- the smoke line that rises when it stops. Shot 2 picks this up. -->
+      <path id="p-smoke" class="mk thin" d="M 530 494 C 516 452 548 430 534 388 C 522 352 552 332 542 296" />
+    </svg>
+
+    <div id="t-when" class="stamp" style="left: 210px; top: 150px;">20:40. Tuesday.</div>
+    <div id="t-ring" class="label" style="left: 214px; top: 260px;">Your phone rings.</div>
+    <div id="t-busy" class="label" style="left: 214px; top: 316px;">You are under a sink.</div>
+    <div id="t-stop" class="label" style="left: 214px; top: 404px; color: var(--accent, #1f5a45);">It stops ringing.</div>
+
+    <div id="dot" class="dot"></div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.currentScript.closest("[data-composition-id]") ||
+                   document.querySelector('[data-composition-id="s1"]');
+      const q = (s) => root.querySelector(s);
+      const tl = gsap.timeline();
+
+      /* Prepare every path for draw-on. Measuring the real length is what makes
+         a long pipe take longer to draw than a short arc, which is the whole
+         difference between a drawing appearing and a drawing being drawn. */
+      const draw = (sel, at, dur) => {
+        const el = q(sel);
+        const len = el.getTotalLength();
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut" }, at);
+        return el;
+      };
+      const wipe = (sel, at, dur) =>
+        tl.fromTo(q(sel), { clipPath: "inset(0 100% 0 0)" },
+                  { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "power2.out" }, at);
+
+      /* The room builds first, bottom up, the way you would actually draw it. */
+      draw("#p-floor", 0.0, 0.50);
+      draw("#p-unit", 0.30, 0.70);
+      draw("#p-top", 0.80, 0.26);
+      draw("#p-door", 0.95, 0.46);
+      draw("#p-basin", 1.30, 0.30);
+      draw("#p-tap", 1.50, 0.38);
+      draw("#p-pipe", 1.80, 0.80);
+      draw("#p-span", 2.50, 0.22);
+      draw("#p-span2", 2.62, 0.18);
+
+      wipe("#t-when", 0.60, 0.40);
+
+      /* Then the man. He arrives after his world, so the frame reads as a place
+         he is in rather than a figure with props. */
+      draw("#p-head", 3.10, 0.46);
+      draw("#p-torso", 3.45, 0.46);
+      draw("#p-back", 3.70, 0.46);
+      draw("#p-arm", 4.00, 0.44);
+      draw("#p-leg", 4.25, 0.30);
+      draw("#p-leg2", 4.45, 0.22);
+
+      wipe("#t-busy", 4.70, 0.46);
+
+      /* The phone, then the ring. */
+      draw("#p-phone", 5.60, 0.60);
+      draw("#p-speak", 6.10, 0.16);
+      wipe("#t-ring", 6.30, 0.44);
+
+      const arcs = ["#a1", "#a2", "#a3"].map((s) => {
+        const el = q(s);
+        const len = el.getTotalLength();
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        return el;
+      });
+
+      /* Four rings. Each one draws out and snaps back, so the phone is ringing
+         rather than wearing a permanent pair of brackets. */
+      for (let i = 0; i < 4; i++) {
+        const base = 6.9 + i * 1.15;
+        arcs.forEach((el, k) => {
+          tl.to(el, { strokeDashoffset: 0, duration: 0.18, ease: "power2.out" }, base + k * 0.07);
+          tl.to(el, { strokeDashoffset: el.getTotalLength(), duration: 0.22, ease: "power1.in" },
+                base + 0.52 + k * 0.05);
+        });
+      }
+
+      /* It stops. Everything in the frame drops to ghost except the line that
+         says so, which is the one accent in the shot. */
+      tl.to(q("#s1svg"), { opacity: 0.22, duration: 0.5, ease: "power1.out" }, 11.9);
+      wipe("#t-stop", 12.3, 0.5);
+      tl.to([q("#t-when"), q("#t-ring"), q("#t-busy")], { opacity: 0.3, duration: 0.4 }, 12.0);
+
+      /* One thin line of smoke off a phone nobody answered. It is the only
+         thing still moving, and it carries the eye up and out of the shot. */
+      draw("#p-smoke", 13.4, 2.60);
+      tl.to(q("#p-smoke"), { opacity: 0, duration: 0.8, ease: "power1.in" }, 16.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

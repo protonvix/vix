@@ -1,7 +1,7 @@
 # The six explainer films
 
 Six films, one per service, played one after the other. Measured at the house
-rate of 150 words a minute, the narration is **12 minutes 31 seconds**. With
+rate of 150 words a minute, the narration is **12 minutes 24 seconds**. With
 the pause at each full stop and the scene time the whiteboard needs to draw,
 the finished set lands at roughly **15 to 16 minutes** — inside the twenty you
 asked for, with room to breathe rather than racing to fill it.
@@ -31,7 +31,7 @@ they would have described it themselves.
 ---
 
 # Film 1 · Nobody knows you are there
-**Getting found** · 1:54 · 287 words
+**Getting found** · 1:52 · 281 words
 
 > **Whiteboard:** A street drawn left to right. Five shopfronts, each with a
 > hanging sign. The hand draws a sixth shop — bigger, better — and leaves the
@@ -100,64 +100,102 @@ You need the ones already looking for you to be able to find you.
 ---
 
 # Film 2 · They look, and they leave
-**Your website, built or rebuilt** · 2:05 · 313 words
+**Your website, built or rebuilt** · 2:26 · 364 words
 
-> **Whiteboard:** A shop door. A figure pushes it open, stands in the doorway,
-> looks around for three long seconds, and backs out. The door swings shut.
+> **Whiteboard:** A search result list. The hand circles your name. A figure
+> walks out of the list toward a shop door.
 
-Somebody found you. They came to your website.
+Somebody searched for what you do, and they found you. They came to your
+website.
 
-Eight seconds later they were gone, and you will never know they were there.
+> **Whiteboard:** The figure reaches the door, pauses, turns round, and walks
+> back INTO the list. The hand circles a different name.
 
-> **Whiteboard:** The same doorway redrawn as a phone screen. The hand's thumb
-> scrolls once, hunting. A phone number is drawn tiny, down in a corner.
+Then they left, went back to the search results, and called somebody else.
 
-They were not unconvinced. They were not comparing prices. They could not work
-out, quickly enough, whether you do the thing they need and how to ask you for
-it.
+> **Whiteboard:** A phone drawn silent and dark. An inbox drawn empty. A
+> ledger drawn with no line in it. Three things, all blank.
 
-So they went back to the search results and tapped the next one.
+And you will never know it happened. No missed call. No email. No record
+anywhere. That visit cost you a customer and it did not leave a mark.
 
-> **Whiteboard:** Two columns being filled in. Left: a hundred stick figures
-> arriving. Right: three of them reaching a tray marked ENQUIRY. The other
-> ninety-seven fade.
+> **Whiteboard:** Two thought bubbles drawn over the owner's head — a price
+> tag in one, a shrug in the other. Both get struck through.
 
-This is the one that hurts, because you have already paid for it.
+Here is what most owners assume when they hear that. They assume the person
+was price shopping, or was never serious in the first place.
 
-Every visitor who leaves without asking you anything was paid for — by your
-time, by your advertising, by the years you spent building a name. The traffic
-is not the problem. What happens in those eight seconds is the problem.
+It is usually simpler than that, and worse.
 
-Put your own figure on it. How many people reach your site in a month, and what
-is one customer worth? Then ask what a single extra enquiry a week would have
+> **Whiteboard:** The shop door again, with a sign on it covered in small
+> dense scribble. The figure squints at it. A question mark forms, then they
+> turn away.
+
+They could not tell, fast enough, that you do the exact thing they need. Or
+they could not see how to ask you.
+
+> **Whiteboard:** Two doors side by side. Yours, with the dense sign. Theirs,
+> with one short line and an arrow. The figure goes to the second.
+
+So they went back and tapped the next name. Not because the next business was
+better than yours. Because the next one was clearer than yours.
+
+> **Whiteboard:** Coins drawn dropping into a slot above the door, one by one,
+> each labelled as it falls — ADS, TIME, YEARS.
+
+And this is the one that should sting, because you have already paid for it.
+
+Every one of those people was bought. With your advertising, or your time, or
+the years you spent building a name people recognise.
+
+> **Whiteboard:** A crowd of figures arriving at the door. The accent ring
+> lands on the DOORWAY, not on the crowd.
+
+You paid to get them to the door. The traffic was never the problem. What
+happens at the door is the problem.
+
+> **Whiteboard:** A sum with three blanks: visitors a month, value of one
+> customer, one extra enquiry a week. The blanks stay blank.
+
+Put your own figure on it. How many people reach your site in a month. What
+one customer is worth to you. Then ask what one more enquiry a week would have
 been worth over the last year.
 
-> **Whiteboard:** The hand wipes the page and redraws it properly. Top third:
-> one sentence, one button. Below: three blocks, each with a tick.
+> **Whiteboard:** The sum sits there. A phone beside it, drawn dark and
+> completely still. No arcs.
 
-So we build it, or rebuild what you already have, around one question. What is
-this page for?
+And nobody is looking at that number, because nothing rings when it happens.
 
-The first thing anyone sees says what you do and who you do it for, in one line,
-in their words. One obvious thing to do next, on every single screen.
+> **Whiteboard:** The hand wipes the scribbled sign off the door and draws one
+> short line and one large arrow in its place.
 
-Proof placed next to the claim it is supporting, not buried at the bottom where
-nobody scrolls.
+So we rebuild it around one job.
 
-And it loads fast on a phone on a bad signal in a car park, because that is
-where it is actually being read.
+Not to look modern. To make a stranger certain, in the first few seconds, that
+you solve the problem they came with — and to make asking you the easiest
+thing on the page.
 
-> **Whiteboard:** The ENQUIRY tray, and an arrow leaving it immediately — a
-> speech bubble going back out to the figure, with a clock showing seconds.
+> **Whiteboard:** A column of page sections. Two get a tick, one gets struck
+> through and lifted out of the stack entirely.
 
-Then the part most websites forget entirely. The enquiry goes somewhere. Into
-your system, answered instantly, with a time offered and a record kept.
+Everything else serves that. If a section does not help somebody decide, or
+help somebody ask, it comes out.
 
-A form that emails an inbox nobody opens on a Saturday is not a website. It is a
-letterbox on an empty house.
+> **Whiteboard:** The figure taps the arrow. A note leaves the door and lands
+> in the tray from film three. A reply leaves the tray at once, carrying a
+> small calendar.
 
-> **Whiteboard:** The doorway again. The figure pushes the door, pauses, and
-> walks in. The hand draws a tick.
+And then the enquiry has to land somewhere alive. In your system, answered
+straight away, with a time offered.
+
+> **Whiteboard:** A letterbox drawn on an empty house. Post piling up under
+> it on the floor inside. No windows lit.
+
+A form that emails an inbox nobody opens on a Saturday is not a website. It
+is a letterbox on an empty house.
+
+> **Whiteboard:** The two doors again, side by side. Same crowd arriving at
+> yours. This time they go in.
 
 Same brand. Same business. Same number of people arriving.
 
@@ -166,7 +204,7 @@ More of them stay.
 ---
 
 # Film 3 · They go quiet, and nobody notices
-**Your customer system** · 2:08 · 321 words
+**Your customer system** · 2:06 · 314 words
 
 > **Whiteboard:** A phone on a workbench, ringing. A pair of hands is busy with
 > a job. The phone stops ringing. A small line of smoke rises from it. Nobody
@@ -240,14 +278,14 @@ work it once.
 ---
 
 # Film 4 · The week you never get back
-**Executive virtual assistance** · 2:06 · 315 words
+**Executive virtual assistance** · 2:03 · 308 words
 
 > **Whiteboard:** A desk at night. One figure at it. Around them, drawn in a
 > ring: an inbox stack, a calendar, an invoice pile, a phone. All at once.
 
 It is half past nine at night and you are doing admin.
 
-Not because it is urgent. Because it is the first moment today nobody needed
+Not because it is urgent. Because it is the first moment today that nobody needed
 you for something else.
 
 > **Whiteboard:** A single working day drawn as a bar. The hand shades in
@@ -261,7 +299,7 @@ A couple of hours gone to email. More to chasing people who owe you money. The
 diary, moved three times. Paperwork that has to be right. Somebody has to answer
 the live chat.
 
-And the strip that is left — that thin piece — is the work only you can do. The
+And the part that is left — that thin piece — is the work only you can do. The
 work people actually pay for.
 
 > **Whiteboard:** The thin strip is lifted out and weighed on a simple scale
@@ -270,9 +308,9 @@ work people actually pay for.
 So put a price on your own hour. Not what you charge a client. What an hour of
 your attention is worth to the business.
 
-Now multiply it by the shaded part of that bar.
+Now multiply it by everything else in that week.
 
-You are paying that, every week, to do work you could hand over for a fraction
+You are paying that every week to do work you could hand over for a fraction
 of it. And you are paying it twice, because while you are doing the admin you
 are not doing the work that earns.
 
@@ -283,7 +321,7 @@ are not doing the work that earns.
 So you hand it over. Not all at once, and not to a stranger who needs managing.
 
 The inbox, sorted and drafted, so you read decisions rather than noise. The
-diary, booked across time zones with the reminders and the reschedules handled.
+diary, booked across time zones, with the reminders and the reschedules handled.
 The live chat and the messages, answered in your tone, with your answers.
 
 The invoices, followed up politely until they are paid. The research, the lists,
@@ -306,12 +344,12 @@ business.
 ---
 
 # Film 5 · Seen by the right people
-**TikTok marketing** · 2:08 · 321 words
+**TikTok marketing** · 2:06 · 314 words
 
 > **Whiteboard:** A thumb scrolling a vertical feed, fast. Video after video
 > flicks past. One stops the thumb dead.
 
-Every person you want as a customer spends part of their day doing this.
+Every person you want as a customer spends part of their day scrolling.
 
 Not searching. Not shopping. Scrolling. And something stops them, four or five
 times a day.
@@ -320,8 +358,10 @@ times a day.
 > lit, with a small crowd. Both have the same name on the sign.
 
 The question is not whether your business should be there. Your competitors
-already are, and to somebody who has never heard of either of you, the one that
-posts looks like the one that is busy.
+already are.
+
+And to somebody who has never heard of either of you, the one that posts looks
+like the one that is busy.
 
 Not better. Busier. And busy is what people choose.
 
@@ -344,7 +384,7 @@ of buyers who will never type your trade into a search bar.
 So it gets run properly, like any other part of the business.
 
 What your buyers actually watch, which openings hold them in your market, and a
-calendar built from that rather than from whatever occurred to someone on a
+calendar built from that, rather than from whatever occurred to someone on a
 Monday.
 
 > **Whiteboard:** A camera, then an editing timeline with captions and cuts
@@ -379,7 +419,7 @@ Views are not the point. Booked customers are the point.
 ---
 
 # Film 6 · The lead you lost at 9pm
-**Real estate** · 2:08 · 321 words
+**Real estate** · 1:52 · 280 words
 
 > **Whiteboard:** A house with a FOR SALE board. A figure outside it at night,
 > phone in hand, tapping an enquiry form. A clock shows ten past nine.
@@ -455,13 +495,13 @@ You are losing them in the thirteen hours before anyone answers.
 
 | # | Film | Service | Length |
 |---|---|---|---|
-| 1 | Nobody knows you are there | Getting found | 1:54 |
-| 2 | They look, and they leave | Website built or rebuilt | 2:05 |
-| 3 | They go quiet, and nobody notices | Customer system | 2:08 |
-| 4 | The week you never get back | Executive virtual assistance | 2:06 |
-| 5 | Seen by the right people | TikTok marketing | 2:08 |
-| 6 | The lead you lost at 9pm | Real estate | 2:08 |
-| | | **Total narration** | **12:31** |
+| 1 | Nobody knows you are there | Getting found | 1:52 |
+| 2 | They look, and they leave | Website built or rebuilt | 2:26 |
+| 3 | They go quiet, and nobody notices | Customer system | 2:06 |
+| 4 | The week you never get back | Executive virtual assistance | 2:03 |
+| 5 | Seen by the right people | TikTok marketing | 2:06 |
+| 6 | The lead you lost at 9pm | Real estate | 1:52 |
+| | | **Total narration** | **12:24** |
 
 Narration only, measured at 150 words a minute — the rate in `tools/voice.py`
 that both existing films already speak at, so these sit in the same voice as

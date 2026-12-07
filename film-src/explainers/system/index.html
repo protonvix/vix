@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        /* The medium, from SPEC.md. Five parts and nothing else. */
+        --board: #f7f5f0;
+        --ink: #17171a;
+        --accent: #1f5a45;
+        --ghost: rgba(23, 23, 26, 0.22);
+        --font-display: Inter, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--board);
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        background: var(--board);
+        font-family: var(--font-display);
+      }
+      /* Board fibre. A flat colour with noise, never a gradient: a gradient is
+         the single thing that stops a board reading as paper. 3% at a 180px
+         tile, which is visible at 1080 and invisible as a pattern. */
+      #fibre {
+        position: absolute;
+        inset: 0;
+        opacity: 0.03;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+        background-size: 180px 180px;
+      }
+      .scene { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="fibre"></div>
+
+      <div
+        id="s1"
+        class="clip scene"
+        data-composition-id="s1"
+        data-start="0"
+        data-duration="18"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-composition-src="compositions/s1-tuesday.html"
+      ></div>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

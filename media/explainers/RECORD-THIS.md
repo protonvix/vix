@@ -131,45 +131,53 @@ looking for you to be able to find you.**
 
 # FILM 2 of 6 — `website.own.mp4`
 ### They look, and they leave
-*About 2 minutes.*
+*About 2 minutes 26. The longest of the six — it has the most to undo.*
 
-Somebody found you. They came to your website.
+Somebody searched for what you do, and they found you. They came to your
+website.
 
-**Eight seconds later they were gone, and you will never know they were there.**
+Then they left, went back to the search results, and called somebody else.
 
-They were not unconvinced. They were not comparing prices. They could not work
-out, quickly enough, whether you do the thing they need and how to ask you for
-it.
+**And you will never know it happened. No missed call. No email. No record
+anywhere. That visit cost you a customer and it did not leave a mark.**
 
-So they went back to the search results and tapped the next one.
+Here is what most owners assume when they hear that. They assume the person
+was price shopping, or was never serious in the first place.
 
-This is the one that hurts, because you have already paid for it.
+It is usually simpler than that, and worse.
 
-Every visitor who leaves without asking you anything was paid for — by your
-time, by your advertising, by the years you spent building a name.
+**They could not tell, fast enough, that you do the exact thing they need. Or
+they could not see how to ask you.**
 
-**The traffic is not the problem. What happens in those eight seconds is the
-problem.**
+So they went back and tapped the next name. Not because the next business was
+better than yours. Because the next one was clearer than yours.
 
-Put your own figure on it. How many people reach your site in a month, and what
-is one customer worth? Then ask what a single extra enquiry a week would have
+And this is the one that should sting, because you have already paid for it.
+
+Every one of those people was bought. With your advertising, or your time, or
+the years you spent building a name people recognise.
+
+**You paid to get them to the door. The traffic was never the problem. What
+happens at the door is the problem.**
+
+Put your own figure on it. How many people reach your site in a month. What
+one customer is worth to you. Then ask what one more enquiry a week would have
 been worth over the last year.
 
-So we build it, or rebuild what you already have, around one question.
+**And nobody is looking at that number, because nothing rings when it
+happens.**
 
-What is this page for?
+So we rebuild it around one job.
 
-The first thing anyone sees says what you do and who you do it for, in one
-line, in their words. One obvious thing to do next, on every single screen.
+Not to look modern. To make a stranger certain, in the first few seconds, that
+you solve the problem they came with — and to make asking you the easiest
+thing on the page.
 
-Proof placed next to the claim it is supporting, not buried at the bottom where
-nobody scrolls.
+Everything else serves that. If a section does not help somebody decide, or
+help somebody ask, it comes out.
 
-And it loads fast on a phone on a bad signal in a car park, because that is
-where it is actually being read.
-
-Then the part most websites forget entirely. The enquiry goes somewhere. Into
-your system, answered instantly, with a time offered and a record kept.
+And then the enquiry has to land somewhere alive. In your system, answered
+straight away, with a time offered.
 
 **A form that emails an inbox nobody opens on a Saturday is not a website. It
 is a letterbox on an empty house.**
@@ -177,8 +185,6 @@ is a letterbox on an empty house.**
 Same brand. Same business. Same number of people arriving.
 
 **More of them stay.**
-
----
 
 # FILM 3 of 6 — `system.own.mp4`
 ### They go quiet, and nobody notices
@@ -385,6 +391,6 @@ anyone answers.**
 
 ## That is all six
 
-About twelve and a half minutes of you talking, across six sittings.
+Twelve minutes twenty-four of you talking, measured, across six sittings.
 
 Send `system.own.mp4` first and wait for me before doing the rest.
