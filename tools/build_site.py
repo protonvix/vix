@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "40"  # bump to bust caches for assist.css / site.js
+V = "41"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -114,7 +114,7 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Show
 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>\n<script src="i18n.js?v={V}" defer></script>{extra}
-<script src="chatbot.js?v=15" defer></script>
+<script src="chatbot.js?v=16" defer></script>
 <script src="/picker.js?v=5" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
@@ -307,14 +307,14 @@ page("pricing.html", "Pricing · Vix Assist",
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Everything built stays in your account.</p>', "monthly", "padding-top:0;border-top:0"),
   sec(head2("One off builds", "The whole system built <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
       '''<div class="pctl rv"><div class="discount-banner" data-discount-banner hidden><span class="discount-pill" data-discount-percent></span><span data-discount-label></span></div><label class="currency-picker">Show prices in<select id="currency-select" aria-describedby="currency-note"></select></label></div>''' +
-      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Paystack, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
+      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Bachs, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
   sec(head2("Websites", "A website that matches <em>the system behind it.</em>") + '<div class="extras">' +
       f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired into your system</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
       f'<a class="ex rv" href="{DESIGN}/" target="_blank" rel="noopener"><span><b>E-commerce and home service websites</b><span>30 templates to start from</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a></div>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
     ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. Our prices cover building, running and improving the system on top of it."),
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
-    ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
+    ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Bachs and charged in US dollars, so your bank converts at its own rate if your account is in another currency. Clients in Nigeria can also pay by card or bank transfer in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
     ("Monthly plan or one off build?", "If your account needs building from scratch, start with a one off build. If you want the system run and improved every month, choose a monthly plan. The free look tells you which."),
   ])),

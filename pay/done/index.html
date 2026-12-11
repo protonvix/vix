@@ -44,13 +44,20 @@
 <script src="/portal/common.js?v=20261204"></script>
 <script>
 (function () {
-  var qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref") || "", $ = function (s) { return document.getElementById(s); };
+  /* Two processors send the client back with two different parameters:
+     Paystack returns `reference` (and `trxref`), Bachs appends `checkout_id`
+     to the success URL. Read whichever arrived and pass it back under its own
+     name - the server looks the payment up differently for each, so collapsing
+     them into one parameter here would verify the wrong thing. */
+  var qs = new URLSearchParams(location.search), $ = function (s) { return document.getElementById(s); };
+  var chk = qs.get("checkout_id") || "", ref = qs.get("reference") || qs.get("trxref") || "";
+  var query = chk ? "checkout_id=" + encodeURIComponent(chk) : "reference=" + encodeURIComponent(ref);
   history.replaceState(null, "", location.pathname); // keep the reference out of the address bar and history
   function bad(msg) { $("wait").hidden = true; $("bad").hidden = false; $("bad-p").textContent = msg + " Reference: " + (ref || "none") + "."; }
-  if (!ref) return bad("We couldn't find a payment reference.");
+  if (!chk && !ref) return bad("We couldn't find a payment reference.");
   var tries = 0;
   (function check() {
-    VX.api("pay/verify?reference=" + encodeURIComponent(ref)).then(function (d) {
+    VX.api("pay/verify?" + query).then(function (d) {
       $("wait").hidden = true; $("ok").hidden = false;
       $("ok-p").textContent = "Thank you" + (d.name ? ", " + d.name.split(" ")[0] : "") + "! We've received " + VX.money(d.paidNow || d.total, d.currency) + (d.business ? " for " + d.business : "") + ".";
       var bl = d.billing;

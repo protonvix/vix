@@ -643,6 +643,76 @@ async function paystack(env, path, init) {
   if (!r.ok || d.status === false) throw new Error(d.message || "Paystack error " + r.status);
   return d.data;
 }
+/* ---------------- Bachs payments ---------------- */
+/* Secrets (Cloudflare):
+ *   BACHS_API_KEY         sk_sandbox_... or sk_live_... The prefix picks the host,
+ *                         so there is no separate "am I in test mode" switch to
+ *                         get out of step with the key.
+ *   BACHS_WEBHOOK_SECRET  the PER-ENDPOINT signing secret from the Developer
+ *                         Portal. This is NOT the API key. Paystack signs with
+ *                         the API key and that habit is the trap here: signing
+ *                         with the API key would reject every real webhook and
+ *                         the failure looks exactly like "Bachs isn't sending".
+ *
+ * Money: Bachs speaks decimal strings in the MAIN unit ("29.00"), where Paystack
+ * speaks integer minor units (2900). Everything inside this file below fulfil()
+ * is written against minor units, so the conversion happens here, at the edge,
+ * once - not scattered through the fulfilment path where one missed spot is a
+ * payment accepted for a hundredth of its value.
+ */
+const BACHS_LIVE = "https://api.bachs.io";
+const BACHS_SANDBOX = "https://sandbox-api.bachs.io";
+const bachsHost = (env) => (/^sk_live_/.test(env.BACHS_API_KEY || "") ? BACHS_LIVE : BACHS_SANDBOX);
+/* Cards are USD and NGN only. There is no GBP, CAD, AUD or EUR card rail, so a
+   UK or Australian client pays a USD invoice and their card converts. GHS and
+   KES exist but only over mobile money, which no client in our four markets
+   has. ZAR is not supported by Bachs at all - it is still offered on the admin
+   page, so it has to be refused here rather than failing inside Bachs with an
+   error the client sees. */
+const BACHS_CURRENCIES = ["USD", "NGN", "GHS", "KES"];
+async function bachs(env, path, init) {
+  if (!env.BACHS_API_KEY) throw new Error("Online payments are not switched on yet.");
+  const h = { authorization: "Bearer " + env.BACHS_API_KEY, "content-type": "application/json" };
+  if (init && init.idempotencyKey) h["Idempotency-Key"] = init.idempotencyKey;
+  const r = await fetch(bachsHost(env) + path, { method: (init && init.method) || "GET", body: init && init.body, headers: h });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d && (d.message || (d.error && d.error.message))) || "Bachs error " + r.status);
+  return d;
+}
+/* Which processor is live. Bachs wins when both are configured, so switching
+   over is one key in Cloudflare and switching back is removing it. Nothing in
+   the fulfilment path, the emails or the admin page knows which one ran. */
+function payProvider(env) {
+  if (env.BACHS_API_KEY) return "bachs";
+  if (env.PAYSTACK_SECRET_KEY) return "paystack";
+  return null;
+}
+const payReady = (env) => !!payProvider(env);
+/* Normalise a Bachs checkout session or collection into the shape fulfil()
+   already expects from Paystack: success/amount-in-minor-units/currency/channel.
+   Returning null rather than a half-filled object matters - fulfil() treats a
+   missing amount as a mismatch and refuses, which is the safe direction. */
+function bachsTx(sess) {
+  if (!sess) return null;
+  const amt = sess.amount != null ? Number(sess.amount) : NaN;
+  if (!isFinite(amt)) return null;
+  /* Two different vocabularies for the same thing, which is the single most
+     likely place for this to go wrong:
+       GET /v1/checkout-sessions  -> status "completed" + payment_status "succeeded"
+       checkout.completed webhook -> status "completed" + payment_status "paid"
+       collection.succeeded       -> status "SUCCEEDED" | "ACCEPTED" | "OVERPAID"
+     The docs warn explicitly not to compare them directly. Accept all three
+     spellings of success and nothing else. An OVERPAID or ACCEPTED collection
+     is deliberately NOT success here: fulfil() checks the amount exactly, and
+     an overpayment should reach a person, not a robot. */
+  const st = String(sess.status || "").toLowerCase();
+  const ps = String(sess.payment_status || "").toLowerCase();
+  const ok = (st === "completed" && (ps === "succeeded" || ps === "paid")) || st === "succeeded";
+  const method = sess.payment_method || (sess.payment_method_details && sess.payment_method_details.type) || "";
+  return { status: ok ? "success" : "failed", amount: Math.round(amt * 100),
+    currency: String(sess.currency || "").toUpperCase(), channel: String(method).toLowerCase().replace(/_/g, " ") };
+}
+
 const payPublic = (q) => ({ id: q.id, ref: "VIX-" + q.id.slice(0, 6).toUpperCase(), usd: q.usd || null, transferAt: q.transfer ? q.transfer.at : null, name: q.name, business: q.business, currency: q.currency, total: q.total, services: q.services.map((s) => ({ type: s.type, title: s.title || defaultTitle(s.type), amount: s.amount })), status: q.status, note: q.note });
 async function adminPayCreate(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -651,7 +721,12 @@ async function adminPayCreate(env, req, origin) {
   const services = (Array.isArray(b.services) ? b.services : []).filter((s) => STAGES[s.type] && +s.amount > 0)
     .map((s) => ({ type: s.type, title: clean(s.title, 120), amount: Math.round(+s.amount * 100) / 100, eta: clean(s.eta, 40) }));
   if (!services.length) return fail(400, "Add at least one service with an amount.");
-  const currency = ["NGN", "USD", "GHS", "ZAR", "KES"].includes(b.currency) ? b.currency : "NGN";
+  /* USD is the default now, not naira: the markets are the US, UK, Canada and
+     Australia, and cards are only ever charged in USD or NGN. ZAR is gone
+     because Bachs does not support it at all - leaving it on the list meant an
+     invoice that could be created and never paid, which the client discovers
+     at the checkout and we discover never. */
+  const currency = ["USD", "NGN", "GHS", "KES"].includes(b.currency) ? b.currency : "USD";
   const q = { id: rid(12), name: clean(b.name, 80), email, business: clean(b.business, 120), whatsapp: clean(b.whatsapp, 40), currency, services,
     total: services.reduce((n, s) => n + s.amount, 0), note: clean(b.note, 300), status: "pending", createdAt: now() };
   await put(env, "payreq:" + q.id, q);
@@ -661,7 +736,7 @@ async function adminPayCreate(env, req, origin) {
 async function adminPayList(env) {
   const idx = ((await get(env, "payreqs:index")) || []).slice().reverse();
   const items = (await Promise.all(idx.map((id) => get(env, "payreq:" + id)))).filter(Boolean);
-  return json({ requests: items, ready: !!env.PAYSTACK_SECRET_KEY });
+  return json({ requests: items, ready: payReady(env) });
 }
 async function adminPayCancel(env, req) {
   const b = await req.json().catch(() => ({}));
@@ -688,7 +763,7 @@ async function payInfo(env, url) {
     }).catch(() => {});
   }
   const projects = (await Promise.all((q.projectIds || []).map((id) => get(env, "project:" + id)))).filter(Boolean);
-  return json({ request: payPublic(q), plan: q.plan || null, billing: await billingFor(env, q, projects), maxDays: PLAN_MAX_DAYS, ready: !!env.PAYSTACK_SECRET_KEY });
+  return json({ request: payPublic(q), plan: q.plan || null, billing: await billingFor(env, q, projects), maxDays: PLAN_MAX_DAYS, ready: payReady(env) });
 }
 /* A client asking to be billed.
  *
@@ -752,6 +827,36 @@ async function payStart(env, req, origin) {
   await put(env, "payreq:" + q.id, q);
   const pl0 = planOf(q), what = q.services.map((x) => x.title || defaultTitle(x.type)).join(", ") + (pl0.items.length > 1 ? ` (payment ${it.i + 1} of ${pl0.items.length})` : "");
   const reference = "vix_" + q.id + "_" + it.i + "_" + rid(6).replace(/[^A-Za-z0-9]/g, "");
+  if (payProvider(env) === "bachs") {
+    if (!BACHS_CURRENCIES.includes(q.currency))
+      return fail(400, `We can't take ${q.currency} online. Please ask us for a USD invoice.`);
+    try {
+      /* A product-less ("pure") checkout: the price is set by this server on
+         every session, so there is no product record anywhere that could drift
+         out of step with the invoice the client was actually shown.
+         Idempotency-Key is the reference, so a client double-tapping Pay gets
+         the same session back instead of a second one. */
+      const d = await bachs(env, "/v1/checkout-sessions", { method: "POST", idempotencyKey: reference, body: JSON.stringify({
+        pricing: { price_type: "fixed", currency: q.currency, amount: it.amount.toFixed(2) },
+        customer: { email: q.email, name: q.name || undefined },
+        customer_creation: "always",
+        success_url: `${origin}/pay/done/`,
+        cancel_url: `${origin}/pay/?r=${q.id}`,
+        /* Our own reference travels on the session AND comes back on both the
+           GET and every webhook, so nothing downstream has to keep a second
+           table mapping their id to ours. */
+        reference,
+        metadata: { payreq: q.id, instalment: String(it.i + 1), business: (q.business || q.name || "").slice(0, 80), payment_for: what.slice(0, 120) },
+        expires_in_minutes: 1440,
+      }) });
+      if (!d || !d.checkout_url) return fail(502, "We couldn't open the payment page. Please try again in a moment.");
+      await env.PORTAL.put("payref:" + reference, JSON.stringify({ id: q.id, i: it.i }));
+      /* checkout_id is what comes back on the success URL, and it is the only
+         thing we get there, so it has to lead back to our reference. */
+      if (d.checkout_id) await env.PORTAL.put("bachschk:" + d.checkout_id, reference, { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ url: d.checkout_url });
+    } catch (e) { return fail(502, e.message); }
+  }
   try {
     const d = await paystack(env, "/transaction/initialize", { method: "POST", body: JSON.stringify({
       email: q.email, amount: Math.round(it.amount * 100), currency: q.currency, reference,
@@ -783,7 +888,11 @@ async function fulfil(env, reference, tx, origin) {
   const lockKey = "paylock:" + q.id + ":" + item.i;
   if (await env.PORTAL.get(lockKey)) return { q, item, pending: true };
   await env.PORTAL.put(lockKey, "1", { expirationTtl: 120 });
-  const channel = "Paystack" + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
+  /* One label, derived once. It used to be the literal "Paystack" rebuilt in
+     three places; with a second processor that is three chances for the
+     client's receipt to name a processor that did not take their money. */
+  const brand = payProvider(env) === "bachs" ? "Bachs" : "Paystack";
+  const channel = brand + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
   if (q.status === "paid") {
     // A later instalment / balance payment.
     const m = await markItemPaid(env, q, item.i, channel, reference, origin);
@@ -794,25 +903,48 @@ async function fulfil(env, reference, tx, origin) {
   const amountTxt = fmtMoney(item.amount, q.currency);
   const planTxt = pl.type === "full" ? "" : " (" + planLabel(pl).toLowerCase() + ")";
   const r = await createClientWithProjects(env, { name: q.name, email: q.email, business: q.business, whatsapp: q.whatsapp, currency: q.currency, services: q.services, payreqId: q.id }, origin,
-    `Payment of ${amountTxt} received via Paystack${planTxt}. Your project has officially started! 🚀`);
+    `Payment of ${amountTxt} received via ${brand}${planTxt}. Your project has officially started! 🚀`);
   await markItemPaid(env, q, item.i, channel, reference, origin);
   q.projectIds = r.projectIds;
   q.status = "paid"; q.paidAt = now(); q.reference = reference; q.clientId = r.client.id; q.invite = r.invite; q.channel = tx.channel || "";
-  await emailPaidClient(env, q, r, origin, "Paystack" + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : ""), reference);
+  await emailPaidClient(env, q, r, origin, channel, reference);
   await put(env, "payreq:" + q.id, q);
   await sendEmail(env, {
     subject: `💰 Payment received: ${amountTxt} from ${q.business || q.name}${planTxt}`,
     replyTo: q.email,
-    text: `${q.name}${q.business ? " (" + q.business + ")" : ""} just paid ${amountTxt} via Paystack${planTxt}.\n\nServices:\n${q.services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + s.amount.toLocaleString("en-GB")).join("\n")}\n\nReference: ${reference}\nEmail: ${q.email}\nWhatsApp: ${q.whatsapp || "not given"}\n\nTheir dashboard and projects were created automatically.${r.invite ? "\nTheir dashboard link (also shown to them after payment): " + r.invite : ""}\n\nOpen your admin page: ${origin}/portal/admin/`,
+    text: `${q.name}${q.business ? " (" + q.business + ")" : ""} just paid ${amountTxt} via ${brand}${planTxt}.\n\nServices:\n${q.services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + s.amount.toLocaleString("en-GB")).join("\n")}\n\nReference: ${reference}\nEmail: ${q.email}\nWhatsApp: ${q.whatsapp || "not given"}\n\nTheir dashboard and projects were created automatically.${r.invite ? "\nTheir dashboard link (also shown to them after payment): " + r.invite : ""}\n\nOpen your admin page: ${origin}/portal/admin/`,
   });
   return { q, item, fresh: true };
 }
+/* Fetch a Bachs session and turn it into both halves of what fulfil needs:
+   our own reference, and a normalised transaction. The session is always
+   re-fetched from the API rather than trusted from the browser or the webhook
+   body, because the amount it carries is what decides whether a payment is
+   accepted. */
+async function bachsLookup(env, checkoutId) {
+  const sess = await bachs(env, "/v1/checkout-sessions/" + encodeURIComponent(checkoutId));
+  let reference = clean(sess && sess.reference, 100);
+  /* A session created before `reference` round-tripped, or one where it came
+     back empty, still has to be resolvable - otherwise a real payment lands
+     with nowhere to go. */
+  if (!reference) reference = clean(await env.PORTAL.get("bachschk:" + checkoutId), 100);
+  return { reference, tx: bachsTx(sess) };
+}
 async function payVerify(env, url) {
-  const reference = clean(url.searchParams.get("reference"), 100);
-  if (!reference) return fail(400, "Missing payment reference.");
-  let tx;
-  try { tx = await paystack(env, "/transaction/verify/" + encodeURIComponent(reference)); }
-  catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+  let reference, tx;
+  if (payProvider(env) === "bachs") {
+    /* Bachs hands the success URL `?checkout_id=`, not our reference. */
+    const checkoutId = clean(url.searchParams.get("checkout_id"), 100);
+    if (!checkoutId) return fail(400, "Missing payment reference.");
+    try { ({ reference, tx } = await bachsLookup(env, checkoutId)); }
+    catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+    if (!reference) return fail(400, "Payment not recognised.");
+  } else {
+    reference = clean(url.searchParams.get("reference"), 100);
+    if (!reference) return fail(400, "Missing payment reference.");
+    try { tx = await paystack(env, "/transaction/verify/" + encodeURIComponent(reference)); }
+    catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+  }
   const r = await fulfil(env, reference, tx, url.origin);
   if (r.error) return fail(400, r.error);
   const c = r.q.clientId && (await get(env, "client:" + r.q.clientId));
@@ -835,6 +967,69 @@ async function payWebhook(env, req, origin) {
   return new Response("ok");
 }
 
+
+/* Bachs webhook.
+ *
+ * Signed with the PER-ENDPOINT secret from the Developer Portal, not the API
+ * key. Paystack signs with its API key, so reaching for BACHS_API_KEY here is
+ * the natural mistake, and it fails in the worst way: every genuine webhook is
+ * rejected as a forgery and the symptom looks like "Bachs never called us".
+ *
+ * Signed payload is `{timestamp}.{raw body}`, HMAC-SHA256, hex. The V2 header
+ * can carry SEVERAL v1 values while a secret is being rotated, so every one is
+ * tried - checking only the first would break payments for the 24 hours a
+ * rotation overlaps.
+ */
+async function bachsSigOk(env, raw, req) {
+  const secret = env.BACHS_WEBHOOK_SECRET;
+  if (!secret) return false;
+  const v2 = String(req.headers.get("x-bachs-signature-v2") || "");
+  let ts = "", sigs = [];
+  if (v2) {
+    for (const part of v2.split(",")) {
+      const [k, v] = part.split("=");
+      if (!k || v == null) continue;
+      if (k.trim() === "t") ts = v.trim();
+      if (k.trim() === "v1") sigs.push(v.trim());
+    }
+  } else {
+    ts = String(req.headers.get("x-bachs-timestamp") || "");
+    const one = String(req.headers.get("x-bachs-signature") || "");
+    if (one) sigs.push(one);
+  }
+  if (!ts || !sigs.length) return false;
+  /* Replay window. Without it a captured webhook stays valid for ever, and a
+     replayed "you were paid" is a free project. */
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(ts));
+  if (!isFinite(age) || age > 300) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ts + "." + raw));
+  const mine = Array.from(new Uint8Array(mac)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  return sigs.some((sg) => safeEqual(mine, sg.toLowerCase()));
+}
+async function bachsWebhook(env, req, origin) {
+  const raw = await req.text();
+  if (!env.BACHS_API_KEY) return new Response("not configured", { status: 503 });
+  if (!(await bachsSigOk(env, raw, req))) return new Response("bad signature", { status: 401 });
+  let ev; try { ev = JSON.parse(raw); } catch { return new Response("bad body", { status: 400 }); }
+  const d = (ev && ev.data) || {};
+  if (ev.type !== "checkout.completed" && ev.type !== "collection.succeeded") return new Response("ok");
+  try {
+    let reference = clean(d.reference, 100), tx = null;
+    if (d.checkout_id) {
+      /* Re-read from the API before acting, exactly as the Paystack path does.
+         The event body is a claim; the session is the record. */
+      const look = await bachsLookup(env, String(d.checkout_id));
+      reference = look.reference || reference; tx = look.tx;
+    } else {
+      /* A virtual-account deposit has no checkout to re-read. Trust the signed
+         body, which is the only thing there is. */
+      tx = bachsTx(d);
+    }
+    if (reference && tx) await fulfil(env, reference, tx, origin);
+  } catch (e) {}
+  return new Response("ok");
+}
 
 /* ---------------- Fixed-price packages: pay directly ---------------- */
 // Prices in USD (same as pricing.html). The founding-client discount is applied here, and the
@@ -877,7 +1072,7 @@ async function packagePrice(env, key) {
 }
 async function payPackage(env, url) {
   const pr = await packagePrice(env, clean(url.searchParams.get("p"), 30));
-  return pr ? json({ package: pr, ready: !!env.PAYSTACK_SECRET_KEY }) : fail(404, "That package was not found.");
+  return pr ? json({ package: pr, ready: payReady(env) }) : fail(404, "That package was not found.");
 }
 async function payPackageStart(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -1896,6 +2091,7 @@ export async function onRequest(ctx) {
   // send dashboard links for calls that have finished (runs in the background on normal site traffic)
   if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(runDueInvites(env, "https://" + (url.hostname.endsWith("pages.dev") ? "vixassist.com" : url.host)).catch(() => {}));
   if (path === "paystack/webhook" && m === "POST") return payWebhook(env, req, url.origin);
+  if (path === "bachs/webhook" && m === "POST") return bachsWebhook(env, req, url.origin);
   // Public brief/enquiry endpoint, also used by the portfolio site (cross-origin).
   if (path === "brief") {
     const h = cors(req);

@@ -71,11 +71,14 @@
 <template id="pay-tpl">
   <form class="card" id="pay-form" novalidate>
     <h2><i class="ph ph-link" aria-hidden="true"></i>Create a payment link</h2>
-    <p class="note" style="margin:-6px 0 16px">Send this link to a client after they accept your quote. When they pay with Paystack, their dashboard and projects are created automatically and you get an email.</p>
+    <p class="note" style="margin:-6px 0 16px">Send this link to a client after they accept your quote. When they pay, their dashboard and projects are created automatically and you get an email.</p>
     <div style="display:grid;gap:12px">
       <div class="row"><label>Client's full name<input name="name" required></label><label>Client's email<input name="email" type="email" required></label></div>
       <div class="row3"><label>Business name<input name="business"></label><label>WhatsApp number<input name="whatsapp" placeholder="+1 415 555 0132" inputmode="tel"></label>
-        <label>Currency<select name="currency"><option value="NGN">₦ Naira</option><option value="USD">$ Dollar (only if enabled on Paystack)</option></select></label></div>
+        <!-- USD first and default: cards are charged in USD or NGN only - there is no
+             GBP, CAD, AUD or EUR card rail - so every US, UK, Canadian and
+             Australian client is a USD invoice. Naira is for Nigerian clients. -->
+        <label>Currency<select name="currency"><option value="USD">$ Dollar (US, UK, Canada, Australia)</option><option value="NGN">₦ Naira (Nigeria)</option></select></label></div>
       <div class="svc-pick">
         <span class="note">Services and prices (tick each one)</span>
         <div class="svc-row"><input type="checkbox" name="website"><span>Website</span><input name="website_amount" type="number" min="0" placeholder="Amount"><input name="website_eta" placeholder="Finish e.g. 30 Nov"></div>
@@ -111,6 +114,6 @@
 </template>
 
 <script src="/portal/common.js?v=20261204"></script>
-<script src="/portal/admin/admin.js?v=20261204"></script>
+<script src="/portal/admin/admin.js?v=20261211"></script>
 </body>
 </html>
