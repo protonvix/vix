@@ -165,11 +165,17 @@ head('Renewing early does not delete the days already paid for');
   ok(d2.getTime() > T0, 'a lapsed client renewing starts from today, not from their old end date');
 }
 
-head('Prices are not invented');
+head('The prices Promise set, and the maths on them');
 {
-  const anyPriced = Object.values(M.PLANS).some((p) => p.usd > 0);
-  ok(anyPriced === false, 'no plan carries a made-up price (Promise sets these)');
-  ok(M.planPublic(fresh(T0)).priced === false, 'and the portal is told pricing is not live yet');
+  /* This section asserted prices were NOT set while they were placeholders -
+     it was guarding against a number I invented reaching a real card. Promise
+     set them on 12 December 2026, so it now guards the opposite: that they
+     are the figures he chose and nobody has quietly edited them. */
+  ok(M.PLANS.starter.usd === 49, 'Starter is $49 (got ' + M.PLANS.starter.usd + ')');
+  ok(M.PLANS.pro.usd === 99, 'Pro is $99 (got ' + M.PLANS.pro.usd + ')');
+  ok(M.planPublic(fresh(T0)).priced === true, 'and the portal is told pricing is live');
+  ok(M.PLANS.pro.features.includes('social') && !M.PLANS.starter.features.includes('social'),
+    'social posting is the Pro feature, so there is a reason to upgrade');
   /* The periods are real even though the prices are not, so the discount
      arithmetic is testable now. */
   ok(M.PERIODS.m12.off > M.PERIODS.m3.off && M.PERIODS.m3.off > M.PERIODS.m1.off, 'longer periods carry a bigger discount');
@@ -309,6 +315,127 @@ head('Signup is rate limited, so the trial cannot be farmed from one machine');
   const other = await S.signup({ PORTAL: P2 }, req({ ...GOOD, email: 'z@example.com' }, '9.9.9.9'), 'https://example.com');
   ok(other._session, 'a different connection is not blocked (the known limit)');
   ok(JSON.parse(P2._m.get('client:' + other._session)).signupIp === '9.9.9.9', 'and the signup IP is recorded so farming is at least visible');
+}
+
+
+/* ---------------------------------------------------------------------------
+   Linking a client's social workspace, from the control room.
+
+   This is the single most dangerous field on the admin page. The workspace id
+   decides WHOSE Instagram a post lands in. Paste it into the wrong row - one
+   row off, the easiest mistake on a long list - and a plumber in Leeds
+   publishes to a dental practice's audience in Toronto. Neither client can
+   see why, and the post cannot be unsent.
+--------------------------------------------------------------------------- */
+
+const sandbox3 = {
+  Date, Math, JSON, Object, Array, Promise, Set, Number, String, isFinite,
+  json: (o, status) => ({ _json: o, status: status || 200 }),
+  fail: (status, error) => ({ _json: { error }, status }),
+  clean: (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200),
+  now: () => new Date(T0).toISOString(),
+  get: async (env, k) => env.PORTAL.get(k, 'json'),
+  put: async (env, k, v) => env.PORTAL.put(k, JSON.stringify(v)),
+};
+const A = new Function(...Object.keys(sandbox3),
+  slice('const TRIAL_DAYS = 3;', 'async function signup(env, req, origin)') +
+  slice('const socialLocation = (c) =>', 'async function socialAccounts(env, req)') +
+  slice('const publicClient = (c) =>', '/* ---------------- Plans, the 3-day trial') +
+  slice('async function adminClientPlan(env, req) {', 'async function adminCreate(env, req, origin) {') +
+  '\nreturn { adminClientPlan };'
+)(...Object.values(sandbox3));
+
+const kvp = (seed) => {
+  const m = new Map(Object.entries(seed || {}).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
+  return { _m: m,
+    get: async (k, t) => { const v = m.get(k); return v == null ? null : (t === 'json' ? JSON.parse(v) : v); },
+    put: async (k, v) => { m.set(k, typeof v === 'string' ? v : JSON.stringify(v)); },
+    delete: async (k) => { m.delete(k); } };
+};
+const TWO = () => kvp({
+  'clients:index': ['c1', 'c2'],
+  'client:c1': { id: 'c1', name: 'Dana Whitfield', business: 'Whitfield Plumbing', email: 'd@e.com' },
+  'client:c2': { id: 'c2', name: 'Marco Lindqvist', business: 'Lindqvist Dental', email: 'm@e.com', locationId: 'LOCmarco123' },
+});
+
+head('Two clients can never share one social workspace');
+{
+  const PORTAL = TWO();
+  const r = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', locationId: 'LOCmarco123' }) });
+  ok(r.status === 409, 'linking Dana to Marco\'s workspace is refused (got ' + r.status + ')');
+  ok(/Lindqvist Dental/.test(r._json.error), 'and the refusal NAMES who already has it, so the mistake is obvious');
+  ok(/each other/i.test(r._json.error), 'and says what would have happened');
+  ok(!JSON.parse(PORTAL._m.get('client:c1')).locationId, 'and Dana was not linked to anything');
+  ok(JSON.parse(PORTAL._m.get('client:c2')).locationId === 'LOCmarco123', 'and Marco keeps his');
+
+  /* Re-saving a client's own workspace must still work - otherwise editing
+     any other field on that row fails for no visible reason. */
+  const r2 = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c2', locationId: 'LOCmarco123' }) });
+  ok(r2._json.ok === true, 'but a client can be re-saved with the workspace they already have');
+}
+
+head('A workspace id is validated, never guessed');
+{
+  for (const junk of ['short', 'has space', '../../etc/passwd', 'a'.repeat(50), 'LOC-123!']) {
+    const PORTAL = TWO();
+    const r = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', locationId: junk }) });
+    ok(r.status === 400, 'refuses a malformed workspace id (' + JSON.stringify(junk) + ')');
+    ok(!JSON.parse(PORTAL._m.get('client:c1')).locationId, 'and stores nothing for ' + JSON.stringify(junk));
+  }
+  const PORTAL = TWO();
+  const good = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', locationId: 'LOCdana9876' }) });
+  ok(good._json.linked === true, 'a well-formed id links');
+  ok(JSON.parse(PORTAL._m.get('client:c1')).locationId === 'LOCdana9876', 'and is stored');
+  const clear = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', locationId: '' }) });
+  ok(clear._json.linked === false && JSON.parse(PORTAL._m.get('client:c1')).locationId === null, 'and an empty value unlinks it cleanly');
+}
+
+head('Granting a plan by hand is recorded as a grant, not as revenue');
+{
+  const PORTAL = TWO();
+  const r = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', plan: 'pro', months: 1 }) });
+  ok(r._json.plan.state === 'paid' && r._json.plan.plan === 'pro', 'the client is on Pro');
+  const c = JSON.parse(PORTAL._m.get('client:c1'));
+  ok(c.planHistory.length === 1 && c.planHistory[0].by === 'admin',
+    'and it is stamped "by: admin", so a free month he gave away is not counted later as money he earned');
+  ok(Math.round((Date.parse(c.planEndsAt) - T0) / DAY) >= 28, 'and it runs about a month');
+
+  /* Extending stacks on what is there rather than replacing it. */
+  await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', plan: 'pro', months: 1 }) });
+  const c2 = JSON.parse(PORTAL._m.get('client:c1'));
+  ok(Math.round((Date.parse(c2.planEndsAt) - T0) / DAY) >= 58, 'a second month stacks on the first (got ' + Math.round((Date.parse(c2.planEndsAt) - T0) / DAY) + ' days)');
+  ok(c2.planHistory.length === 2, 'and both grants are on the record');
+
+  ok((await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', plan: 'enterprise', months: 1 }) })).status === 400, 'an unknown plan is refused');
+  ok((await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', plan: 'pro', months: 0 }) })).status === 400, 'a plan with no months is refused');
+  ok((await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'nope', plan: 'pro', months: 1 }) })).status === 404, 'an unknown client is a 404');
+
+  const cleared = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', plan: null }) });
+  ok(cleared._json.plan.state === 'trial_over' || cleared._json.plan.state === 'none', 'clearing a plan really removes access');
+}
+
+head('Extending a trial adds days and never takes them away');
+{
+  const PORTAL = kvp({ 'clients:index': ['c1'], 'client:c1': { id: 'c1', name: 'Dana', email: 'd@e.com', trialEndsAt: iso(T0 + 2 * DAY), trialUsed: true } });
+  await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', trialDays: 5 }) });
+  const c = JSON.parse(PORTAL._m.get('client:c1'));
+  ok(Math.round((Date.parse(c.trialEndsAt) - T0) / DAY) === 7, 'five more days on top of the two remaining makes seven (got ' + Math.round((Date.parse(c.trialEndsAt) - T0) / DAY) + ')');
+  const before = c.trialEndsAt;
+  await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', trialDays: 0 }) });
+  ok(JSON.parse(PORTAL._m.get('client:c1')).trialEndsAt === before, 'zero days changes nothing rather than ending the trial');
+  await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c1', trialDays: 9999 }) });
+  const capped = Math.round((Date.parse(JSON.parse(PORTAL._m.get('client:c1')).trialEndsAt) - T0) / DAY);
+  ok(capped <= 97, 'and a slip of the keyboard cannot grant a decade (capped at ' + capped + ' days)');
+}
+
+head('The control room can see who is linked and who is paying');
+{
+  const PORTAL = TWO();
+  const r = await A.adminClientPlan({ PORTAL }, { json: async () => ({ id: 'c2', plan: 'starter', months: 3 }) });
+  ok(r._json.client.socialLinked === true, 'the client list shows whether a workspace is linked');
+  ok(r._json.client.plan === 'starter', 'and which plan they are on');
+  ok(!('pw' in r._json.client) && !('locationId' in r._json.client),
+    'without exposing the password or the raw workspace id in the client shape');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

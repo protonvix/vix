@@ -75,7 +75,7 @@ async function loadProjects(env, client) {
   const list = await Promise.all((client.projectIds || []).map((id) => get(env, "project:" + id)));
   return list.filter(Boolean);
 }
-const publicClient = (c) => ({ id: c.id, name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: c.currency, createdAt: c.createdAt, activated: !!c.pw });
+const publicClient = (c) => ({ id: c.id, name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: c.currency, createdAt: c.createdAt, activated: !!c.pw, plan: c.plan || null, planEndsAt: c.planEndsAt || null, trialEndsAt: c.trialEndsAt || null, socialLinked: !!(c.locationId && /^[A-Za-z0-9]{8,40}$/.test(c.locationId)) });
 const withStages = (p) => ({ ...p, stages: STAGES[p.type] || STAGES.other, metricKeys: METRICS[p.type] || [] });
 
 async function newInvite(env, clientId) {
@@ -111,17 +111,19 @@ async function newInvite(env, clientId) {
 
 const TRIAL_DAYS = 3;
 
-/* PRICES ARE NOT SET, DELIBERATELY. Promise sets these; the upgrade route
-   refuses while they are 0 rather than charging a number nobody chose. A
-   guessed price that reaches a real card is worse than a feature that is
-   plainly not finished yet. */
+/* Set by Promise on 12 December 2026. Worth knowing what reaches the bank:
+   the processor takes 5% + $0.40, plus 1.5% more on a card not issued in the
+   US - and the US, UK, Canada and Australia are the markets, so most clients
+   are the dearer kind. Starter nets about $45.50 of $49, Pro about $92.15 of
+   $99. The 12-month option is the one that actually helps: one $470.40 charge
+   costs $31 in fees where twelve monthly ones cost $42. */
 const PLAN_FEATURES = {
   starter: ["contacts", "pipeline", "booking", "reviews", "forms"],
   pro: ["contacts", "pipeline", "booking", "reviews", "forms", "social", "campaigns", "funnels", "workflows", "ai"],
 };
 const PLANS = {
-  starter: { name: "Starter", usd: 0, features: PLAN_FEATURES.starter },
-  pro: { name: "Pro", usd: 0, features: PLAN_FEATURES.pro },
+  starter: { name: "Starter", usd: 49, features: PLAN_FEATURES.starter },
+  pro: { name: "Pro", usd: 99, features: PLAN_FEATURES.pro },
 };
 
 /* Sold as prepaid periods, not a subscription, because the processor cannot
@@ -303,6 +305,205 @@ async function activatePlan(env, q) {
   return true;
 }
 
+/* ---------------- Posting to a client's own social accounts ----------------
+
+   Promise already pays for a platform that has done every one of the
+   approvals this needs, so this is a thin layer in front of its API rather
+   than six integrations of our own. The alternative was registering our own
+   app on each platform: Meta wants App Review AND Business Verification (one
+   developer reported 22+ business days stuck in review in late 2026), TikTok
+   caps an unaudited app at 5 users a day and will only post to PRIVATE
+   accounts, and X now charges per post. That is 4-8 weeks before a single
+   client post goes out, to rebuild what we already rent.
+
+   TWO THINGS TO KNOW BEFORE CHANGING THIS FILE.
+
+   1. IT IS UNVERIFIED AGAINST THE LIVE API. It is written from the published
+      reference, but no key existed when it was built, so nothing here has
+      ever spoken to the real service. The accounts endpoint's response shape
+      in particular comes from one line of another page - its own reference
+      page would not load. So every unexpected shape is reported as an error
+      with the body attached, never shrugged off: a silent empty list here
+      reads to a client as "I have no accounts connected" and they will go
+      and reconnect them, which fixes nothing and costs a support message.
+
+   2. THE SUPPLIER IS NEVER NAMED TO A CLIENT. Not in a success message, not
+      in an error, not in a field name the browser can see. The whole site
+      rule applies hardest here, because this is the one place our code talks
+      to theirs and the temptation to pass their error text straight through
+      is strongest. Their messages are mapped; they are not forwarded.
+*/
+
+const SOCIAL_BASE = "https://services.leadconnectorhq.com";
+const SOCIAL_VERSION = "v3"; /* Required header. Omitting it is a 401 that reads like a bad key. */
+const SOCIAL_TYPES = new Set(["post", "story", "reel"]);
+const SOCIAL_MEDIA_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/gif", "video/mp4", "video/mov", "video/webm"]);
+/* Platforms that refuse a post carrying no picture or video. Checked here so
+   the client gets told before the post is sent, rather than getting a 422
+   back from a service they have never heard of. */
+const SOCIAL_NEEDS_MEDIA = new Set(["instagram"]);
+/* The strictest caption limit among the platforms a post is going to wins,
+   because the post is one body sent to all of them. */
+const SOCIAL_CAP = { bluesky: 300, threads: 500, pinterest: 800, google: 1500, gmb: 1500, instagram: 2200, tiktok: 2200, linkedin: 3000, facebook: 63206 };
+
+const socialReady = (env) => !!(env.SOCIAL_TOKEN && String(env.SOCIAL_TOKEN).trim());
+
+async function social(env, path, init) {
+  if (!socialReady(env)) return { ok: false, status: 503, why: "not-configured" };
+  let r;
+  try {
+    r = await fetch(SOCIAL_BASE + path, {
+      ...init,
+      headers: {
+        Authorization: "Bearer " + String(env.SOCIAL_TOKEN).trim(),
+        Version: SOCIAL_VERSION,
+        Accept: "application/json",
+        ...(init && init.body ? { "Content-Type": "application/json" } : {}),
+        ...((init && init.headers) || {}),
+      },
+    });
+  } catch (e) {
+    /* A network failure is not a client error and must not be reported as
+       one. "Your post was rejected" sends them editing the caption. */
+    return { ok: false, status: 502, why: "unreachable", detail: String(e && e.message || e) };
+  }
+  const text = await r.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+  if (!r.ok) return { ok: false, status: r.status, why: "rejected", body, raw: text.slice(0, 600) };
+  if (body === null && text) return { ok: false, status: 502, why: "not-json", raw: text.slice(0, 600) };
+  return { ok: true, status: r.status, body };
+}
+
+/* Their wording never reaches a client, both because it names the supplier
+   and because it is written for a developer. */
+function socialWhy(r) {
+  if (r.why === "not-configured") return "Posting is not switched on for your account yet. Message us and we will finish connecting it.";
+  if (r.why === "unreachable") return "We could not reach the posting service just now. Nothing was posted - please try again in a minute.";
+  if (r.why === "not-json") return "The posting service sent something we could not read. Nothing was posted and we have been told.";
+  if (r.status === 401 || r.status === 403) return "Your social connection has expired. Reconnect your accounts and try again.";
+  if (r.status === 404) return "We could not find your social workspace. Message us and we will check it.";
+  if (r.status === 422) return "One of the platforms refused this post. Check the caption length and that any photo or video is a supported type.";
+  if (r.status === 429) return "Too many posts at once. Please wait a minute and try again.";
+  return "The post could not be sent. Nothing was published and we have been told.";
+}
+
+/* Each portal client needs the id of their own workspace on the platform.
+   Promise sets it from the control room when he sets a client up; there is no
+   way to guess it, and guessing it would post a client's content into
+   SOMEBODY ELSE'S accounts - which is the worst thing this file could do, so
+   there is no fallback and no default. */
+const socialLocation = (c) => (c && typeof c.locationId === "string" && /^[A-Za-z0-9]{8,40}$/.test(c.locationId) ? c.locationId : null);
+
+async function socialAccounts(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "social"); if (gate) return gate;
+  const loc = socialLocation(c);
+  if (!loc) return json({ accounts: [], notLinked: true, note: "Your social workspace is not connected yet. Message us and we will set it up." });
+  const r = await social(env, "/social-media-posting/oauth/" + loc + "/accounts");
+  if (!r.ok) return json({ error: socialWhy(r), accounts: [] }, r.status === 503 ? 503 : 502);
+  /* The shape here is the unverified part. Look for the list wherever the
+     reference suggests it might be, and if none of those hold an array, say
+     so loudly instead of returning [] - an empty list is indistinguishable
+     from "you have nothing connected", which is a lie that costs a support
+     message and a pointless reconnect. */
+  const b = r.body || {};
+  const list = [b.accounts, b.results && b.results.accounts, b.data, b.results].find((x) => Array.isArray(x));
+  if (!list) return json({ error: "We could not read your connected accounts. Nothing is wrong with your accounts - this is our end, and we have been told.", accounts: [], shape: Object.keys(b).slice(0, 12) }, 502);
+  const accounts = list.map((a) => ({
+    id: String((a && (a.id || a._id)) || ""),
+    platform: String((a && (a.platform || a.provider || a.type)) || "").toLowerCase(),
+    name: clean((a && (a.name || a.accountName || a.username)) || "", 80),
+    avatar: typeof (a && a.avatar) === "string" && /^https:\/\//.test(a.avatar) ? a.avatar : "",
+  })).filter((a) => a.id);
+  return json({ accounts });
+}
+
+/* Everything that would come back as a 422 is checked here first, in the
+   order a person would hit it. A refusal we write ourselves can say which
+   field and what to do; a 422 forwarded from a service the client has never
+   heard of cannot. */
+async function socialPost(env, req, origin) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "social"); if (gate) return gate;
+  const loc = socialLocation(c);
+  if (!loc) return fail(409, "Your social workspace is not connected yet. Message us and we will set it up.");
+
+  const b = await req.json().catch(() => ({}));
+  const type = clean(b.type, 10) || "post";
+  if (!SOCIAL_TYPES.has(type)) return fail(400, "Choose a post, a story or a reel.");
+
+  const ids = (Array.isArray(b.accountIds) ? b.accountIds : []).map((x) => clean(x, 60)).filter(Boolean);
+  if (!ids.length) return fail(400, "Choose at least one account to post to.");
+  if (ids.length > 25) return fail(400, "That is too many accounts for one post.");
+
+  const summary = String(b.summary == null ? "" : b.summary).trim();
+  const media = (Array.isArray(b.media) ? b.media : []).slice(0, 10).map((mi) => ({
+    url: clean(mi && mi.url, 2000), type: clean(mi && mi.type, 40).toLowerCase(),
+  }));
+  for (const mi of media) {
+    if (!/^https:\/\//.test(mi.url)) return fail(400, "Every photo or video needs a secure https link.");
+    if (!SOCIAL_MEDIA_TYPES.has(mi.type)) return fail(400, "That file type is not supported. Use a JPEG, PNG, GIF, MP4, MOV or WebM.");
+  }
+  if (!summary && !media.length) return fail(400, "Write something, or add a photo or video.");
+
+  /* Which platforms is this actually going to? Needed for the two checks
+     below, and it is also the reason the account list is fetched rather than
+     trusted from the browser: a caption limit enforced only in the page is
+     not enforced. */
+  let platforms = [];
+  const acc = await social(env, "/social-media-posting/oauth/" + loc + "/accounts");
+  if (acc.ok) {
+    const ab = acc.body || {};
+    const list = [ab.accounts, ab.results && ab.results.accounts, ab.data, ab.results].find((x) => Array.isArray(x)) || [];
+    const byId = new Map(list.map((a) => [String((a && (a.id || a._id)) || ""), String((a && (a.platform || a.provider || a.type)) || "").toLowerCase()]));
+    const unknown = ids.filter((id) => !byId.has(id));
+    if (list.length && unknown.length) return fail(400, "One of those accounts is not connected to your workspace. Refresh the page and try again.");
+    platforms = ids.map((id) => byId.get(id)).filter(Boolean);
+  }
+  if (platforms.length) {
+    const cap = Math.min(...platforms.map((pf) => SOCIAL_CAP[pf] || 63206));
+    if (summary.length > cap) return fail(400, "That caption is " + summary.length + " characters. The shortest limit among the accounts you picked is " + cap + ", so please trim it.");
+    const needy = platforms.filter((pf) => SOCIAL_NEEDS_MEDIA.has(pf));
+    if (needy.length && !media.length) return fail(400, "A post to " + needy[0].replace(/^./, (x) => x.toUpperCase()) + " must include a photo or a video.");
+  }
+
+  /* Scheduling. Their API rejects anything under a minute ahead with a 422,
+     so the boundary is enforced here with a margin - a client who picks "in
+     one minute" and spends twenty seconds reading the confirmation would
+     otherwise be refused by the clock, not by anything they did. */
+  const body = { type, accountIds: ids, summary, media };
+  const whenRaw = clean(b.scheduleDate, 40);
+  if (whenRaw) {
+    const t = Date.parse(whenRaw);
+    if (!t) return fail(400, "That date did not make sense. Please pick the time again.");
+    if (t < Date.now() + 120000) return fail(400, "Please pick a time at least two minutes from now.");
+    if (t > Date.now() + 365 * 86400000) return fail(400, "That is more than a year away.");
+    body.status = "scheduled";
+    body.scheduleDate = new Date(t).toISOString();
+  } else {
+    body.status = "published";
+  }
+  if (b.draft === true) { body.status = "draft"; delete body.scheduleDate; }
+  if (c.socialUserId) body.userId = clean(c.socialUserId, 40);
+
+  const r = await social(env, "/social-media-posting/" + loc + "/posts", { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok) {
+    /* Promise hears about the ones that are our fault, with the real detail,
+       because the client's message is deliberately vague and he cannot debug
+       from it. */
+    if (r.why !== "rejected" || r.status >= 500)
+      await sendEmail(env, { subject: "⚠️ Social post failed for " + (c.business || c.name), text: "Client: " + c.name + " <" + c.email + ">\nWorkspace: " + loc + "\nWhy: " + r.why + " (" + r.status + ")\n" + (r.raw || JSON.stringify(r.body || {}).slice(0, 600)) + "\n\nNothing was posted.\n\n" + origin + "/portal/admin/" });
+    return json({ error: socialWhy(r) }, r.status === 503 ? 503 : 502);
+  }
+  const res = (r.body && r.body.results) || {};
+  const post = res.post || {};
+  const id = String(post._id || post.id || "");
+  return json({ ok: true, id, status: clean(post.status, 30) || body.status, scheduledFor: body.scheduleDate || null, accounts: ids.length });
+}
+
 /* ---------------- client routes ---------------- */
 async function join(env, req) {
   const b = await req.json().catch(() => ({}));
@@ -454,6 +655,75 @@ async function createClientWithProjects(env, b, origin, note) {
   await put(env, "client:" + c.id, c);
   const token = c.pw ? null : await newInvite(env, c.id);
   return { client: c, projectIds: c.projectIds.slice(-services.length), invite: token ? `${origin}/portal/join/?t=${token}` : null, loginUrl: `${origin}/portal/` };
+}
+/* Promise sets a client's plan and links their social workspace by hand.
+
+   Two deliberate choices. The workspace id can only be SET or CLEARED here -
+   never guessed, never derived - because that id decides whose Instagram a
+   post lands in, and a wrong one publishes a client's content to somebody
+   else's audience. And granting a plan is recorded in planHistory with
+   "by: admin", so a free month he gave someone is distinguishable later from
+   one they paid for; otherwise the revenue figures quietly include gifts.
+*/
+async function adminClientPlan(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const c = await get(env, "client:" + clean(b.id, 40));
+  if (!c) return fail(404, "Client not found.");
+
+  if (typeof b.locationId === "string") {
+    /* Validate the RAW value, not a trimmed-to-40 copy of it. clean() would
+       cut a 50-character paste down to 40 characters that then pass the
+       pattern happily - so a wrong id becomes a DIFFERENT, perfectly
+       valid-looking id, pointing at a workspace nobody chose. Silent
+       truncation of an identifier is how a post ends up in a stranger's
+       account, so an over-long value is refused outright. */
+    const v = b.locationId.trim();
+    if (v && !/^[A-Za-z0-9]{8,40}$/.test(v)) return fail(400, "That workspace id does not look right. It should be 8-40 letters and numbers, with nothing else.");
+    /* Refuse to point two clients at one workspace. It is almost always a
+       paste into the wrong row, and the consequence is one client posting
+       into another's accounts - so it is worth being noisy about. */
+    if (v) {
+      for (const id of (await get(env, "clients:index")) || []) {
+        if (id === c.id) continue;
+        const other = await get(env, "client:" + id);
+        if (other && other.locationId === v) return fail(409, "That workspace is already linked to " + (other.business || other.name) + ". Two clients cannot share one, or their posts would go to each other's accounts.");
+      }
+    }
+    c.locationId = v || null;
+  }
+  if (typeof b.socialUserId === "string") c.socialUserId = clean(b.socialUserId, 40) || null;
+
+  if (b.plan !== undefined) {
+    const key = b.plan === null || b.plan === "" ? null : clean(b.plan, 20);
+    if (key !== null && !PLANS[key]) return fail(400, "Unknown plan.");
+    const months = Math.max(0, Math.min(36, +b.months || 0));
+    if (key && !months) return fail(400, "Say how many months.");
+    if (key) {
+      const from = Math.max(Date.now(), ms(c.planEndsAt));
+      const d = new Date(from); d.setMonth(d.getMonth() + months);
+      c.plan = key; c.planEndsAt = d.toISOString();
+      c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: key, months, by: "admin" }]).slice(-40);
+    } else {
+      c.plan = null; c.planEndsAt = null;
+      c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: null, months: 0, by: "admin", note: "cleared" }]).slice(-40);
+    }
+  }
+
+  /* Extending a trial by hand, for the client who asked for a few more days.
+     It never shortens one - that would be taking back something promised -
+     and it is capped so a slip of the keyboard cannot grant a decade. */
+  if (b.trialDays !== undefined) {
+    const d = Math.max(0, Math.min(90, +b.trialDays || 0));
+    if (d) {
+      const from = Math.max(Date.now(), ms(c.trialEndsAt));
+      c.trialEndsAt = new Date(from + d * 86400000).toISOString();
+      if (!c.trialStartedAt) c.trialStartedAt = now();
+      c.trialUsed = true;
+    }
+  }
+
+  await put(env, "client:" + c.id, c);
+  return json({ ok: true, client: publicClient(c), plan: planPublic(c), locationId: c.locationId || "", linked: !!socialLocation(c) });
 }
 async function adminCreate(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -2611,6 +2881,8 @@ export async function onRequest(ctx) {
   try {
     if (path === "signup" && m === "POST") return signup(env, req, url.origin);
     if (path === "plan" && m === "GET") return planGet(env, req);
+    if (path === "social/accounts" && m === "GET") return socialAccounts(env, req);
+    if (path === "social/post" && m === "POST") return socialPost(env, req, url.origin);
     if (path === "plan/upgrade" && m === "POST") return planUpgrade(env, req, url.origin);
     if (path === "join" && m === "POST") return join(env, req);
     if (path === "invite" && m === "GET") return inviteInfo(env, url);
@@ -2655,6 +2927,7 @@ export async function onRequest(ctx) {
       if (a === "backup/run" && m === "POST") return json(await runBackup(env, { force: true }));
       if (a === "restore" && m === "POST") return adminRestore(env, req);
       if (a === "clients" && m === "GET") return adminClients(env);
+      if (a === "client/plan" && m === "POST") return adminClientPlan(env, req);
       if (a === "clients" && m === "POST") return adminCreate(env, req, url.origin);
       if (a === "invite" && m === "POST") return adminInvite(env, req, url.origin);
       if (a === "project" && m === "POST") return adminProject(env, req);
