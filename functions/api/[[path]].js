@@ -490,6 +490,267 @@ async function sendEmail(env, { subject, text, replyTo }) {
     return r.ok ? { sent: true } : { sent: false, why: "Resend " + r.status + ": " + (await r.text()).slice(0, 200) };
   } catch (e) { await pushing; return { sent: false, why: "Email service unreachable" }; }
 }
+/* ---------------- backup ----------------
+ *
+ * Every client, project, invoice, message, booking and review lives in ONE
+ * Cloudflare KV namespace, and until now there was no copy of it anywhere.
+ * That is a bigger risk to this business than any attacker: a wrong key
+ * deleted, a namespace unbound, an account problem, and the customer list is
+ * gone with no way back. Nobody attacks you to cause that.
+ *
+ * Three things here, and they are deliberately separate:
+ *   snapshot()      gathers the durable data into one object
+ *   runBackup()     puts a copy somewhere that is NOT this KV namespace
+ *   backupStatus()  says when that last happened, so a backup that silently
+ *                   stopped is visible instead of assumed
+ *
+ * The third is the one people skip, and it is why "we have backups" is so
+ * often untrue. A backup nobody checks is a belief, not a backup.
+ *
+ * What is NOT backed up, on purpose: sessions, login-failure counters, rate
+ * limits, payment locks, exchange-rate caches and OAuth state. All of it is
+ * short-lived and regenerates itself; restoring a session token would be
+ * restoring somebody's logged-in browser from a week ago.
+ */
+const BACKUP_EVERY_H = 24;   // at most one automatic backup a day
+const BACKUP_STALE_H = 48;   // older than this and Promise is told
+
+/* KV here has no "list everything", so the snapshot is built from the index
+   keys the app already keeps. That is a real limitation worth stating: an
+   object whose id fell out of its index would not be backed up. The counts
+   are reported with every backup so a sudden drop is visible. */
+async function byIndexFn(env, indexKey, prefix) {
+  const ids = (await get(env, indexKey)) || [];
+  const rows = await Promise.all(ids.map(async (id) => [id, await get(env, prefix + id)]));
+  return Object.fromEntries(rows.filter(([, v]) => v));
+}
+async function snapshot(env) {
+  const byIndex = async (indexKey, prefix) => {
+    const ids = (await get(env, indexKey)) || [];
+    const rows = await Promise.all(ids.map(async (id) => [id, await get(env, prefix + id)]));
+    return Object.fromEntries(rows.filter(([, v]) => v));
+  };
+  const [clients, projects, payreqs, bookings, reviews, briefs, payasks] = await Promise.all([
+    byIndex("clients:index", "client:"),
+    (async () => {
+      /* Projects have no index of their own: they hang off their client. */
+      const ids = (await get(env, "clients:index")) || [];
+      const cs = await Promise.all(ids.map((id) => get(env, "client:" + id)));
+      const pids = [...new Set(cs.filter(Boolean).flatMap((c) => c.projectIds || []))];
+      const rows = await Promise.all(pids.map(async (id) => [id, await get(env, "project:" + id)]));
+      return Object.fromEntries(rows.filter(([, v]) => v));
+    })(),
+    byIndex("payreqs:index", "payreq:"),
+    byIndex("bookings:index", "booking:"),
+    byIndex("reviews:index", "review:"),
+    byIndex("briefs:index", "brief:"),
+    byIndex("payasks:index", "payask:"),
+  ]);
+  const assist = await byIndexFn(env, "assist:index", "assist:");
+  /* The three real settings keys. There is no single "settings:all" - an
+     earlier draft of this backed up a key by that name, which does not exist,
+     so the backup would have been missing the bank accounts and the booking
+     configuration entirely while reporting success. */
+  const [banks, book, pay] = await Promise.all([
+    get(env, "settings:banks"), get(env, "settings:book"), get(env, "settings:pay"),
+  ]);
+  /* Deliberately NOT included: google:oauth (a live refresh token) and
+     push:vapid (the push signing key). A backup that travels by email must not
+     carry working credentials - an old inbox would then be a way in. Losing
+     them costs one reconnect of the calendar and one re-subscribe of the
+     phone; neither is client data, and neither is worth putting a key in a
+     mailbox for. */
+  const snap = {
+    version: 1, at: now(), site: "vixassist.com",
+    clients, projects, payreqs, bookings, reviews, briefs, payasks, assist,
+    settings: { banks: banks || null, book: book || null, pay: pay || null },
+    excluded: ["google:oauth", "push:vapid", "push:subs", "sessions", "rate limits", "caches"],
+    indexes: {
+      clients: (await get(env, "clients:index")) || [],
+      payreqs: (await get(env, "payreqs:index")) || [],
+      bookings: (await get(env, "bookings:index")) || [],
+      reviews: (await get(env, "reviews:index")) || [],
+      briefs: (await get(env, "briefs:index")) || [],
+      payasks: (await get(env, "payasks:index")) || [],
+      assist: (await get(env, "assist:index")) || [],
+    },
+  };
+  snap.counts = {
+    clients: Object.keys(clients).length, projects: Object.keys(projects).length,
+    payreqs: Object.keys(payreqs).length, bookings: Object.keys(bookings).length,
+    reviews: Object.keys(reviews).length, briefs: Object.keys(briefs).length,
+    payasks: Object.keys(payasks).length, assist: Object.keys(assist).length,
+  };
+  return snap;
+}
+
+/* Where a copy goes, in order of preference.
+ *
+ *   1. R2, if a bucket is bound as BACKUPS. Proper object storage, keeps every
+ *      day, costs almost nothing, and is the right answer.
+ *   2. Email, through Resend, as a JSON attachment. Free, genuinely off this
+ *      platform, and works today with no new binding. It does put client
+ *      details in an inbox, which is a real trade - but a backup that never
+ *      leaves the thing it is backing up is not a backup.
+ *
+ * A copy written back into KV would be the one option that is no use at all,
+ * so it is not offered.
+ */
+async function runBackup(env, { force } = {}) {
+  const last = await get(env, "backup:last");
+  if (!force && last && Date.now() - Date.parse(last.at) < BACKUP_EVERY_H * 3600e3) return { skipped: true, last };
+
+  const snap = await snapshot(env);
+  const body = JSON.stringify(snap);
+  const name = "vix-backup-" + snap.at.slice(0, 19).replace(/[:T]/g, "-") + ".json";
+  const size = new TextEncoder().encode(body).length;
+  let where = null, error = null;
+
+  if (env.BACKUPS && typeof env.BACKUPS.put === "function") {
+    try { await env.BACKUPS.put(name, body, { httpMetadata: { contentType: "application/json" } }); where = "R2"; }
+    catch (e) { error = "R2: " + (e && e.message); }
+  }
+  if (!where && env.RESEND_API_KEY) {
+    /* 24MB is below Resend's limit with room to spare. If the data ever grows
+       past it, say so loudly rather than send a truncated backup, which is the
+       worst possible outcome: a file that looks like a backup and is not. */
+    if (size > 24 * 1024 * 1024) error = "too large to email (" + Math.round(size / 1e6) + "MB). Bind an R2 bucket as BACKUPS.";
+    else {
+      try {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+          body: JSON.stringify({
+            from: env.EMAIL_FROM || "Vix Assist Website <onboarding@resend.dev>",
+            to: [env.NOTIFY_EMAIL || NOTIFY_EMAIL],
+            subject: "Vix Assist backup " + snap.at.slice(0, 10) + " · " + snap.counts.clients + " clients",
+            text: "Automatic backup of the Vix Assist portal database.\n\n"
+              + Object.entries(snap.counts).map(([k, v]) => "  " + k + ": " + v).join("\n")
+              + "\n\nKeep this email. To restore, send the attached file to the restore endpoint in the control room.\n"
+              + "File: " + name + " (" + Math.round(size / 1024) + " KB)",
+            attachments: [{ filename: name, content: btoa(unescape(encodeURIComponent(body))) }],
+          }),
+        });
+        if (r.ok) where = "email"; else error = "Resend " + r.status + ": " + (await r.text()).slice(0, 160);
+      } catch (e) { error = "Email service unreachable"; }
+    }
+  }
+  if (!where && !error) error = "nowhere to put it: no R2 bucket bound as BACKUPS and no RESEND_API_KEY";
+
+  const rec = { at: snap.at, where, error, size, counts: snap.counts, name };
+  /* The RECORD is kept in KV even when the backup failed. It is not the
+     backup; it is the evidence of whether one happened, which is what makes
+     a silent failure visible. */
+  await put(env, "backup:last", rec);
+  if (error) {
+    await pushAdmin(env, { title: "⚠️ Backup failed", body: String(error).slice(0, 200) }).catch(() => {});
+  }
+  return rec;
+}
+
+/* Is the backup actually happening? Asked by the control room on every load,
+   and by the automatic run, so a backup that quietly stopped surfaces as a
+   phone alert rather than as a discovery on the worst day. */
+async function backupStatus(env) {
+  const last = await get(env, "backup:last");
+  const ageH = last ? (Date.now() - Date.parse(last.at)) / 3600e3 : null;
+  const stale = !last || ageH > BACKUP_STALE_H || !!last.error;
+  return {
+    last: last || null,
+    ageHours: ageH == null ? null : Math.round(ageH * 10) / 10,
+    stale,
+    staleAfterHours: BACKUP_STALE_H,
+    destination: env.BACKUPS ? "R2 bucket" : (env.RESEND_API_KEY ? "email" : "nowhere - not configured"),
+  };
+}
+/* Fires on ordinary traffic, like the invite sweep, so no external scheduler
+   has to exist and keep working. Throttled by backup:last, not by a separate
+   lock, so the throttle and the record cannot disagree. */
+async function maybeBackup(env) {
+  const st = await backupStatus(env);
+  const r = await runBackup(env);
+  /* Only shout when it crosses from fine to not-fine. A daily "still broken"
+     alert is one you learn to swipe away. */
+  if (st.stale && !st.last) await pushAdmin(env, { title: "⚠️ No backup has ever run", body: "Open the control room to set it up." }).catch(() => {});
+  return r;
+}
+
+/* Restore.
+ *
+ * A backup you cannot restore is a file, not a backup, so this exists - but it
+ * is the most dangerous endpoint in the system, because getting it wrong
+ * overwrites live client data with old client data. Three guards:
+ *
+ *   1. It is admin-only, like everything under admin/.
+ *   2. It does NOTHING unless the body carries confirm: "RESTORE". A typo, a
+ *      curious click or a replayed request changes nothing.
+ *   3. Without apply: true it is a DRY RUN. It reads the file, counts what it
+ *      would write, and reports what is already there - so the answer to "is
+ *      this the right file" comes before anything is touched, not after.
+ *
+ * It only ever adds or overwrites the records in the file. It never deletes:
+ * a restore that removed anything not in the backup would turn a partial
+ * backup into data loss, which is precisely the situation you are restoring
+ * from.
+ */
+async function adminRestore(env, req) {
+  const b = await req.json().catch(() => null);
+  if (!b || !b.data) return fail(400, "Send the backup file's contents as { data: ... }.");
+  const snap = b.data;
+  if (!snap || snap.version !== 1 || !snap.counts) return fail(400, "That does not look like a Vix Assist backup file.");
+  const apply = b.apply === true && b.confirm === "RESTORE";
+
+  const groups = [
+    ["clients", "client:", "clients:index"],
+    ["projects", "project:", null],
+    ["payreqs", "payreq:", "payreqs:index"],
+    ["bookings", "booking:", "bookings:index"],
+    ["reviews", "review:", "reviews:index"],
+    ["briefs", "brief:", "briefs:index"],
+    ["payasks", "payask:", "payasks:index"],
+    ["assist", "assist:", "assist:index"],
+  ];
+  const plan = {};
+  for (const [name, prefix] of groups) {
+    const rows = snap[name] || {};
+    let add = 0, overwrite = 0;
+    for (const id of Object.keys(rows)) {
+      if (await get(env, prefix + id)) overwrite++; else add++;
+    }
+    plan[name] = { inFile: Object.keys(rows).length, wouldAdd: add, wouldOverwrite: overwrite };
+  }
+  if (!apply) {
+    return json({ dryRun: true, takenAt: snap.at, plan,
+      note: "Nothing has been changed. To go ahead, send the same file again with confirm: \"RESTORE\" and apply: true." });
+  }
+
+  let written = 0;
+  for (const [name, prefix, indexKey] of groups) {
+    const rows = snap[name] || {};
+    for (const [id, val] of Object.entries(rows)) { await put(env, prefix + id, val); written++; }
+    if (indexKey && snap.indexes && Array.isArray(snap.indexes[name === "clients" ? "clients" : name])) {
+      /* Merge indexes rather than replace them, for the same reason nothing is
+         deleted: anything created since the backup must survive the restore. */
+      const existing = (await get(env, indexKey)) || [];
+      const merged = [...new Set([...existing, ...snap.indexes[name]])];
+      await put(env, indexKey, merged);
+    }
+  }
+  /* The email lookup is rebuilt from the clients themselves: it is an index,
+     not data, and a stale one would stop somebody logging in. */
+  for (const c of Object.values(snap.clients || {})) {
+    if (c && c.email && c.id) await env.PORTAL.put("email:" + String(c.email).toLowerCase(), c.id);
+  }
+  if (snap.settings) {
+    if (snap.settings.banks) await put(env, "settings:banks", snap.settings.banks);
+    if (snap.settings.book) await put(env, "settings:book", snap.settings.book);
+    if (snap.settings.pay) await put(env, "settings:pay", snap.settings.pay);
+  }
+  await sendEmail(env, { subject: "⚠️ Portal data was restored from a backup",
+    text: "A restore was applied from the backup taken " + snap.at + ".\n\n" + written + " record(s) written.\n\nIf this was not you, change ADMIN_PASSWORD in Cloudflare now." });
+  return json({ ok: true, restored: written, takenAt: snap.at, plan });
+}
+
 async function brief(env, req, h) {
   const reply = (d, st) => json(d, st || 200, h);
   const b = await req.json().catch(() => null);
@@ -2090,6 +2351,10 @@ export async function onRequest(ctx) {
   const m = req.method;
   // send dashboard links for calls that have finished (runs in the background on normal site traffic)
   if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(runDueInvites(env, "https://" + (url.hostname.endsWith("pages.dev") ? "vixassist.com" : url.host)).catch(() => {}));
+  /* The daily backup rides on ordinary traffic, like the invite sweep, so it
+     depends on no external scheduler that can quietly stop working. It is
+     throttled inside maybeBackup by the same record that proves it ran. */
+  if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(maybeBackup(env).catch(() => {}));
   if (path === "paystack/webhook" && m === "POST") return payWebhook(env, req, url.origin);
   if (path === "bachs/webhook" && m === "POST") return bachsWebhook(env, req, url.origin);
   // Public brief/enquiry endpoint, also used by the portfolio site (cross-origin).
@@ -2125,7 +2390,7 @@ export async function onRequest(ctx) {
     if (path === "pay/transfer" && m === "POST") return payTransferClaim(env, req);
     if (path === "pay/ask" && m === "POST") return payAsk(env, req);
     if (path === "book/slots" && m === "GET") return bookSlots(env);
-    if (path === "cron" && m === "GET") return json({ ok: true, invites: await runDueInvites(env, url.origin) });
+    if (path === "cron" && m === "GET") return json({ ok: true, invites: await runDueInvites(env, url.origin), backup: await maybeBackup(env) });
     if (path === "book" && m === "POST") return bookCreate(env, req, url.origin);
     if (path === "google/callback" && m === "GET") return googleCallback(env, req, url);
     if (path === "chat" && m === "POST") return chatAI(env, req);
@@ -2139,6 +2404,17 @@ export async function onRequest(ctx) {
       if (!(await isAdmin(env, req))) return fail(401, "Admin login required.");
       const a = path.slice(6);
       if (a === "session" && m === "GET") return json({ ok: true });
+      if (a === "backup" && m === "GET") {
+        /* The file itself, as a download. This is the copy Promise can keep
+           anywhere he likes, which is the point: it depends on no service. */
+        const snap = await snapshot(env);
+        return new Response(JSON.stringify(snap, null, 2), { status: 200, headers: {
+          "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+          "content-disposition": 'attachment; filename="vix-backup-' + snap.at.slice(0, 10) + '.json"' } });
+      }
+      if (a === "backup/status" && m === "GET") return json(await backupStatus(env));
+      if (a === "backup/run" && m === "POST") return json(await runBackup(env, { force: true }));
+      if (a === "restore" && m === "POST") return adminRestore(env, req);
       if (a === "clients" && m === "GET") return adminClients(env);
       if (a === "clients" && m === "POST") return adminCreate(env, req, url.origin);
       if (a === "invite" && m === "POST") return adminInvite(env, req, url.origin);

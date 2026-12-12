@@ -320,7 +320,49 @@
         '<div class="card" style="margin-top:16px"><h2><i class="ph ph-bank" aria-hidden="true"></i>Bank accounts for transfer payments</h2>' +
         '<p class="note">Clients see these on the payment page when they choose "Pay by bank transfer". They are stored privately in your portal, not in the website code. Leave an account number empty to hide that account. Copy the details exactly from your Cleva or bank app.</p></div>' +
         '<div id="rows">' + banks.map(row).join("") + "</div>" +
-        '<div class="acts" style="margin-top:12px"><button class="btn btn-g" type="button" id="add-row"><i class="ph ph-plus" aria-hidden="true"></i>Add another account</button><button class="btn btn-p" type="button" id="save-banks"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save accounts</button><span class="note" id="save-msg"></span></div>';
+        '<div class="acts" style="margin-top:12px"><button class="btn btn-g" type="button" id="add-row"><i class="ph ph-plus" aria-hidden="true"></i>Add another account</button><button class="btn btn-p" type="button" id="save-banks"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save accounts</button><span class="note" id="save-msg"></span></div>' +
+        /* Backup, shown rather than buried. A backup nobody looks at is a
+           belief, not a backup - which is the whole reason the status is
+           tracked. Red when stale, so a backup that quietly stopped is
+           something you SEE here, not something you discover on the worst
+           day of the year. */
+        '<div class="card" style="margin-top:16px" id="bk-card"><h2><i class="ph ph-shield-check" aria-hidden="true"></i>Backup</h2>' +
+          '<p class="note" id="bk-state">Checking\u2026</p>' +
+          '<div class="acts" style="margin-top:12px">' +
+            '<a class="btn btn-g" id="bk-dl" href="/api/admin/backup" download><i class="ph ph-download-simple" aria-hidden="true"></i>Download a copy now</a>' +
+            '<button class="btn btn-g" type="button" id="bk-run"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i>Back up now</button>' +
+            '<span class="note" id="bk-msg"></span>' +
+          '</div></div>';
+
+      function bkPaint(x) {
+        var el = $("#bk-state"); if (!el) return;
+        if (!x.last) {
+          el.innerHTML = '<span class="err">No backup has ever run.</span> Everything \u2014 clients, projects, invoices, messages \u2014 exists in one place only. Destination: ' + esc(x.destination) + ".";
+          return;
+        }
+        var when = new Date(x.last.at).toLocaleString("en-GB"), n = x.last.counts || {};
+        /* Both halves come from the server. The count is forced to a number
+           and the label is escaped: a value that cannot be text cannot carry
+           markup, which is cheaper than trusting our own API for ever. */
+        var what = Object.keys(n).map(function (k) { return Number(n[k]) + " " + esc(k); }).join(", ");
+        if (x.last.error) {
+          el.innerHTML = '<span class="err">Last backup FAILED:</span> ' + esc(x.last.error) + " (" + esc(when) + ")";
+        } else if (x.stale) {
+          el.innerHTML = '<span class="err">Last backup was ' + Number(x.ageHours) + " hours ago</span> (" + esc(when) + "), which is over " + Number(x.staleAfterHours) + ". Something has stopped.";
+        } else {
+          el.innerHTML = '<span class="ok">Backed up ' + Number(x.ageHours) + " hours ago \u2713</span> " + esc(when) + " to " + esc(x.last.where) + ". " + esc(what) + ".";
+        }
+      }
+      api("admin/backup/status").then(bkPaint).catch(function () {
+        var el = $("#bk-state"); if (el) el.innerHTML = '<span class="err">Could not read the backup status.</span>';
+      });
+      $("#bk-run").onclick = function () {
+        $("#bk-msg").textContent = "Backing up\u2026";
+        api("admin/backup/run", {}).then(function (r) {
+          $("#bk-msg").innerHTML = r.error ? '<span class="err">' + esc(r.error) + "</span>" : '<span class="ok">Done \u2713</span>';
+          return api("admin/backup/status").then(bkPaint);
+        }).catch(function (e) { $("#bk-msg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+      };
       api("admin/client-email").then(function (x) {
         $("#ce-state").innerHTML = x.ready === "resend" ? '<span class="ok">On ✓ Payment confirmations are emailed from your own domain.</span>'
           : x.ready === "emailjs" ? '<span class="ok">On ✓ Payment confirmations are emailed from your Gmail (via EmailJS).</span>'
