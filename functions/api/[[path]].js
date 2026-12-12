@@ -84,6 +84,225 @@ async function newInvite(env, clientId) {
   return token;
 }
 
+/* ---------------- Plans, the 3-day trial, and the one gate ----------------
+
+   The product Promise sells today is a BUILD: one-off, high ticket, he does
+   the work. This is a different product on the same site - the client logs in
+   and uses the system themselves, monthly. Both can live together, but they
+   are not the same business and the code should not pretend they are.
+
+   Three rules this section exists to hold.
+
+   1. ACCESS IS COMPUTED, NEVER STORED. There is no `c.active = true` anywhere.
+      A stored flag is correct until the clock passes it and then silently
+      wrong forever, because nothing is running at 3am to flip it. Every
+      request works it out from the dates. A trial that does not end is not a
+      trial, it is a free product.
+
+   2. DENY BY DEFAULT. A feature that appears in no plan's list is locked, not
+      open. The alternative is that every feature added after today ships free
+      until somebody notices, and the person who notices is never Promise.
+
+   3. THE DOOR IS NEVER LOCKED ON SOMEBODY TRYING TO PAY. A lapsed client can
+      still log in, see what they had, message him and upgrade. Locking the
+      billing page behind the thing you want them to buy is a self-inflicted
+      wound, and it is a surprisingly common one.
+*/
+
+const TRIAL_DAYS = 3;
+
+/* PRICES ARE NOT SET, DELIBERATELY. Promise sets these; the upgrade route
+   refuses while they are 0 rather than charging a number nobody chose. A
+   guessed price that reaches a real card is worse than a feature that is
+   plainly not finished yet. */
+const PLAN_FEATURES = {
+  starter: ["contacts", "pipeline", "booking", "reviews", "forms"],
+  pro: ["contacts", "pipeline", "booking", "reviews", "forms", "social", "campaigns", "funnels", "workflows", "ai"],
+};
+const PLANS = {
+  starter: { name: "Starter", usd: 0, features: PLAN_FEATURES.starter },
+  pro: { name: "Pro", usd: 0, features: PLAN_FEATURES.pro },
+};
+
+/* Sold as prepaid periods, not a subscription, because the processor cannot
+   do recurring billing yet. That is a constraint, but the longer discount is
+   a real one and nothing silently recharges a card - which in the US, UK,
+   Canada and Australia is the safer default anyway. */
+const PERIODS = {
+  m1: { months: 1, label: "1 month", off: 0 },
+  m3: { months: 3, label: "3 months", off: 10 },
+  m12: { months: 12, label: "12 months", off: 20 },
+};
+
+/* Open to everyone, plan or no plan. See rule 3. */
+const ALWAYS_OPEN = new Set(["portal", "billing", "messages", "support", "account"]);
+
+const ms = (iso) => (iso ? Date.parse(iso) || 0 : 0);
+
+/* The whole truth about an account's access, from the dates and nothing else.
+
+   The trial and a paid plan are added together, never ranked. The first
+   version of this ranked them - it checked the paid plan first and returned -
+   and a test caught what that does: a client who signs up, trials, and
+   upgrades to Starter on day one IMMEDIATELY LOSES the features they were
+   promised for three days, because Starter is smaller than the trial. Paying
+   made them worse off. Nobody would have reported it as a bug; they would
+   have said the trial "stopped working" and asked for a refund.
+
+   So the trial runs its full three days whatever they buy. The state names
+   what is paying the bill, because that is what billing and the countdown
+   need; the feature list is the union, because that is what was promised. */
+function planState(c, atMs) {
+  const at = atMs || Date.now();
+  const trialEnds = ms(c && c.trialEndsAt), planEnds = ms(c && c.planEndsAt);
+  const named = c && c.plan && PLANS[c.plan] ? c.plan : null;
+  const paid = !!(named && planEnds > at);
+  /* The trial is every feature, as asked: "3 days free trial on all the
+     features". It reads off the top plan rather than a second list, so a
+     feature added to Pro is in the trial without anyone remembering to. */
+  const trialing = trialEnds > at;
+  if (paid || trialing) {
+    const feats = new Set();
+    if (paid) for (const f of PLANS[named].features) feats.add(f);
+    if (trialing) for (const f of PLANS.pro.features) feats.add(f);
+    return {
+      state: paid ? "paid" : "trial",
+      plan: paid ? named : "trial",
+      features: Array.from(feats),
+      until: paid ? c.planEndsAt : c.trialEndsAt,
+      daysLeft: Math.ceil(((paid ? planEnds : trialEnds) - at) / 86400000),
+      trialing, trialUntil: trialing ? c.trialEndsAt : null,
+    };
+  }
+  if (planEnds) return { state: "lapsed", plan: null, features: [], until: c.planEndsAt, daysLeft: 0, trialing: false, trialUntil: null };
+  if (trialEnds) return { state: "trial_over", plan: null, features: [], until: c.trialEndsAt, daysLeft: 0, trialing: false, trialUntil: null };
+  return { state: "none", plan: null, features: [], until: null, daysLeft: 0, trialing: false, trialUntil: null };
+}
+
+function entitled(c, feature, atMs) {
+  if (ALWAYS_OPEN.has(feature)) return true;
+  return planState(c, atMs).features.includes(feature);
+}
+
+/* Used by every gated route, so the refusal is worded once and says what to
+   do next. A 403 that only says "forbidden" makes the client message Promise
+   to find out they need to upgrade. */
+function needsPlan(c, feature) {
+  if (entitled(c, feature)) return null;
+  const s = planState(c);
+  const why = s.state === "trial_over" ? "Your 3-day free trial has ended."
+    : s.state === "lapsed" ? "Your plan ended on " + String(s.until).slice(0, 10) + "."
+    : s.state === "paid" ? "Your " + PLANS[s.plan].name + " plan does not include this yet."
+    : "This needs an active plan.";
+  return json({ error: why + " Upgrade from your dashboard to switch it back on.", feature, state: s.state, upgrade: "/portal/#plan" }, 402);
+}
+
+const planPublic = (c) => {
+  const s = planState(c);
+  return { state: s.state, plan: s.plan, planName: s.plan && PLANS[s.plan] ? PLANS[s.plan].name : s.plan === "trial" ? "Free trial" : null,
+    until: s.until, daysLeft: s.daysLeft, features: s.features, trialUsed: !!c.trialUsed, trialDays: TRIAL_DAYS,
+    trialing: s.trialing, trialUntil: s.trialUntil,
+    priced: Object.values(PLANS).some((p) => p.usd > 0) };
+};
+
+/* Self-signup. Until now a client existed only because Promise created one.
+
+   This route must never touch an existing record. If the email is already
+   known it refuses, whether or not that account has set a password - because
+   "no password yet" is exactly a real client who has not opened their invite,
+   and letting a stranger set the password on it is account takeover with
+   extra steps. The refusal is the same either way, so it does not tell an
+   outsider which emails are clients. */
+async function signup(env, req, origin) {
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const rk = "suprate:" + ip, n = +(await env.PORTAL.get(rk)) || 0;
+  if (n >= 5) return fail(429, "Too many sign-ups from this connection. Please try again in an hour.");
+  const b = await req.json().catch(() => ({}));
+  const email = clean(b.email, 200).toLowerCase();
+  const name = clean(b.name, 80);
+  const pw = String(b.password || "");
+  if (!name) return fail(400, "Please enter your name.");
+  if (!emailOk(email)) return fail(400, "Please enter a valid email address.");
+  if (pw.length < 8) return fail(400, "Please choose a password with at least 8 characters.");
+  if (b.terms !== true) return fail(400, "Please accept the terms to continue.");
+  await env.PORTAL.put(rk, String(n + 1), { expirationTtl: 3600 });
+  if (await env.PORTAL.get("email:" + email))
+    return fail(409, "That email already has an account. Please log in instead, or use the link we emailed you.");
+
+  const id = rid(9), at = now();
+  const c = {
+    id, name, email, business: clean(b.business, 120), whatsapp: clean(b.whatsapp, 40),
+    currency: clean(b.currency, 4) || "USD", createdAt: at, pw: await hashPassword(pw), projectIds: [],
+    activatedAt: at, source: "signup", signupIp: ip,
+    trialStartedAt: at, trialEndsAt: new Date(Date.parse(at) + TRIAL_DAYS * 86400000).toISOString(), trialUsed: true,
+    plan: null, planEndsAt: null,
+  };
+  await put(env, "client:" + id, c);
+  const idx = (await get(env, "clients:index")) || [];
+  idx.push(id); await put(env, "clients:index", idx);
+  await env.PORTAL.put("email:" + email, id);
+  await sendEmail(env, {
+    subject: "🆕 Free trial started: " + (c.business || c.name),
+    replyTo: email,
+    text: `${name}${c.business ? " (" + c.business + ")" : ""} started a ${TRIAL_DAYS}-day free trial.\n\nEmail: ${email}\nWhatsApp: ${c.whatsapp || "not given"}\nTrial ends: ${c.trialEndsAt}\n\nOpen your admin page: ${origin}/portal/admin/`,
+  });
+  return startSession(env, c);
+}
+
+async function planGet(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  return json({ plan: planPublic(c), plans: Object.entries(PLANS).map(([k, p]) => ({ id: k, name: p.name, usd: p.usd, features: p.features })), periods: PERIODS });
+}
+
+/* Buying a period. It builds an ordinary payreq and hands it to the payment
+   code that already exists, so a plan payment is alerted, receipted and
+   reconciled exactly like every other payment rather than through a second
+   path that nobody tests. */
+async function planUpgrade(env, req, origin) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const b = await req.json().catch(() => ({}));
+  const key = clean(b.plan, 20), per = clean(b.period, 10) || "m1";
+  const plan = PLANS[key], period = PERIODS[per];
+  if (!plan) return fail(400, "Choose a plan.");
+  if (!period) return fail(400, "Choose how long for.");
+  if (!plan.usd) return fail(503, "Plan pricing has not been switched on yet. Message us and we will set you up by hand in the meantime.");
+  if (b.consent !== true) return fail(400, "Please tick the box to authorise this payment before continuing.");
+  const gross = plan.usd * period.months;
+  const amount = Math.round(gross * (100 - period.off)) / 100;
+  const q = {
+    id: rid(12), name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: "USD",
+    services: [{ type: "plan", title: plan.name + " plan, " + period.label, amount, eta: "" }],
+    total: amount, status: "pending", createdAt: now(), source: "plan",
+    clientId: c.id, planKey: key, planMonths: period.months,
+    note: "Plan purchase: " + plan.name + ", " + period.label + (period.off ? " (" + period.off + "% off)" : ""),
+  };
+  await put(env, "payreq:" + q.id, q);
+  const idx = (await get(env, "payreqs:index")) || []; idx.push(q.id); await put(env, "payreqs:index", idx.slice(-1000));
+  return payStart(env, new Request(req.url, { method: "POST", headers: { "cf-connecting-ip": req.headers.get("cf-connecting-ip") || "", "cf-ipcountry": req.headers.get("cf-ipcountry") || "" }, body: JSON.stringify({ r: q.id, consent: true }) }), origin);
+}
+
+/* Called from fulfil() when a paid payreq turns out to be a plan purchase.
+
+   It extends from whichever is later: now, or the end of what they already
+   have. Someone who renews early keeps the days they paid for - extending
+   from "now" would quietly delete them, and they would be right to be
+   annoyed. */
+async function activatePlan(env, q) {
+  if (!q || q.source !== "plan" || !q.clientId || !PLANS[q.planKey]) return false;
+  const c = await get(env, "client:" + q.clientId);
+  if (!c) return false;
+  const from = Math.max(Date.now(), ms(c.planEndsAt));
+  const d = new Date(from);
+  d.setMonth(d.getMonth() + (+q.planMonths || 1));
+  c.plan = q.planKey;
+  c.planEndsAt = d.toISOString();
+  c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: q.planKey, months: +q.planMonths || 1, payreqId: q.id }]).slice(-40);
+  await put(env, "client:" + c.id, c);
+  return true;
+}
+
 /* ---------------- client routes ---------------- */
 async function join(env, req) {
   const b = await req.json().catch(() => ({}));
@@ -140,7 +359,7 @@ async function me(env, req) {
     const bill = q ? await billingFor(env, q, raw.filter((x) => x.payreqId === pj.payreqId)) : null;
     projects.push({ ...withStages(lockProject(pj, bill)), billing: bill });
   }
-  return json({ client: publicClient(c), projects });
+  return json({ client: publicClient(c), projects, plan: planPublic(c) });
 }
 async function clientMessage(env, req) {
   const c = await clientFromSession(env, req);
@@ -1163,6 +1382,23 @@ async function fulfil(env, reference, tx, origin) {
   }
   const amountTxt = fmtMoney(item.amount, q.currency);
   const planTxt = pl.type === "full" ? "" : " (" + planLabel(pl).toLowerCase() + ")";
+  /* A plan purchase buys access, not a build. It must not fall through to
+     createClientWithProjects: the client already exists (they were logged in
+     to buy it) and a project nobody agreed to would appear on their
+     dashboard and in his pipeline. */
+  if (q.source === "plan") {
+    await markItemPaid(env, q, item.i, channel, reference, origin);
+    const ok = await activatePlan(env, q);
+    q.status = "paid"; q.paidAt = now(); q.reference = reference; q.channel = tx.channel || "";
+    await put(env, "payreq:" + q.id, q);
+    const who = await get(env, "client:" + q.clientId);
+    await sendEmail(env, {
+      subject: `\u{1F4B3} Plan payment: ${amountTxt} from ${q.business || q.name}`,
+      replyTo: q.email,
+      text: `${q.name}${q.business ? " (" + q.business + ")" : ""} paid ${amountTxt} via ${brand} for ${q.services[0].title}.\n\n${ok && who ? "Their plan now runs to " + String(who.planEndsAt).slice(0, 10) + "." : "WARNING: the payment went through but the plan did NOT activate. Switch it on by hand and check the logs."}\n\nReference: ${reference}\nEmail: ${q.email}\n\nOpen your admin page: ${origin}/portal/admin/`,
+    });
+    return { q, item, fresh: true, plan: ok };
+  }
   const r = await createClientWithProjects(env, { name: q.name, email: q.email, business: q.business, whatsapp: q.whatsapp, currency: q.currency, services: q.services, payreqId: q.id }, origin,
     `Payment of ${amountTxt} received via ${brand}${planTxt}. Your project has officially started! 🚀`);
   await markItemPaid(env, q, item.i, channel, reference, origin);
@@ -2373,6 +2609,9 @@ export async function onRequest(ctx) {
     if (req.headers.get("x-vix") !== "1") return fail(403, "Request blocked.");
   }
   try {
+    if (path === "signup" && m === "POST") return signup(env, req, url.origin);
+    if (path === "plan" && m === "GET") return planGet(env, req);
+    if (path === "plan/upgrade" && m === "POST") return planUpgrade(env, req, url.origin);
     if (path === "join" && m === "POST") return join(env, req);
     if (path === "invite" && m === "GET") return inviteInfo(env, url);
     if (path === "login" && m === "POST") return login(env, req);

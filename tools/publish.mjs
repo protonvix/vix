@@ -49,6 +49,10 @@ const KNOWN_PRIVATE = new Set([
   "tools", "functions", "content", "quarantine", "brag-output", "film-src",
   "node_modules", "dist", ".git", ".github", ".claude", ".wrangler",
   "CLAUDE.md", "AGENTS.md", "README.md", "SECURITY-POLICY.md", "LICENSE",
+  /* The security review is written FOR Promise, not for visitors. It names
+     every hole that was found and what is still outstanding - which is a map
+     for anyone who reads it. It stays in the repository and off the site. */
+  "SECURITY-REVIEW-2026-12-12.md",
   ".gitignore", ".assetsignore", "package.json", "package-lock.json",
   "server.log", "wrangler.jsonc", "wrangler.toml",
   /* Dead code. No built page loads home.js - it was superseded by site.js -
