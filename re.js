@@ -7,6 +7,12 @@
   /* ---------- revenue leak calculator ---------- */
   var calc = $("#leak-form");
   if (calc) {
+    /* This used to be onsubmit="return false" in the HTML. An inline handler is
+       the one thing a Content-Security-Policy cannot allow without also
+       allowing every injected handler, so it moved here. The calculator never
+       posts anywhere - it adds up numbers in the page - so the submit is simply
+       stopped. */
+    calc.addEventListener("submit", function (e) { e.preventDefault(); });
     var el = function (n) { return calc.querySelector('[name="' + n + '"]'); };
     var out = { total: $("#leak-total"), deals: $("#leak-deals"), month: $("#leak-month"), bar: $("#leak-bar"), note: $("#leak-note") };
     var shown = 0, raf = 0;

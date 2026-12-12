@@ -17,8 +17,9 @@
  *
  * Run:  node tools/publish.mjs
  */
-import { cp, mkdir, rm, readdir, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, rm, readdir, stat, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, extname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -189,7 +190,9 @@ async function main() {
     process.exit(1);
   }
 
+  const csp = await writeHeaders();
   console.log(`publish: ${files} files from ${dirs} directories -> dist/`);
+  console.log(`publish: _headers written, ${csp} inline script hash(es) in the policy`);
 
   if (unknown.length) {
     console.log("\npublish: not published, because nothing says they are part of the site:");
@@ -198,6 +201,123 @@ async function main() {
     console.log("FILES in tools/publish.mjs. If it does not, add it to KNOWN_PRIVATE");
     console.log("to silence this notice.");
   }
+}
+
+/* ---------------- security headers ----------------
+ *
+ * The site shipped with NO security headers at all: no Content-Security-Policy,
+ * nothing stopping the admin login being loaded inside somebody else's page,
+ * no referrer policy. The headers are generated here rather than hand-written
+ * for one reason: a Content-Security-Policy that names the hashes of inline
+ * scripts has to be regenerated every time a page changes, and a hand-written
+ * one silently stops matching. Hand-written, it would be correct the day it was
+ * written and wrong by the next build - and a wrong CSP does not warn anybody,
+ * it just stops the page working, or stops protecting it.
+ *
+ * So the policy is computed from what is actually in dist/, every publish, by
+ * the same script that decides what dist/ contains.
+ *
+ * Note on inline scripts: once ANY hash is listed, browsers ignore
+ * 'unsafe-inline' for scripts entirely. That is the point - it means every
+ * inline script on the site must be one we put there, and an injected one
+ * cannot run even if it reaches the page.
+ */
+async function inlineScriptHashes(dir, out = new Map()) {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) { await inlineScriptHashes(full, out); continue; }
+    if (extname(e.name).toLowerCase() !== ".html") continue;
+    const html = await readFile(full, "utf8");
+    /* Only scripts with NO src: a <script src> is covered by 'self'. */
+    for (const m of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
+      const body = m[1];
+      if (!body.trim()) continue;
+      /* The hash is over the exact bytes between the tags, with no trimming:
+         a single character of difference and the browser blocks the script. */
+      out.set("sha256-" + createHash("sha256").update(body, "utf8").digest("base64"),
+              relative(DIST, full).split(sep).join("/"));
+    }
+  }
+  return out;
+}
+async function writeHeaders() {
+  const hashes = await inlineScriptHashes(DIST);
+  const scriptHashes = [...hashes.keys()].map((h) => `'${h}'`).join(" ");
+
+  /* Every origin below is one the built pages actually fetch from, checked
+     against dist/ rather than assumed:
+       unpkg.com                 Phosphor icon font CSS (styles and fonts, no script)
+       fonts.googleapis.com      Geist stylesheet
+       fonts.gstatic.com         the font files themselves
+     img-src allows data: for the inline SVG noise and favicons.
+     connect-src is 'self' only: the API is same-origin, so a script that got
+     onto the page has nowhere to send what it steals. That is the single most
+     valuable line here. */
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self' ${scriptHashes}`.trim(),
+    "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
+    "font-src 'self' https://unpkg.com https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    /* open.er-api.com is the live exchange-rate feed pricing.js uses to show a
+       visitor prices in their own currency. It is the ONE outside origin the
+       site talks to, and it is named rather than allowed by a wildcard.
+       Blocking it does not break the page - pricing.js falls back to a built-in
+       table - but it would quietly show stale prices, which is worse than an
+       error because nobody notices. */
+    "connect-src 'self' https://open.er-api.com",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+
+  const common = [
+    `  Content-Security-Policy: ${policy}`,
+    "  X-Content-Type-Options: nosniff",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "  X-Frame-Options: DENY",
+    "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    "  Cross-Origin-Opener-Policy: same-origin",
+    "  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload",
+  ];
+
+  const text = [
+    "# Generated by tools/publish.mjs. Do not edit by hand - the next publish",
+    "# overwrites it, and the script-src hashes below are computed from the",
+    "# inline scripts actually present in dist/.",
+    "",
+    "/*",
+    ...common,
+    "",
+    "# The client portal and the control room hold client data. Nothing in them",
+    "# should ever be cached by a shared proxy, and nothing should be reachable",
+    "# from a search engine.",
+    "/portal/*",
+    ...common,
+    "  Cache-Control: no-store",
+    "  X-Robots-Tag: noindex, nofollow",
+    "",
+    "/pay/*",
+    ...common,
+    "  Cache-Control: no-store",
+    "  X-Robots-Tag: noindex, nofollow",
+    "",
+    "# The API answers with no-store already; this is the belt to that braces,",
+    "# and it stops any page anywhere framing a response.",
+    "/api/*",
+    "  X-Content-Type-Options: nosniff",
+    "  Referrer-Policy: no-referrer",
+    "  Cache-Control: no-store",
+    "  X-Frame-Options: DENY",
+    "  X-Robots-Tag: noindex, nofollow",
+    "",
+  ].join("\n");
+
+  await writeFile(join(DIST, "_headers"), text, "utf8");
+  return hashes.size;
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

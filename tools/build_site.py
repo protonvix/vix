@@ -649,7 +649,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
 WORK = open(os.path.join(ROOT, "tools", "content", "work_section.html"), encoding="utf-8").read()
 SEL = lambda name, opts: f'<select name="{name}">' + "".join(f'<option value="{v}"{" selected" if sel else ""}>{t}</option>' for v, t, sel in opts) + "</select>"
 LEAK = f'''<div class="leak rv" id="leak-box">
-  <form class="leak-in" id="leak-form" onsubmit="return false">
+  <form class="leak-in" id="leak-form">
     <div class="two"><label>Calls and enquiries a month<input name="leads" type="number" min="0" value="60" inputmode="numeric"></label><label>What one customer is worth to you ($)<input name="commission" type="number" min="0" step="50" value="400" inputmode="numeric"></label></div>
     <label>How many become paying customers today (%)<input name="rate" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
     <label>How fast does a new enquiry get a real reply?{SEL("speed", [("1", "Under 5 minutes, day and night", False), ("0.75", "Within an hour", True), ("0.55", "Same day", False), ("0.4", "Next day or later", False)])}</label>
@@ -1042,5 +1042,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=2" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=4" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=2" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())
