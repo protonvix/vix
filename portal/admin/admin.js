@@ -592,7 +592,7 @@
     var list = document.createElement("div"); list.className = "card"; list.style.marginTop = "16px"; list.innerHTML = '<p class="note">Loading payment links…</p>'; $("#main").appendChild(list);
     function load() {
       api("admin/payreqs").then(function (d) {
-        list.innerHTML = '<h2><i class="ph ph-receipt" aria-hidden="true"></i>Payment links</h2>' + (d.ready ? "" : '<p class="note" style="color:var(--warn)">No payment provider is connected yet (BACHS_API_KEY missing). You can create links, but clients can\'t pay until it\'s set in Cloudflare.</p>') +
+        list.innerHTML = '<h2><i class="ph ph-receipt" aria-hidden="true"></i>Payment links</h2>' + (d.ready ? "" : '<p class="note" style="color:var(--warn)">No payment provider is connected yet. You can create links, but clients can\'t pay until a provider key is set in Cloudflare.</p>') +
           '<div style="display:grid;gap:8px">' + (d.requests.map(function (q) {
             var link = location.origin + "/pay/?r=" + q.id;
             var claimed = q.status !== "cancelled" && q.transfer;
