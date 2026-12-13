@@ -1393,6 +1393,190 @@ async function paystack(env, path, init) {
   if (!r.ok || d.status === false) throw new Error(d.message || "Paystack error " + r.status);
   return d.data;
 }
+/* ---------------- Flutterwave payments ----------------
+
+   Their hosted checkout lives on v3. A v4 exists and is the default in their
+   own reference's version picker, but it has no hosted-checkout endpoint at
+   all, so v3 is not a legacy choice here - it is the only one. There is no
+   deprecation notice on it either. If that changes, the thing to re-check is
+   whether v4 has grown a payment-link endpoint.
+
+   TWO THINGS ABOUT THIS PROVIDER THAT DECIDE HOW THE CODE IS WRITTEN.
+
+   1. THE WEBHOOK IS NOT SIGNED. Bachs signed with HMAC-SHA256 over the body
+      plus a timestamp, so a webhook proved its own contents and could not be
+      replayed. Flutterwave sends a STATIC shared secret in a `verif-hash`
+      header. It is identical on every request and it does not cover the body
+      at all. So it is a password, not a signature: anyone who ever learns it
+      can post us "this invoice is paid" for any invoice, with any amount, as
+      often as they like, and the header will check out every time.
+
+      Therefore the webhook body is NEVER trusted here. It is treated purely
+      as a nudge that says "go and look at transaction N", and the real answer
+      always comes from a fresh verify call against their API using our own
+      key. That makes the weak header almost harmless: the worst a forged
+      webhook achieves is making us ask Flutterwave about a transaction that
+      Flutterwave will then tell us is not paid.
+
+      It also means the hash is compared in constant time, like a password,
+      because it is one.
+
+   2. THE STATUS TRAP. The verify response carries TWO fields called status.
+      The top-level one is "success" and means THE API CALL WORKED. The one
+      inside data is "successful" and means THE PAYMENT WORKED. One letter
+      apart, one level apart. Read the top-level one and every failed,
+      abandoned and cancelled payment reads as paid: the client gets a
+      receipt, the project starts, and the money never arrives. It is the
+      single most expensive mistake available in this file, it is silent, and
+      a test exists for it alone.
+
+   Their own docs say to check four things on verify, and all four are checked
+   below: data.status, tx_ref, currency, and amount >= what was invoiced.
+*/
+
+const FLW_BASE = "https://api.flutterwave.com/v3";
+/* Every reference this server issues starts "vix_". When one Flutterwave
+   business serves more than one website they share a single webhook URL, so
+   this is what lets each site ignore the other's events instead of trying to
+   fulfil an invoice it has never heard of. */
+const FLW_REF_PREFIX = "vix_";
+
+const flwReady = (env) => !!(env.FLW_SECRET_KEY && String(env.FLW_SECRET_KEY).trim());
+
+async function flw(env, path, init) {
+  const r = await fetch(FLW_BASE + path, {
+    ...init,
+    headers: { Authorization: "Bearer " + String(env.FLW_SECRET_KEY).trim(), "Content-Type": "application/json", Accept: "application/json", ...((init && init.headers) || {}) },
+  });
+  const text = await r.text();
+  let d = null; try { d = text ? JSON.parse(text) : null; } catch { d = null; }
+  if (!r.ok || !d) throw new Error(flwWhy(r.status, d, text));
+  return d;
+}
+
+function flwWhy(status, d, text) {
+  if (status === 401 || status === 403) return "The payment account is not set up correctly. We've been told and will sort it out.";
+  if (status === 429) return "The payment service is busy. Please try again in a moment.";
+  const m = d && typeof d.message === "string" ? d.message : "";
+  /* Their message is usually safe to show (e.g. "Currency not supported"),
+     but never the raw body, and never when it is empty - their documented 400
+     example is literally {}. */
+  return m && m.length < 140 ? m : "We couldn't open the payment page. Please try again in a moment." + (text ? "" : "");
+}
+
+/* Normalises a verified Flutterwave transaction into the shape fulfil()
+   already checks, so the amount comparison, the double-fulfilment lock and
+   the receipt all work unchanged for every provider. Their amount is in MAIN
+   units (7500 means 7,500 naira), and fulfil() works in minor units, so the
+   conversion happens here, once, exactly as it does for Bachs. */
+function flwTx(d) {
+  const t = (d && d.data) || {};
+  /* data.status, NOT d.status. See the status trap above. */
+  const paid = String(t.status || "").toLowerCase() === "successful";
+  /* Number(null) is 0, not NaN, and Number("") is 0 too - so a missing amount
+     would arrive as a perfectly valid-looking zero and compare equal to a
+     free invoice. An absent amount has to be unusable, not cheap. */
+  const amt = t.amount === 0 || (t.amount && isFinite(Number(t.amount))) ? Number(t.amount) : NaN;
+  return {
+    status: paid ? "success" : "failed",
+    amount: isFinite(amt) ? Math.round(amt * 100) : -1,
+    currency: String(t.currency || "").toUpperCase(),
+    channel: String(t.payment_type || "").replace(/_/g, " "),
+    ref: String(t.tx_ref || ""),
+    id: String(t.id || ""),
+    /* charged_amount is what actually settled; amount is what was asked for.
+       Kept for the alert so a part-payment is visible rather than inferred. */
+    charged: Number(t.charged_amount),
+  };
+}
+
+/* The only place a Flutterwave payment is ever believed. Takes their
+   transaction id, asks their API with our key, and refuses anything that does
+   not match the invoice on all four counts their docs name. */
+async function flwLookup(env, transactionId, expect) {
+  /* Their transaction id is an integer (data.id). Anything else is refused
+     rather than scrubbed into something that looks like one: stripping
+     "../../admin" down to "admin" and then asking for it is harmless, but
+     "harmless" is a property of today's URL layout, not of the input. Fail
+     closed on anything that is not a transaction id. */
+  const id = /^[0-9]{1,20}$/.test(String(transactionId || "").trim()) ? String(transactionId).trim() : "";
+  if (!id) return { ok: false, why: "No transaction id." };
+  let d;
+  try { d = await flw(env, "/transactions/" + encodeURIComponent(id) + "/verify"); }
+  catch (e) { return { ok: false, why: e.message }; }
+  const tx = flwTx(d);
+  if (tx.status !== "success") return { ok: false, why: "Payment was not completed.", tx };
+  if (expect) {
+    if (expect.reference && tx.ref !== expect.reference) return { ok: false, why: "That payment belongs to a different invoice.", tx };
+    if (expect.currency && tx.currency !== String(expect.currency).toUpperCase()) return { ok: false, why: "Payment currency did not match the invoice. We've been notified.", tx };
+    /* Their docs say to accept amount GREATER THAN OR EQUAL to the expected
+       one - an overpayment is still a payment, and refusing it would leave a
+       client out of pocket with no project. fulfil() does its own exact
+       comparison afterwards, so an overpayment is surfaced there rather than
+       silently absorbed here. */
+    if (isFinite(expect.minor) && tx.amount < expect.minor) return { ok: false, why: "Payment amount did not match the invoice. We've been notified.", tx };
+  }
+  return { ok: true, tx };
+}
+
+/* Their "signature" is a static shared secret, so this is a password check,
+   not a signature check - hence safeEqual rather than a string compare, and
+   hence the fact that passing it proves nothing about the body. */
+function flwHashOk(env, req) {
+  const want = String(env.FLW_WEBHOOK_HASH || "").trim();
+  if (!want) return false;
+  const got = req.headers.get("verif-hash") || req.headers.get("Verif-Hash") || "";
+  return safeEqual(got, want);
+}
+
+async function flwWebhook(env, req, origin) {
+  if (!flwHashOk(env, req)) return fail(401, "Bad signature.");
+  const raw = await req.text();
+  let ev = null; try { ev = JSON.parse(raw); } catch { return fail(400, "Bad JSON."); }
+  const data = (ev && ev.data) || {};
+  const ref = String(data.tx_ref || "");
+
+  /* Not ours. One Flutterwave business has a single webhook URL, so when the
+     same business also serves another website its events arrive here too.
+     Answering 200 is deliberate: a non-200 makes Flutterwave retry three
+     times over an hour and then mark the endpoint unhealthy, for an event
+     that was never ours to handle. */
+  if (ref && !ref.startsWith(FLW_REF_PREFIX)) return json({ ok: true, ignored: "not-ours" });
+
+  /* A cancelled subscription is the one event worth acting on without a
+     transaction to verify: Flutterwave gives up after three consecutive
+     failed renewals, and if we do nothing the client keeps full access
+     forever on a card that stopped working. */
+  if (ev.event === "subscription.cancelled") {
+    await sendEmail(env, { subject: "⚠️ Subscription cancelled by the payment service", text: "Flutterwave cancelled a subscription, which normally means three renewals failed in a row.\n\n" + raw.slice(0, 900) + "\n\nCheck whether this client should still have access: " + origin + "/portal/admin/" });
+    return json({ ok: true, noted: "subscription.cancelled" });
+  }
+
+  if (!ref || !String(data.id || "")) return json({ ok: true, ignored: "no-transaction" });
+
+  /* THE BODY IS NOT EVIDENCE. Everything above this line came from an
+     unsigned request. The amount, the status and the reference are all
+     re-read from Flutterwave's own API before a penny is credited. */
+  const stored = await env.PORTAL.get("payref:" + ref);
+  if (!stored) return json({ ok: true, ignored: "unknown-reference" });
+  let pr = null; try { pr = JSON.parse(stored); } catch { pr = { id: stored, i: 0 }; }
+  const q = pr && (await get(env, "payreq:" + pr.id));
+  if (!q) return json({ ok: true, ignored: "unknown-invoice" });
+  const pl = planOf(q), item = pl.items[pr.i || 0];
+  if (!item) return json({ ok: true, ignored: "unknown-instalment" });
+
+  const look = await flwLookup(env, data.id, { reference: ref, currency: q.currency, minor: Math.round(item.amount * 100) });
+  if (!look.ok) {
+    /* A webhook that says paid where the API says otherwise is either a
+       genuine failed payment or somebody with our hash. Either way Promise
+       hears about it and nothing is credited. */
+    await sendEmail(env, { subject: "⚠️ Payment webhook did not verify", text: "A payment webhook arrived but Flutterwave's own records did not confirm it, so NOTHING was credited.\n\nReference: " + ref + "\nTransaction: " + String(data.id) + "\nWhy: " + look.why + "\n\nIf this repeats, the webhook hash may have leaked - change it in the Flutterwave dashboard and in Cloudflare.\n\n" + origin + "/portal/admin/" });
+    return json({ ok: true, verified: false });
+  }
+  await fulfil(env, ref, look.tx, origin);
+  return json({ ok: true, verified: true });
+}
+
 /* ---------------- Bachs payments ---------------- */
 /* Secrets (Cloudflare):
  *   BACHS_API_KEY         sk_sandbox_... or sk_live_... The prefix picks the host,
@@ -1432,7 +1616,11 @@ async function bachs(env, path, init) {
 /* Which processor is live. Bachs wins when both are configured, so switching
    over is one key in Cloudflare and switching back is removing it. Nothing in
    the fulfilment path, the emails or the admin page knows which one ran. */
+/* Whichever key is set wins, newest first, so switching provider is one
+   environment variable and no code change - and nothing is lost if a
+   provider turns out not to suit the business. */
 function payProvider(env) {
+  if (env.FLW_SECRET_KEY) return "flutterwave";
   if (env.BACHS_API_KEY) return "bachs";
   if (env.PAYSTACK_SECRET_KEY) return "paystack";
   return null;
@@ -1577,6 +1765,32 @@ async function payStart(env, req, origin) {
   await put(env, "payreq:" + q.id, q);
   const pl0 = planOf(q), what = q.services.map((x) => x.title || defaultTitle(x.type)).join(", ") + (pl0.items.length > 1 ? ` (payment ${it.i + 1} of ${pl0.items.length})` : "");
   const reference = "vix_" + q.id + "_" + it.i + "_" + rid(6).replace(/[^A-Za-z0-9]/g, "");
+  if (payProvider(env) === "flutterwave") {
+    try {
+      /* tx_ref is our own reference and must be unique per transaction -
+         there is no idempotency header on this API, so the reference IS the
+         idempotency key, and ours already carries the invoice, the instalment
+         and a random tail. */
+      const d = await flw(env, "/payments", { method: "POST", body: JSON.stringify({
+        tx_ref: reference,
+        amount: it.amount,
+        currency: q.currency,
+        redirect_url: `${origin}/pay/done/`,
+        /* Their guide's own working example uses phonenumber, their API
+           reference says phone_number. Sending both costs nothing and means
+           whichever one they read, the client is not asked to retype it. */
+        customer: { email: q.email, name: q.name || undefined, phonenumber: q.whatsapp || undefined, phone_number: q.whatsapp || undefined },
+        customizations: { title: "Vix Assist", description: what.slice(0, 120) },
+        meta: { payreq: q.id, instalment: String(it.i + 1), business: (q.business || q.name || "").slice(0, 80) },
+      }) });
+      /* Their documented 400 example is an empty object, so a missing link is
+         a real possibility and must never be read as success. */
+      const link = d && d.data && d.data.link;
+      if (!link) return fail(502, "We couldn't open the payment page. Please try again in a moment.");
+      await env.PORTAL.put("payref:" + reference, JSON.stringify({ id: q.id, i: it.i }));
+      return json({ url: link });
+    } catch (e) { return fail(502, e.message); }
+  }
   if (payProvider(env) === "bachs") {
     if (!BACHS_CURRENCIES.includes(q.currency))
       return fail(400, `We can't take ${q.currency} online. Please ask us for a USD invoice.`);
@@ -1641,7 +1855,7 @@ async function fulfil(env, reference, tx, origin) {
   /* One label, derived once. It used to be the literal "Paystack" rebuilt in
      three places; with a second processor that is three chances for the
      client's receipt to name a processor that did not take their money. */
-  const brand = payProvider(env) === "bachs" ? "Bachs" : "Paystack";
+  const brand = { flutterwave: "Flutterwave", bachs: "Bachs" }[payProvider(env)] || "Paystack";
   const channel = brand + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
   if (q.status === "paid") {
     // A later instalment / balance payment.
@@ -1699,7 +1913,24 @@ async function bachsLookup(env, checkoutId) {
 }
 async function payVerify(env, url) {
   let reference, tx;
-  if (payProvider(env) === "bachs") {
+  if (payProvider(env) === "flutterwave") {
+    /* Their redirect carries status, tx_ref and transaction_id. tx_ref is our
+       own reference, so unlike Bachs there is nothing to look up - but the
+       status in the URL is NOT believed, because it is a query parameter on a
+       page the customer's own browser was sent to and anyone can retype it.
+       Only the verify call decides. */
+    reference = clean(url.searchParams.get("tx_ref"), 100);
+    const txId = clean(url.searchParams.get("transaction_id"), 40);
+    if (!reference) return fail(400, "Missing payment reference.");
+    if (!txId) return fail(400, "Payment was not completed.");
+    const stored = await env.PORTAL.get("payref:" + reference);
+    let pr = null; try { pr = JSON.parse(stored || "null"); } catch { pr = stored ? { id: stored, i: 0 } : null; }
+    const q0 = pr && (await get(env, "payreq:" + pr.id));
+    const item0 = q0 && planOf(q0).items[pr.i || 0];
+    const look = await flwLookup(env, txId, item0 ? { reference, currency: q0.currency, minor: Math.round(item0.amount * 100) } : { reference });
+    if (!look.ok) return fail(400, look.why === "Payment was not completed." ? look.why : "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email.");
+    tx = look.tx;
+  } else if (payProvider(env) === "bachs") {
     /* Bachs hands the success URL `?checkout_id=`, not our reference. */
     const checkoutId = clean(url.searchParams.get("checkout_id"), 100);
     if (!checkoutId) return fail(400, "Missing payment reference.");
@@ -2863,6 +3094,7 @@ export async function onRequest(ctx) {
   if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(maybeBackup(env).catch(() => {}));
   if (path === "paystack/webhook" && m === "POST") return payWebhook(env, req, url.origin);
   if (path === "bachs/webhook" && m === "POST") return bachsWebhook(env, req, url.origin);
+  if (path === "flw/webhook" && m === "POST") return flwWebhook(env, req, url.origin);
   // Public brief/enquiry endpoint, also used by the portfolio site (cross-origin).
   if (path === "brief") {
     const h = cors(req);
