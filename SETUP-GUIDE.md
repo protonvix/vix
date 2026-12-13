@@ -158,14 +158,42 @@ quietly dead:
 
 ## PART 3 — Me, then you, then live.
 
-### Step 7 — I build the portal pages
+### Step 7 — I build the portal pages — DONE (13 December)
 
-Signup, upgrade, and the post composer. Right now the engine is built and
-tested but there is no page a client can touch, so none of this is usable yet.
-I'll also add the field in the control room where you paste each client's
-social workspace id.
+All four pieces are built, measured and pushed:
 
-Nothing for you to do. Say the word and I start.
+* **`/portal/signup/`** — a client starts their own 3-day trial. The WhatsApp
+  field asks for a country code, because a field with no example invites the
+  local format and your clients are in Boston and Perth.
+* **The plan panel** on their dashboard — what they are on, what runs out
+  when, and the Starter/Pro picker with 1, 3 and 12 month terms. The feature
+  ticks are painted from what the server actually granted, never from the
+  page's own idea of a plan, so a tick can never be something the server then
+  refuses. A client you built a website for is not shown it at all.
+* **The post composer** — pick the accounts, write it once, send now,
+  schedule, or save as a draft. The caption counter takes the strictest limit
+  among the accounts actually ticked, and those limits come down from the
+  server so the page keeps no copy of them to drift.
+* **The control room field** — open a client and there is now a *Software
+  plan* panel: their plan, months to add, extra trial days, and the social
+  workspace id. Paste the id, check it against the business name, Save.
+
+Three things worth knowing about that panel, because they are the ones that
+could have cost you:
+
+* The workspace id decides **whose social accounts a client's posts land in**.
+  If you paste one that already belongs to another client, it is refused and
+  names who has it. If you paste something too long, it is refused outright
+  rather than quietly cut to the first 40 characters — which would turn a
+  wrong id into a different, perfectly valid-looking one.
+* **Months default to 0.** The plan dropdown opens on whatever the client is
+  already on, so if Save had sent it every time, opening the panel to paste a
+  workspace id would have added a free month to a paying client's plan — silent
+  until the renewal date. It now only touches the plan when you change it.
+* Months are **added** to whatever is left, and extra trial days only ever
+  extend a trial, never shorten one.
+
+Nothing for you to do here. Step 8 is where you try it.
 
 ### Step 8 — You test the whole thing as if you were a client
 

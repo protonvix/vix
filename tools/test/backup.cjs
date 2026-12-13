@@ -62,6 +62,10 @@ const SEED = {
   'client:c1': { id: 'c1', name: 'Dana Whitlock', email: 'Dana@Example.com', projectIds: ['p1'], pw: { salt: 's', hash: 'h' } },
   'client:c2': { id: 'c2', name: 'Marco Lindqvist', email: 'marco@example.com', projectIds: ['p2'] },
   'project:p1': { id: 'p1', type: 'web', title: 'Site rebuild' },
+  /* Deliberately the OLD key: this fixture is a snapshot of the STORE,
+     and records written before the rename still hold it. If a backup of
+     a real account ever stops round-tripping this, the alias in the API
+     has been dropped and every such project loses its stages. */
   'project:p2': { id: 'p2', type: 'ghl', title: 'Customer system' },
   'payreqs:index': ['q1'], 'payreq:q1': { id: 'q1', total: 2000, currency: 'USD', status: 'paid' },
   'bookings:index': ['b1'], 'booking:b1': { id: 'b1', end: '2026-12-01T10:00:00Z' },

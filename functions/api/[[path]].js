@@ -1,18 +1,31 @@
 // Vix Assist client portal API (Cloudflare Pages Function).
 // Bindings (set in the Cloudflare dashboard): KV namespace "PORTAL", secret "ADMIN_PASSWORD".
 
+/* The project type for a customer system is "system". It was "ghl" - the
+   supplier's own abbreviation - and it reached the browser: portal/common.js
+   and portal/admin/admin.js both carried it, and common.js is loaded by five
+   client-facing pages. The label beside it always read "Customer system", so
+   nothing LOOKED wrong; the key itself is what a visitor sees in the
+   inspector, or in the JSON of any API response about their own project.
+   Projects already in the store still hold type:"ghl", so the old key stays
+   READABLE here for ever and withStages() translates it on the way out.
+   Nothing writes it any more. */
 const STAGES = {
   website: ["Brief received", "Design", "Build", "Your review", "Launched"],
-  ghl: ["Discovery", "Blueprint", "Build & test", "Launch & training", "Live & optimising"],
+  system: ["Discovery", "Blueprint", "Build & test", "Launch & training", "Live & optimising"],
   tiktok: ["Onboarding", "Content plan", "Filming & editing", "Posting 4x weekly", "Monthly report"],
   other: ["Kick-off", "In progress", "Review", "Complete"],
 };
 const METRICS = {
   website: ["visitors", "enquiries"],
-  ghl: ["leads", "appointments", "reviews", "automations"],
+  system: ["leads", "appointments", "reviews", "automations"],
   tiktok: ["views", "followers", "likes", "videos"],
   other: [],
 };
+/* Records written before the rename. Read-only aliases: a project saved in
+   2026 must still show its five stages, not fall back to "other". */
+STAGES.ghl = STAGES.system;
+METRICS.ghl = METRICS.system;
 const SESSION_DAYS = 30;
 const INVITE_DAYS = 14;
 const MAX_FILE = 20 * 1024 * 1024; // KV values can be up to 25 MB
@@ -76,7 +89,12 @@ async function loadProjects(env, client) {
   return list.filter(Boolean);
 }
 const publicClient = (c) => ({ id: c.id, name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: c.currency, createdAt: c.createdAt, activated: !!c.pw, plan: c.plan || null, planEndsAt: c.planEndsAt || null, trialEndsAt: c.trialEndsAt || null, socialLinked: !!(c.locationId && /^[A-Za-z0-9]{8,40}$/.test(c.locationId)) });
-const withStages = (p) => ({ ...p, stages: STAGES[p.type] || STAGES.other, metricKeys: METRICS[p.type] || [] });
+/* Every project served to the client portal or the control room goes
+   through here, which is why the old key is translated HERE rather than in
+   ten callers: the browser never receives type:"ghl", whatever the store
+   holds. */
+const PUBLIC_TYPE = (t) => (t === "ghl" ? "system" : t);
+const withStages = (p) => ({ ...p, type: PUBLIC_TYPE(p.type), stages: STAGES[p.type] || STAGES.other, metricKeys: METRICS[p.type] || [] });
 
 async function newInvite(env, clientId) {
   const token = rid(24);
@@ -411,13 +429,25 @@ async function socialAccounts(env, req) {
   const b = r.body || {};
   const list = [b.accounts, b.results && b.results.accounts, b.data, b.results].find((x) => Array.isArray(x));
   if (!list) return json({ error: "We could not read your connected accounts. Nothing is wrong with your accounts - this is our end, and we have been told.", accounts: [], shape: Object.keys(b).slice(0, 12) }, 502);
-  const accounts = list.map((a) => ({
-    id: String((a && (a.id || a._id)) || ""),
-    platform: String((a && (a.platform || a.provider || a.type)) || "").toLowerCase(),
-    name: clean((a && (a.name || a.accountName || a.username)) || "", 80),
-    avatar: typeof (a && a.avatar) === "string" && /^https:\/\//.test(a.avatar) ? a.avatar : "",
-  })).filter((a) => a.id);
-  return json({ accounts });
+  /* The caption cap and the needs-a-picture rule ride along with each
+     account, so the composer can count characters and warn about Instagram
+     without keeping its own copy of SOCIAL_CAP. A second copy in the browser
+     would drift from this one the first time a platform changes its limit,
+     and then the page would promise a length the server refuses. The page
+     counting is a courtesy either way - the real check is in socialPost,
+     because a limit enforced only in the page is not enforced. */
+  const accounts = list.map((a) => {
+    const platform = String((a && (a.platform || a.provider || a.type)) || "").toLowerCase();
+    return {
+      id: String((a && (a.id || a._id)) || ""),
+      platform,
+      name: clean((a && (a.name || a.accountName || a.username)) || "", 80),
+      avatar: typeof (a && a.avatar) === "string" && /^https:\/\//.test(a.avatar) ? a.avatar : "",
+      cap: SOCIAL_CAP[platform] || 63206,
+      needsMedia: SOCIAL_NEEDS_MEDIA.has(platform),
+    };
+  }).filter((a) => a.id);
+  return json({ accounts, mediaTypes: [...SOCIAL_MEDIA_TYPES] });
 }
 
 /* Everything that would come back as a 422 is checked here first, in the
@@ -622,7 +652,11 @@ async function adminClients(env) {
     const c = await get(env, "client:" + id); if (!c) continue;
     const raw = await loadProjects(env, c), projects = [];
     for (const pj of raw) { const q = pj.payreqId && (await get(env, "payreq:" + pj.payreqId)); projects.push({ ...withStages(pj), billing: q ? await billingFor(env, q, raw.filter((x) => x.payreqId === pj.payreqId)) : null }); }
-    out.push({ ...publicClient(c), projects });
+    /* The workspace id itself is added HERE and not in publicClient(),
+       which the client portal also uses. Promise has to SEE the id to check
+       he pasted the right one; a client has no reason to receive it, and
+       the id of the workspace their posts go to is not theirs to hold. */
+    out.push({ ...publicClient(c), locationId: c.locationId || "", socialUserId: c.socialUserId || "", projects });
   }
   return json({ clients: out.reverse() });
 }
@@ -740,7 +774,7 @@ async function adminCreate(env, req, origin) {
   } catch (e) { return fail(400, e.message); }
 }
 function defaultTitle(t) {
-  return { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" }[t];
+  return { website: "Website design", system: "Customer system setup & automation", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" }[t];
 }
 async function adminInvite(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -2033,9 +2067,9 @@ async function bachsWebhook(env, req, origin) {
 // Prices in USD (same as pricing.html). The founding-client discount is applied here, and the
 // naira amount is worked out on the server, so a visitor can never change the price they pay.
 const PACKAGES = {
-  quickstart: { name: "Quick start", usd: 499, type: "ghl", eta: "about 7 days", features: ["Sub-account setup & branding", "1 pipeline + custom fields", "1 funnel or landing page", "5 core automations", "Calendar & phone setup", "Recorded training"] },
-  growth: { name: "Growth system", usd: 689, type: "ghl", eta: "2–3 weeks", features: ["Everything in Quick Start", "Full customer journey mapping", "Up to 3 funnels / website", "20+ automations & nurture", "Conversation AI bot", "Reputation management", "Reporting dashboard", "30 days post-launch support"] },
-  agency: { name: "Agency and SaaS", usd: 876, type: "ghl", eta: "3–5 weeks", features: ["Agency account architecture", "SaaS mode & Stripe rebilling", "A ready-made build for your niche", "Client onboarding automation", "Custom domain & mobile app branding", "API & integration work", "60 days priority support"] },
+  quickstart: { name: "Quick start", usd: 499, type: "system", eta: "about 7 days", features: ["Sub-account setup & branding", "1 pipeline + custom fields", "1 funnel or landing page", "5 core automations", "Calendar & phone setup", "Recorded training"] },
+  growth: { name: "Growth system", usd: 689, type: "system", eta: "2–3 weeks", features: ["Everything in Quick Start", "Full customer journey mapping", "Up to 3 funnels / website", "20+ automations & nurture", "Conversation AI bot", "Reputation management", "Reporting dashboard", "30 days post-launch support"] },
+  agency: { name: "Agency and SaaS", usd: 876, type: "system", eta: "3–5 weeks", features: ["Agency account architecture", "SaaS mode & Stripe rebilling", "A ready-made build for your niche", "Client onboarding automation", "Custom domain & mobile app branding", "API & integration work", "60 days priority support"] },
 };
 const PACKAGE_DISCOUNT = 20; // % founding-client discount (keep in sync with pricing.js)
 async function usdToNgn(env) {
@@ -2424,20 +2458,20 @@ async function adminTestClientEmail(env, req, origin) {
 const BOOK_DEFAULT = { tz: "Europe/London", days: [1, 2, 3, 4, 5, 6], start: "09:00", end: "19:00", length: 30, notice: 6, ahead: 21, meetLink: "", zoomLink: "" };
 const OWNER_WA = "+447723149573";
 const BOOK_SERVICES = {
-  marketing: { type: "ghl", title: "Getting more customers" },
+  marketing: { type: "system", title: "Getting more customers" },
   /* The public form now posts system-va / system-build. The old ghl-* keys
      stay accepted and must not be removed: briefs, projects and reviews
      already in the database were written with them, and dropping them here
      would orphan live client records rather than rename them. */
-  "system-va": { type: "ghl", title: "A virtual assistant" },
-  "system-build": { type: "ghl", title: "Customer system setup" },
-  "ghl-va": { type: "ghl", title: "A virtual assistant" },
-  "ghl-build": { type: "ghl", title: "Customer system setup" },
-  "real-estate": { type: "ghl", title: "Customer system for real estate" },
+  "system-va": { type: "system", title: "A virtual assistant" },
+  "system-build": { type: "system", title: "Customer system setup" },
+  "ghl-va": { type: "system", title: "A virtual assistant" },
+  "ghl-build": { type: "system", title: "Customer system setup" },
+  "real-estate": { type: "system", title: "Customer system for real estate" },
   website: { type: "website", title: "Website design" },
   tiktok: { type: "tiktok", title: "TikTok marketing" },
   va: { type: "other", title: "Virtual assistance" },
-  unsure: { type: "ghl", title: "Strategy call" },
+  unsure: { type: "system", title: "Strategy call" },
 };
 const INVITE_AFTER_MIN = 30; // dashboard link goes out this long after the call ends
 const LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/";
@@ -2854,7 +2888,7 @@ function accountContext(c, projects) {
   const lines = [`ACCOUNT (today is ${new Date().toISOString().slice(0, 10)})`, `Client: ${c.name}${c.business ? ", " + c.business : ""}. Client since ${String(c.createdAt).slice(0, 10)}.`];
   for (const p of projects) {
     const stages = p.stages || STAGES[p.type] || STAGES.other;
-    lines.push(`\nPROJECT "${p.title}" (${p.type === "ghl" ? "customer system" : p.type}): stage ${(p.stage || 0) + 1} of ${stages.length} "${stages[p.stage || 0]}", ${p.progress || 0}% complete. Status: ${p.status || "n/a"}.${p.eta ? " Expected: " + p.eta + "." : ""}${p.liveUrl ? " Live site: " + p.liveUrl + "." : ""}${p.liveLocked ? " Live site ready but locked until paid in full." : ""}`);
+    lines.push(`\nPROJECT "${p.title}" (${p.type === "ghl" || p.type === "system" ? "customer system" : p.type}): stage ${(p.stage || 0) + 1} of ${stages.length} "${stages[p.stage || 0]}", ${p.progress || 0}% complete. Status: ${p.status || "n/a"}.${p.eta ? " Expected: " + p.eta + "." : ""}${p.liveUrl ? " Live site: " + p.liveUrl + "." : ""}${p.liveLocked ? " Live site ready but locked until paid in full." : ""}`);
     const ups = (p.updates || []).slice(-5).reverse().map((u) => `- ${String(u.at).slice(0, 10)}: ${u.text}`);
     if (ups.length) lines.push("Latest updates:\n" + ups.join("\n"));
     const ds = (p.deliverables || []).map((d) => `- ${d.title}${d.locked ? " (locked until paid)" : ""}${d.isNew ? " (new)" : ""}${p.reviews && p.reviews[d.id] ? " (reviewed)" : ""}`);
@@ -3000,7 +3034,7 @@ async function reviewCreate(env, req) {
     if (did && !d) return fail(404, "That delivery could not be found.");
     if (pj.reviews && pj.reviews[did || "project"]) return fail(409, "You've already reviewed this " + (did ? "delivery" : "project") + ". Thank you!");
     r.delivery = { projectId: pj.id, deliverableId: did, title: d ? d.title : pj.title };
-    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", ghl: "system" }[pj.type] || "other");
+    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", system: "system", ghl: "system" }[pj.type] || "other");
   }
   if (!r.name) return fail(400, "Please add your name.");
   if (!(rating >= 1 && rating <= 5)) return fail(400, "Please choose a star rating.");

@@ -3,7 +3,7 @@
   "use strict";
   var api = VX.api, esc = VX.esc, $ = function (s, r) { return (r || document).querySelector(s); };
   var clients = [], sel = null;
-  var LABEL = { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
+  var LABEL = { website: "Website design", system: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
 
   function boot() {
     api("admin/session").then(function () { $("#login-view").hidden = true; $("#app").hidden = false; refresh().then(function () { sel = null; drawList(); overview(); }); countInbox().catch(function () {}); })
@@ -56,6 +56,13 @@
       var s = d.settings, g = d.google, P = function (p) { return p === "zoom" ? "Zoom" : "Google Meet"; };
       var up = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) > Date.now(); }).sort(function (a, b) { return a.start.localeCompare(b.start); });
       var past = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) <= Date.now() && Date.now() - Date.parse(b.end) < 21 * 864e5; }).sort(function (a, b) { return b.start.localeCompare(a.start); });
+      /* The last two keys are what the public form posted before it was
+         renamed to system-*. Bookings already in the store still carry
+         them, and dropping them here would print "Service not chosen" over
+         a real enquiry. Read-only: nothing writes them. This page is behind
+         a password and no client ever loads it, which is why they survive
+         the supplier-name rule - see the counted allowance in
+         tools/test/supplier.cjs. */
       var SVC = { marketing: "Getting more customers", "system-va": "System VA, monthly", "system-build": "System setup or rescue", "ghl-va": "System VA, monthly", "ghl-build": "System setup or rescue", "real-estate": "Customer system for real estate", website: "Website design", tiktok: "TikTok marketing", va: "Virtual assistance", unsure: "Not sure yet" };
       var inviteLine = function (b) {
         if (b.invite) return '<p class="note ' + (b.invite.emailed ? "ok" : "") + '" style="margin:6px 0 0">' + (b.invite.emailed ? "✓ Dashboard link emailed " : "Dashboard link ready (client emails are off, send it yourself) ") + esc(VX.date(b.invite.at, true)) + ' · <a href="' + esc(b.invite.link) + '" target="_blank" rel="noopener" style="text-decoration:underline">link</a> <button class="btn btn-g btn-sm" type="button" data-copy-link="' + esc(b.invite.link) + '" style="min-height:30px">Copy</button></p>';
@@ -626,7 +633,7 @@
     $("#pay-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, services = [];
-      ["website", "ghl", "tiktok", "other"].forEach(function (t) {
+      ["website", "system", "tiktok", "other"].forEach(function (t) {
         if (f[t].checked) services.push({ type: t, amount: f[t + "_amount"].value, eta: f[t + "_eta"] ? f[t + "_eta"].value : "", title: t === "other" ? f.other_title.value : "" });
       });
       if (!f.name.value.trim() || !f.email.value.trim()) { $("#pay-err").textContent = "Name and email are required."; return; }
@@ -796,7 +803,7 @@
     $("#new-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, services = [];
-      ["website", "ghl", "tiktok", "other"].forEach(function (t) {
+      ["website", "system", "tiktok", "other"].forEach(function (t) {
         if (f[t].checked) services.push({ type: t, amount: f[t + "_amount"].value, eta: f[t + "_eta"] ? f[t + "_eta"].value : "", title: t === "other" ? f.other_title.value : "" });
       });
       if (!f.name.value.trim() || !f.email.value.trim()) { $("#new-err").textContent = "Name and email are required."; return; }
@@ -838,13 +845,88 @@
     $("#open-c").onclick = function () { showClient(c.id); };
   }
 
+
+  /* ---------- software plan and social workspace ----------
+   *
+   * The one field on this page that can do real damage. A client's social
+   * workspace id decides WHOSE accounts their posts land in, and there is no
+   * way to guess it or derive it - so the server refuses an over-long paste
+   * outright rather than trimming it to something valid-looking, and refuses
+   * an id already linked to another client, naming them. Both refusals are
+   * shown here verbatim, because "saved" over a silently wrong id is the
+   * failure that posts one client's content to another's audience.
+   */
+  function planPanel(c) {
+    var ends = c.planEndsAt ? new Date(c.planEndsAt) : null;
+    var live = ends && ends.getTime() > Date.now();
+    var trialEnds = c.trialEndsAt ? new Date(c.trialEndsAt) : null;
+    var trialing = trialEnds && trialEnds.getTime() > Date.now();
+    var state = live ? (c.plan === "pro" ? "Pro" : "Starter") + " until " + VX.date(c.planEndsAt)
+      : c.planEndsAt ? "Plan ended " + VX.date(c.planEndsAt)
+      : "No software plan";
+    return '<div class="card" id="plan-panel"><div class="help"><div>' +
+      '<h2 style="margin:0">Software plan</h2>' +
+      '<p class="muted" style="margin:4px 0 0">' + esc(state) +
+        (trialing ? ' · <span class="ok">trial until ' + esc(VX.date(c.trialEndsAt)) + "</span>" : "") +
+        (c.socialLinked ? ' · <span class="ok">social workspace linked</span>' : ' · <span class="muted">no social workspace</span>') +
+      "</p></div></div>" +
+      '<div class="pp-grid">' +
+        '<label>Plan<select id="pp-plan">' +
+          '<option value=""' + (c.plan ? "" : " selected") + ">None</option>" +
+          '<option value="starter"' + (c.plan === "starter" ? " selected" : "") + ">Starter · $49</option>" +
+          '<option value="pro"' + (c.plan === "pro" ? " selected" : "") + ">Pro · $99</option>" +
+        "</select></label>" +
+        '<label>Add months<input id="pp-months" type="number" min="0" max="36" step="1" value="0" placeholder="0"></label>' +
+        '<label>Extra trial days<input id="pp-trial" type="number" min="0" max="90" step="1" value="0" placeholder="0"></label>' +
+      "</div>" +
+      '<p class="note" style="margin:4px 0 12px">Months are ADDED to whatever is left, never replace it. Leave both at 0 to change the workspace id without touching their plan. Extra trial days only ever extend a trial - they cannot shorten one.</p>' +
+      '<label>Social workspace id<input id="pp-loc" value="' + esc(c.locationId || "") + '" placeholder="8-40 letters and numbers" autocomplete="off" spellcheck="false"></label>' +
+      '<p class="note" style="margin:4px 0 12px">This decides whose accounts their posts go to. Paste it from their workspace and check it against the business name before saving. Leave it empty to unlink.</p>' +
+      '<label>Posting user id <span class="muted">optional</span><input id="pp-user" value="' + esc(c.socialUserId || "") + '" placeholder="Leave empty unless asked for" autocomplete="off" spellcheck="false"></label>' +
+      '<div class="acts" style="margin-top:14px"><button class="btn btn-p" type="button" id="pp-save"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save</button></div>' +
+      '<p id="pp-out" class="note" style="margin-top:10px"></p>' +
+    "</div>";
+  }
+
+  function wirePlanPanel(c) {
+    var btn = $("#pp-save"); if (!btn) return;
+    btn.onclick = function () {
+      var out = $("#pp-out"), plan = $("#pp-plan").value, months = +$("#pp-months").value || 0, trial = +$("#pp-trial").value || 0;
+      var body = { id: c.id, locationId: $("#pp-loc").value.trim(), socialUserId: $("#pp-user").value.trim() };
+      /* The plan is only touched when it was actually CHANGED, or when
+         months were typed in deliberately.
+         The select is pre-filled with whatever the client is on, so sending
+         it on every save would have added a month to a paying client's plan
+         every time somebody opened this panel to paste a workspace id - for
+         free, silently, and only visible weeks later on the renewal date.
+         And sending plan:"" unconditionally would have CLEARED it. Neither
+         is a thing Promise asked for by clicking Save. */
+      var changed = plan !== (c.plan || "");
+      if (changed || months) {
+        if (plan && !months) { out.innerHTML = '<span class="err">Say how many months to add.</span>'; return; }
+        if (!plan && months) { out.innerHTML = '<span class="err">Pick a plan for those months, or set months back to 0.</span>'; return; }
+        body.plan = plan || null; body.months = months;
+      }
+      if (trial) body.trialDays = trial;
+      btn.disabled = true; out.textContent = "Saving…";
+      api("admin/client/plan", body).then(function (d) {
+        out.innerHTML = '<span class="ok">Saved ✓ ' + esc(d.linked ? "Social workspace linked." : "No social workspace linked.") + "</span>";
+        refresh(true);
+      }).catch(function (x) {
+        out.innerHTML = '<span class="err">' + esc(x.message) + "</span>";
+      }).finally(function () { btn.disabled = false; });
+    };
+  }
+
   /* ---------- client detail ---------- */
   function showClient(id) {
     var c = clients.find(function (x) { return x.id === id; }); if (!c) return;
     var html = '<div class="card"><div class="help"><div><h2 style="margin:0">' + esc(c.name) + "</h2><p class=\"muted\">" + esc([c.business, c.email, c.whatsapp].filter(Boolean).join(" · ")) + " · " + (c.activated ? '<span class="ok">Dashboard active</span>' : "Dashboard not created yet") + "</p></div>" +
       '<div class="acts"><button class="btn btn-g btn-sm" type="button" id="reinvite"><i class="ph ph-link" aria-hidden="true"></i>' + (c.activated ? "Password reset link" : "New dashboard link") + "</button></div></div><p id=\"inv-out\" class=\"note\" style=\"word-break:break-all\"></p></div>";
+    html += planPanel(c);
     c.projects.forEach(function (p) { html += projectCard(p); });
     $("#main").innerHTML = html;
+    wirePlanPanel(c);
     $("#reinvite").onclick = function () {
       api("admin/invite", { clientId: c.id }).then(function (d) { $("#inv-out").innerHTML = 'Send this link to the client (works once, lasts 14 days): <a class="ok" href="' + esc(d.invite) + '" target="_blank" rel="noopener">' + esc(d.invite) + "</a>"; });
     };

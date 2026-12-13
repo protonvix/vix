@@ -378,3 +378,8 @@
   .admin-page .citem:active,.admin-page .nf:active,
   .admin-page .nf:hover{transform:none}
 }
+
+/* The software plan panel. Three short fields on one row on a desktop,
+   stacked on a laptop screen, because this page is used on both. */
+.admin-page .pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:760px){.admin-page .pp-grid{grid-template-columns:1fr}}

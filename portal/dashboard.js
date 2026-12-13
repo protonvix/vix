@@ -44,6 +44,7 @@
     }).join("") : "";
     tabs.onclick = function (e) { var b = e.target.closest("[data-id]"); if (b) { current = b.dataset.id; metricKey = null; render(); } };
     paintPlan();
+    paintSocial();
     var p = data.projects.find(function (x) { return x.id === current; });
     if (!p) {
       /* Somebody who signed themselves up has no project and never will have
@@ -79,6 +80,10 @@
     reviews: "Reviews", forms: "Forms", social: "Social posting",
     campaigns: "Email & SMS", funnels: "Funnels", workflows: "Automations", ai: "AI assistant"
   };
+  /* Promise's own line, not a client's, so it is a fixed international
+     number rather than anything VX.wa() has to resolve. One copy: four
+     separate literals in this file is four places to miss. */
+  var WA_US = "https://wa.me/447723149573";
   var term = "m1";
 
   function planView() {
@@ -107,7 +112,7 @@
       sub = "It ran out on " + VX.date(pl.until) + ". Nothing has been deleted - pick a plan to carry on.";
     }
 
-    var pick = pl.priced ? planPicker(pl) : '<p class="plan-sub" style="margin-top:14px">Plans are not open for self-service yet. <a href="https://wa.me/447723149573?text=Hello%20Vix%20Assist%2C%20I%20would%20like%20to%20carry%20on%20after%20my%20trial." target="_blank" rel="noopener"><b>Message us</b></a> and we will set you up.</p>';
+    var pick = pl.priced ? planPicker(pl) : '<p class="plan-sub" style="margin-top:14px">Plans are not open for self-service yet. <a href="' + WA_US + '?text=Hello%20Vix%20Assist%2C%20I%20would%20like%20to%20carry%20on%20after%20my%20trial." target="_blank" rel="noopener"><b>Message us</b></a> and we will set you up.</p>';
 
     return '<section class="plan-card ' + tone + '">' +
       '<div class="plan-top"><h2>' + head + '</h2><span class="plan-days">' + esc(days) + "</span></div>" +
@@ -175,6 +180,237 @@
     if (!host) return;
     host.innerHTML = planView();
     planWire();
+  }
+
+
+  /* ---------------- the post composer ----------------
+   *
+   * Posting is a Pro feature, so this paints nothing at all unless the API
+   * said "social" is in the client's features. It does not render a locked
+   * teaser: the plan panel above already lists Social posting among the
+   * things an upgrade switches on, and a second dead control on the same
+   * page is just a second thing to click that does nothing.
+   *
+   * The caption limit and the Instagram picture rule come down WITH the
+   * accounts, from the server's own tables. The counting here is a courtesy
+   * so a client is not refused after writing 400 words; the refusal that
+   * matters is the one in socialPost, because a limit enforced in the
+   * browser is not enforced.
+   */
+  var SOC_ICON = {
+    facebook: "ph-facebook-logo", instagram: "ph-instagram-logo", linkedin: "ph-linkedin-logo",
+    tiktok: "ph-tiktok-logo", threads: "ph-at", bluesky: "ph-butterfly", pinterest: "ph-pinterest-logo",
+    google: "ph-storefront", gmb: "ph-storefront", x: "ph-x-logo", twitter: "ph-x-logo", youtube: "ph-youtube-logo",
+  };
+  var socState = { picked: {}, when: "now", busy: false, msg: "", msgTone: "" };
+
+  function socAccounts() { return (data.social && data.social.accounts) || []; }
+  function socChosen() { return socAccounts().filter(function (a) { return socState.picked[a.id]; }); }
+
+  /* The strictest limit among the accounts actually ticked - the same
+     Math.min the server does, over the same numbers the server sent. */
+  function socCap() {
+    var ch = socChosen();
+    if (!ch.length) return 0;
+    return ch.reduce(function (m, a) { return Math.min(m, a.cap || 63206); }, Infinity);
+  }
+
+  function socialView() {
+    var pl = data.plan;
+    if (!pl || (pl.features || []).indexOf("social") < 0) return "";
+    var d = data.social;
+    if (!d) return '<section class="card soc-card"><p class="soc-load"><i class="ph ph-circle-notch" aria-hidden="true"></i> Loading your connected accounts…</p></section>';
+
+    var head = '<div class="soc-head"><h2><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Post to your social accounts</h2></div>';
+
+    if (d.notLinked) {
+      return '<section class="card soc-card">' + head +
+        '<p class="soc-note">' + esc(d.note || "Your social workspace is not connected yet.") +
+        ' <a href="' + WA_US + '?text=' + encodeURIComponent("Hello Vix Assist, please connect my social accounts.") +
+        '" target="_blank" rel="noopener"><b>Message us</b></a> and we will set it up.</p></section>';
+    }
+    if (d.error) {
+      return '<section class="card soc-card soc-bad">' + head + '<p class="soc-note">' + esc(d.error) + "</p></section>";
+    }
+    var accs = d.accounts || [];
+    if (!accs.length) {
+      return '<section class="card soc-card">' + head +
+        '<p class="soc-note">No social accounts are connected to your workspace yet. ' +
+        '<a href="' + WA_US + '?text=' + encodeURIComponent("Hello Vix Assist, I would like to connect my social accounts.") +
+        '" target="_blank" rel="noopener"><b>Message us</b></a> and we will connect them.</p></section>';
+    }
+
+    var chosen = socChosen(), cap = socCap();
+    var needy = chosen.filter(function (a) { return a.needsMedia; });
+
+    return '<section class="card soc-card">' + head +
+      '<p class="soc-sub">Pick the accounts, write it once, and send it now or schedule it.</p>' +
+      '<div class="soc-accs">' + accs.map(function (a) {
+        var on = !!socState.picked[a.id];
+        return '<label class="soc-acc' + (on ? " on" : "") + '">' +
+          '<input type="checkbox" data-acc="' + esc(a.id) + '"' + (on ? " checked" : "") + ">" +
+          '<i class="ph ' + (SOC_ICON[a.platform] || "ph-globe") + '" aria-hidden="true"></i>' +
+          "<b>" + esc(a.name || a.platform || "Account") + "</b>" +
+          '<span class="soc-plat">' + esc(a.platform || "") + "</span>" +
+          "</label>";
+      }).join("") + "</div>" +
+      '<label class="soc-lab" for="soc-text">What do you want to say?</label>' +
+      '<textarea id="soc-text" rows="5" placeholder="Write your post…"></textarea>' +
+      '<p class="soc-count" id="soc-count">' +
+        (cap ? "0 of " + cap + " characters" + (chosen.length > 1 ? " (the shortest limit among the accounts you picked)" : "") : "Pick an account to see its caption limit.") +
+      "</p>" +
+      '<label class="soc-lab" for="soc-media">Photo or video link <span class="soc-opt">optional</span></label>' +
+      '<input id="soc-media" type="url" inputmode="url" placeholder="https://… a JPEG, PNG, GIF, MP4, MOV or WebM">' +
+      '<p class="soc-hint' + (needy.length ? " soc-needs" : "") + '" id="soc-mediahint">' +
+        (needy.length
+          ? "A post to " + esc(needy[0].platform.replace(/^./, function (x) { return x.toUpperCase(); })) + " must include a photo or a video."
+          : "Paste a secure link to the picture or clip you want with it.") +
+      "</p>" +
+      '<div class="soc-when">' +
+        '<label class="soc-radio' + (socState.when === "now" ? " on" : "") + '"><input type="radio" name="soc-when" value="now"' + (socState.when === "now" ? " checked" : "") + "> Send now</label>" +
+        '<label class="soc-radio' + (socState.when === "later" ? " on" : "") + '"><input type="radio" name="soc-when" value="later"' + (socState.when === "later" ? " checked" : "") + "> Schedule it</label>" +
+      "</div>" +
+      (socState.when === "later"
+        ? '<label class="soc-lab" for="soc-at">When?</label><input id="soc-at" type="datetime-local" min="' + socMin() + '">' +
+          '<p class="soc-hint">At least two minutes from now, in your own time zone.</p>'
+        : "") +
+      (socState.msg ? '<p class="soc-msg ' + socState.msgTone + '">' + esc(socState.msg) + "</p>" : "") +
+      '<div class="soc-go">' +
+        '<button type="button" class="btn btn-primary" id="soc-send"' + (socState.busy ? " disabled" : "") + ">" +
+          (socState.busy ? "Sending…" : socState.when === "later" ? "Schedule post" : "Post now") +
+        "</button>" +
+        '<button type="button" class="btn btn-ghost" id="soc-draft"' + (socState.busy ? " disabled" : "") + ">Save as draft</button>" +
+      "</div>" +
+    "</section>";
+  }
+
+  /* datetime-local wants local wall-clock, not UTC, and it has no seconds. */
+  function socMin() {
+    var t = new Date(Date.now() + 150000 - new Date().getTimezoneOffset() * 60000);
+    return t.toISOString().slice(0, 16);
+  }
+
+  function socialWire() {
+    var host = $("#social");
+    if (!host) return;
+    var text = host.querySelector("#soc-text"), count = host.querySelector("#soc-count");
+
+    /* onchange, not addEventListener: #social itself survives every
+       repaint, so a listener ADDED here would stack - ten repaints, ten
+       handlers, one tick firing ten times. Assigning replaces. */
+    host.onchange = function (e) {
+      var a = e.target.closest("[data-acc]");
+      if (a) {
+        socState.picked[a.dataset.acc] = a.checked;
+        socState.msg = "";
+        socState.draft = text ? text.value : "";
+        paintSocial();
+        return;
+      }
+      if (e.target.name === "soc-when") {
+        socState.when = e.target.value;
+        socState.draft = text ? text.value : "";
+        socState.media = (host.querySelector("#soc-media") || {}).value || "";
+        paintSocial();
+      }
+    };
+
+    if (text) {
+      /* Restored across a repaint, because a client who ticks a second
+         account after writing four paragraphs should not lose them. */
+      if (socState.draft) text.value = socState.draft;
+      var tell = function () {
+        var cap = socCap(), n = text.value.length;
+        if (!count) return;
+        if (!cap) { count.textContent = "Pick an account to see its caption limit."; count.className = "soc-count"; return; }
+        count.textContent = n + " of " + cap + " characters" + (socChosen().length > 1 ? " (the shortest limit among the accounts you picked)" : "");
+        count.className = "soc-count" + (n > cap ? " over" : n > cap * 0.9 ? " near" : "");
+      };
+      text.addEventListener("input", tell); tell();
+    }
+    var med = host.querySelector("#soc-media");
+    if (med && socState.media) med.value = socState.media;
+
+    var send = host.querySelector("#soc-send"), draft = host.querySelector("#soc-draft");
+    if (send) send.addEventListener("click", function () { socSend(false); });
+    if (draft) draft.addEventListener("click", function () { socSend(true); });
+  }
+
+  /* The extension is the only thing a browser can tell us about a link it
+     has never fetched. The server checks the type against its own list, so a
+     wrong guess here is refused there rather than posted. */
+  function socType(url) {
+    var m = String(url).toLowerCase().match(/\.(jpe?g|png|gif|mp4|mov|webm)(?:[?#]|$)/);
+    if (!m) return "";
+    return { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", mp4: "video/mp4", mov: "video/mov", webm: "video/webm" }[m[1]];
+  }
+
+  function socSend(asDraft) {
+    var host = $("#social");
+    var text = host.querySelector("#soc-text"), med = host.querySelector("#soc-media"), at = host.querySelector("#soc-at");
+    var body = { type: "post", accountIds: socChosen().map(function (a) { return a.id; }), summary: text ? text.value : "" };
+    socState.draft = body.summary;
+    socState.media = med ? med.value.trim() : "";
+
+    var say = function (m, tone) { socState.msg = m; socState.msgTone = tone || "bad"; socState.busy = false; paintSocial(); };
+
+    if (!body.accountIds.length) return say("Pick at least one account to post to.");
+    if (socState.media) {
+      var ty = socType(socState.media);
+      if (!/^https:\/\//.test(socState.media)) return say("The photo or video link has to start with https://");
+      if (!ty) return say("We could not tell what kind of file that is. Use a link ending in .jpg, .png, .gif, .mp4, .mov or .webm");
+      body.media = [{ url: socState.media, type: ty }];
+    }
+    if (!body.summary.trim() && !(body.media || []).length) return say("Write something, or add a photo or video.");
+    /* Checked here as well as on the server, for the same reason as the
+       caption count: a round trip to be told what the page already knew is a
+       round trip the client waits through. The server still refuses it. */
+    var needy = socChosen().filter(function (a) { return a.needsMedia; });
+    if (needy.length && !(body.media || []).length)
+      return say("A post to " + needy[0].platform.replace(/^./, function (x) { return x.toUpperCase(); }) + " must include a photo or a video.");
+    if (asDraft) body.draft = true;
+    else if (socState.when === "later") {
+      if (!at || !at.value) return say("Pick the date and time you want it to go out.");
+      var t = new Date(at.value).getTime();
+      if (!t) return say("That date did not make sense. Please pick the time again.");
+      if (t < Date.now() + 120000) return say("Please pick a time at least two minutes from now.");
+      body.scheduleDate = new Date(t).toISOString();
+    }
+
+    socState.busy = true; socState.msg = ""; paintSocial();
+    api("social/post", body).then(function (r) {
+      var n = r.accounts || body.accountIds.length;
+      var where = n === 1 ? "1 account" : n + " accounts";
+      socState.picked = {}; socState.draft = ""; socState.media = ""; socState.when = "now";
+      say(r.status === "draft" ? "Saved as a draft on " + where + "."
+        : r.scheduledFor ? "Scheduled for " + VX.date(r.scheduledFor, true) + " on " + where + "."
+        : "Posted to " + where + ".", "good");
+    }).catch(function (e) {
+      if (e.status === 401) { showLogin(); return; }
+      /* 402 is the gate: the trial ran out mid-session. Send them to the
+         plan panel that is already on this page rather than explaining. */
+      if (e.status === 402) { say(e.message || "Your plan does not include social posting."); location.hash = "plan"; return; }
+      say(e.message || "The post could not be sent. Nothing was published.");
+    });
+  }
+
+  function paintSocial() {
+    var host = $("#social");
+    if (!host) return;
+    var pl = data.plan;
+    if (!pl || (pl.features || []).indexOf("social") < 0) { host.innerHTML = ""; return; }
+    /* Fetched once, on the first paint that is entitled to it. A client
+       whose connection is broken sees the reason, never an empty list
+       dressed up as "you have nothing connected". */
+    if (!data.social && !data.socialLoading) {
+      data.socialLoading = true;
+      api("social/accounts").then(function (r) { data.social = r; }).catch(function (e) {
+        data.social = e.status === 402 ? { accounts: [], notLinked: true, note: "Social posting is not part of your plan yet." }
+          : { accounts: [], error: e.message || "We could not load your connected accounts." };
+      }).finally(function () { data.socialLoading = false; paintSocial(); });
+    }
+    host.innerHTML = socialView();
+    socialWire();
   }
 
   function view(p) {
@@ -274,7 +510,7 @@
       '<a class="btn btn-g" href="/tiktok.html?from=portal"><i class="ph ph-tiktok-logo" aria-hidden="true"></i>TikTok promotion</a>' +
       '<a class="btn btn-g" href="https://design.vixassist.com/" target="_blank" rel="noopener"><i class="ph ph-browser" aria-hidden="true"></i>A website</a>' +
       '<a class="btn btn-g" href="/va-services.html?from=portal"><i class="ph ph-user-focus" aria-hidden="true"></i>A virtual assistant</a></div></section>';
-    html += '<section class="card c12 help" id="sec-help"><div><h2>Need anything?</h2><p class="muted">Message us here, on WhatsApp or by email. A real person replies.</p></div><div class="acts"><a class="btn btn-wa" href="https://wa.me/447723149573" target="_blank" rel="noopener"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp UK</a><a class="btn btn-g" href="https://wa.me/message/WV3WLO4FC656K" target="_blank" rel="noopener">WhatsApp Nigeria</a><a class="btn btn-g" href="mailto:support@vixassist.com">Email us</a></div></section>';
+    html += '<section class="card c12 help" id="sec-help"><div><h2>Need anything?</h2><p class="muted">Message us here, on WhatsApp or by email. A real person replies.</p></div><div class="acts"><a class="btn btn-wa" href="' + WA_US + '" target="_blank" rel="noopener"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp UK</a><a class="btn btn-g" href="https://wa.me/message/WV3WLO4FC656K" target="_blank" rel="noopener">WhatsApp Nigeria</a><a class="btn btn-g" href="mailto:support@vixassist.com">Email us</a></div></section>';
     return html + "</div>";
   }
 
@@ -399,7 +635,7 @@
      to the right section, sends issues to the team, and suggests a fitting upgrade ---------- */
   var assistant = (function () {
     var box, log, form, input, history = [], aiOff = false, busy = false, greetedFor = null;
-    var LINKS = { book_call: "/book/", pricing: "/#pricing", guides: "/#ecosystem", whatsapp: "https://wa.me/447723149573" };
+    var LINKS = { book_call: "/book/", pricing: "/#pricing", guides: "/#ecosystem", whatsapp: WA_US };
     function cur() { return data && data.projects.find(function (x) { return x.id === current; }); }
     function build() {
       if (box) return;

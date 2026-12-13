@@ -85,6 +85,24 @@ const STATES = [
     projects: [], expect: { panel: true, noPicker: true } },
 ];
 
+/* Two platforms with very different caption limits, so the composer has to
+   take the STRICTEST of the ones actually ticked rather than the first, the
+   last or its own guess. Bluesky 300 against LinkedIn 3000 - a page that
+   picks wrong shows a client 3000 and the server refuses at 300. The caps
+   and needsMedia come down from the server's own tables, which is the point:
+   the page keeps no copy of them. */
+const ACCOUNTS = [
+  { id: 'a-fb', platform: 'facebook', name: 'Whitfield Plumbing', avatar: '', cap: 63206, needsMedia: false },
+  { id: 'a-ig', platform: 'instagram', name: 'whitfieldplumbing', avatar: '', cap: 2200, needsMedia: true },
+  { id: 'a-bs', platform: 'bluesky', name: 'whitfield.bsky.social', avatar: '', cap: 300, needsMedia: false },
+  { id: 'a-li', platform: 'linkedin', name: 'Dana Whitfield', avatar: '', cap: 3000, needsMedia: false },
+];
+let socialRes = { accounts: ACCOUNTS, mediaTypes: ['image/jpeg', 'image/png', 'video/mp4'] };
+let socialStatus = 200;
+let postRes = { ok: true, id: 'p_1', status: 'published', scheduledFor: null, accounts: 1 };
+let postStatus = 200;
+const posted = [];
+
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fail++; console.log('  FAIL  ' + m); } };
 
@@ -103,6 +121,11 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
     else if (p === 'plan') body = { plan: state.plan, plans: CATALOGUE.plans, periods: CATALOGUE.periods };
     else if (p === 'plan/upgrade') body = { url: ORIGIN + '/pay/done/?tx_ref=vix_test_0_aaaaaa&transaction_id=1' };
     else if (p === 'assistant') body = { reply: 'Hello.' };
+    else if (p === 'social/accounts') return route.fulfill({ status: socialStatus, contentType: 'application/json', body: JSON.stringify(socialRes) });
+    else if (p === 'social/post') {
+      posted.push(JSON.parse(route.request().postData() || '{}'));
+      return route.fulfill({ status: postStatus, contentType: 'application/json', body: JSON.stringify(postRes) });
+    }
     /* common.js checks a payment return on every portal load. */
     else if (p === 'pay/verify') body = { ok: true, paid: false };
     else { unstubbed.add(p); body = { ok: true }; }
@@ -238,6 +261,220 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
   });
   ok(/accept the terms/i.test(unticked), 'submitting without accepting the terms is refused in the page: "' + unticked + '"');
   ok(/trial/i.test(await sp.title()), 'and the page is titled for a trial, not for a dashboard');
+
+
+  /* ---- the post composer ----
+   *
+   * The thing this exists to stop: a client ticks Bluesky and LinkedIn, the
+   * page counts against LinkedIn's 3000, they write 1,200 characters, and
+   * the server refuses at Bluesky's 300. The caps come down with the
+   * accounts from the server's own table so there is only ever one copy of
+   * them, and these assertions read the number the page actually printed.
+   */
+  console.log('\nThe post composer');
+  const comp = async (fn) => {
+    await page.goto(ORIGIN + '/portal/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('#dash-view:not([hidden])', { timeout: 8000 });
+    await page.waitForTimeout(450);
+    return fn ? fn() : null;
+  };
+
+  /* Not in the plan: no composer at all, not a locked one. */
+  state = STATES.find((x) => x.id === 'paid-starter');
+  await comp();
+  ok(await page.evaluate(() => !document.querySelector('.soc-card')),
+    'a Starter client, whose plan has no social posting, is shown NO composer');
+  ok(await page.evaluate(() => (document.getElementById('social') || {}).innerHTML === ''),
+    'and not a locked one either - a second dead control is a second thing to click that does nothing');
+
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  const names = await page.evaluate(() => [...document.querySelectorAll('.soc-acc b')].map((b) => b.textContent));
+  ok(names.length === 4, 'on a trial, all four connected accounts are offered (got ' + names.length + ')');
+  ok(names.includes('whitfield.bsky.social'), 'each by its own account name, not just the platform');
+  ok(await page.evaluate(() => /Pick an account/i.test(document.getElementById('soc-count').textContent)),
+    'with nothing ticked, no caption limit is claimed');
+
+  /* The strictest limit among the ticked accounts, not the first or the loosest. */
+  await page.click('[data-acc="a-li"]');
+  await page.waitForTimeout(150);
+  const liOnly = await page.evaluate(() => document.getElementById('soc-count').textContent);
+  ok(/3000/.test(liOnly), 'LinkedIn alone counts against 3000 (' + liOnly.trim() + ')');
+  await page.click('[data-acc="a-bs"]');
+  await page.waitForTimeout(150);
+  const bothCap = await page.evaluate(() => document.getElementById('soc-count').textContent);
+  ok(/\b300\b/.test(bothCap) && !/3000/.test(bothCap),
+    'adding Bluesky drops the limit to 300, the strictest of the two (' + bothCap.trim() + ')');
+  ok(/shortest limit/i.test(bothCap), 'and says WHY it dropped, so it does not look like a bug');
+
+  const over = await page.evaluate(() => {
+    const t = document.getElementById('soc-text');
+    t.value = 'x'.repeat(340);
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    const c = document.getElementById('soc-count');
+    return { text: c.textContent, cls: c.className };
+  });
+  ok(/over/.test(over.cls), 'going past the limit is marked, before the client clicks send');
+  ok(/340 of 300/.test(over.text), 'and shows both numbers, so they know how much to cut (' + over.text.trim() + ')');
+
+  /* Instagram without a picture is a 422 from the platform. Caught here. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  await page.click('[data-acc="a-ig"]');
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => /must include a photo/i.test(document.getElementById('soc-mediahint').textContent)),
+    'ticking Instagram says up front that it needs a photo or a video');
+  posted.length = 0;
+  await page.evaluate(() => {
+    const t = document.getElementById('soc-text');
+    t.value = 'New boiler fitted in Didsbury today.';
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.click('#soc-send');
+  await page.waitForTimeout(300);
+  ok(posted.length === 0, 'and sending without one is refused in the page, with no pointless round trip');
+  ok(await page.evaluate(() => /must include a photo/i.test((document.querySelector('.soc-msg') || {}).textContent || '')),
+    'and the refusal names Instagram rather than saying "invalid"');
+
+  /* A real send: what reaches the API has to match what socialPost accepts. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  posted.length = 0;
+  postRes = { ok: true, id: 'p_2', status: 'published', scheduledFor: null, accounts: 2 };
+  await page.click('[data-acc="a-fb"]');
+  await page.click('[data-acc="a-li"]');
+  await page.evaluate(() => {
+    const t = document.getElementById('soc-text');
+    t.value = 'Emergency callouts are covered this weekend.';
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('soc-media').value = 'https://cdn.example.com/van.JPG';
+  });
+  await page.click('#soc-send');
+  await page.waitForTimeout(400);
+  ok(posted.length === 1, 'the post is sent once, not once per account');
+  const body = posted[0] || {};
+  ok(JSON.stringify(body.accountIds) === JSON.stringify(['a-fb', 'a-li']), 'both chosen accounts go in one accountIds array');
+  ok(body.type === 'post', 'with a type, which is the only field their API actually requires');
+  ok(/Emergency callouts/.test(body.summary || ''), 'and the caption as written');
+  ok(body.media && body.media[0] && body.media[0].type === 'image/jpeg',
+    'an upper-case .JPG is still sent as image/jpeg, not rejected for its spelling (' + ((body.media || [{}])[0].type || 'nothing') + ')');
+  ok(!('scheduleDate' in body), 'a post sent now carries no scheduleDate at all');
+  ok(await page.evaluate(() => /Posted to 2 accounts/i.test((document.querySelector('.soc-msg.good') || {}).textContent || '')),
+    'and the client is told where it went, in accounts not ids');
+  ok(await page.evaluate(() => document.querySelectorAll('.soc-acc.on').length === 0),
+    'the form clears after a successful post, so the next click does not post it twice');
+
+  /* Scheduling: an ISO instant, and the two-minute floor the server enforces. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  posted.length = 0;
+  postRes = { ok: true, id: 'p_3', status: 'scheduled', scheduledFor: new Date(Date.now() + 3600000).toISOString(), accounts: 1 };
+  await page.click('[data-acc="a-fb"]');
+  await page.click('input[name="soc-when"][value="later"]');
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => !!document.getElementById('soc-at')), 'choosing Schedule reveals a date and time field');
+  const floor = await page.evaluate(() => document.getElementById('soc-at').min);
+  ok(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(floor), 'whose minimum is a local wall-clock value, which is all the control accepts (' + floor + ')');
+  const soon = await page.evaluate(() => {
+    const d = new Date(Date.now() + 30000 - new Date().getTimezoneOffset() * 60000);
+    const at = document.getElementById('soc-at');
+    at.value = d.toISOString().slice(0, 16);
+    const t = document.getElementById('soc-text');
+    t.value = 'Booked up until Thursday.'; t.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('soc-send').click();
+    return true;
+  });
+  await page.waitForTimeout(300);
+  ok(soon && posted.length === 0, 'a time 30 seconds away is refused here, matching the server rather than waiting for its 422');
+  ok(await page.evaluate(() => /two minutes/i.test((document.querySelector('.soc-msg') || {}).textContent || '')),
+    'and says how far ahead it has to be');
+
+  await page.evaluate(() => {
+    const d = new Date(Date.now() + 3600000 - new Date().getTimezoneOffset() * 60000);
+    document.getElementById('soc-at').value = d.toISOString().slice(0, 16);
+    document.getElementById('soc-send').click();
+  });
+  await page.waitForTimeout(400);
+  ok(posted.length === 1, 'an hour from now is accepted');
+  const when = (posted[0] || {}).scheduleDate || '';
+  ok(/Z$/.test(when) && Math.abs(Date.parse(when) - Date.now() - 3600000) < 120000,
+    'and goes up as a UTC instant, not the local string the field holds (' + when + ')');
+
+  /* Draft, which must not carry a schedule. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  posted.length = 0;
+  postRes = { ok: true, id: 'p_4', status: 'draft', scheduledFor: null, accounts: 1 };
+  await page.click('[data-acc="a-fb"]');
+  await page.evaluate(() => {
+    const t = document.getElementById('soc-text');
+    t.value = 'Draft for later.'; t.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.click('#soc-draft');
+  await page.waitForTimeout(400);
+  ok((posted[0] || {}).draft === true, 'Save as draft sends draft:true');
+  ok(await page.evaluate(() => /draft/i.test((document.querySelector('.soc-msg.good') || {}).textContent || '')),
+    'and says it was saved, not posted');
+
+  /* The workspace is not connected: a reason, never a dead form. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  socialRes = { accounts: [], notLinked: true, note: 'Your social workspace is not connected yet. Message us and we will set it up.' };
+  await comp();
+  ok(await page.evaluate(() => !!document.querySelector('.soc-card') && !document.getElementById('soc-send')),
+    'an unconnected workspace shows the card but NO send button to click');
+  ok(await page.evaluate(() => /not connected/i.test((document.querySelector('.soc-note') || {}).textContent || '')),
+    'and says so plainly');
+  ok(await page.evaluate(() => { const a = document.querySelector('.soc-note a'); return !!a && /^https:\/\/wa\.me\/\d{8,15}(\?|$)/.test(a.getAttribute('href') || ''); }),
+    'with a WhatsApp link carrying a full international number and no leading zero');
+
+  /* Their service answered with something unreadable. The one thing this
+     must never do is report that as "you have no accounts connected". */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  socialRes = { error: 'We could not read your connected accounts. Nothing is wrong with your accounts - this is our end, and we have been told.', accounts: [] };
+  socialStatus = 502;
+  await comp();
+  const shown = await page.evaluate(() => (document.querySelector('.soc-note') || {}).textContent || '');
+  ok(/could not read/i.test(shown), 'an unreadable response from their service is shown as OUR problem');
+  ok(!/no accounts|nothing connected/i.test(shown), 'and never as "you have nothing connected", which would send them to reconnect for no reason');
+  ok(await page.evaluate(() => !document.getElementById('soc-send')), 'with nothing to click while it is broken');
+  socialStatus = 200;
+  socialRes = { accounts: ACCOUNTS, mediaTypes: ['image/jpeg', 'image/png', 'video/mp4'] };
+
+  /* The trial runs out between loading the page and clicking send. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  postStatus = 402;
+  postRes = { error: 'Your free trial has ended. Pick a plan to switch social posting back on.' };
+  await page.click('[data-acc="a-fb"]');
+  await page.evaluate(() => {
+    const t = document.getElementById('soc-text');
+    t.value = 'Anything at all.'; t.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('soc-send').click();
+  });
+  await page.waitForTimeout(400);
+  ok(await page.evaluate(() => /trial has ended/i.test((document.querySelector('.soc-msg.bad') || {}).textContent || '')),
+    'a trial that runs out mid-session is explained where they clicked');
+  ok(await page.evaluate(() => location.hash === '#plan'),
+    'and they are sent to the plan panel already on the page, not told to go and find it');
+  postStatus = 200;
+  postRes = { ok: true, id: 'p_1', status: 'published', scheduledFor: null, accounts: 1 };
+
+  /* And it has to be readable, like everything else on this page. */
+  state = STATES.find((x) => x.id === 'trial-day1');
+  await comp();
+  await page.click('[data-acc="a-ig"]');
+  await page.click('input[name="soc-when"][value="later"]');
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    document.getElementById('soc-text').value = 'Every field filled, because an empty one has no text node to measure.';
+    document.getElementById('soc-media').value = 'https://cdn.example.com/van.jpg';
+    const d = new Date(Date.now() + 3600000 - new Date().getTimezoneOffset() * 60000);
+    document.getElementById('soc-at').value = d.toISOString().slice(0, 16);
+  });
+  const cfound = await page.evaluate(MEASURE);
+  ok(cfound.length === 0, 'nothing below AA in the composer, every field filled' +
+    (cfound.length ? ': ' + cfound[0].ratio + ':1 "' + cfound[0].text + '" ' + cfound[0].color + ' on ' + cfound[0].bg : ''));
+  if (SHOTS) await page.screenshot({ path: OUT + '/composer.png', fullPage: true });
 
   /* ---- phone width, because most of these people are on a phone ---- */
   console.log('\nPhone width');

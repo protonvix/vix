@@ -127,7 +127,7 @@
   });
 
   /* Video */
-  var video = $("#ghl-video"), frame = $("#video-frame");
+  var video = $("#tour-video"), frame = $("#video-frame");
   $$("[data-play]").forEach(function (b) {
     b.addEventListener("click", function () {
       if (!b.closest("#video-frame")) frame.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });

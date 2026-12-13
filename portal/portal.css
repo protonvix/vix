@@ -1,7 +1,7 @@
 /* Vix Assist · client portal + admin */
 :root{
   --bg:#F6F5F1;--s1:#FFFFFF;--s2:#F0EEE8;--s3:#E8E5DD;--line:#E4E1D9;--line2:#D6D2C8;
-  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#177F3E;--warn:#B7791F;--bad:#C2410C;
+  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#177F3E;--warn:#96621A;--bad:#C2410C;
   --grad:linear-gradient(#1F5A45,#1F5A45);--ease:cubic-bezier(.22,1,.36,1)
 }
 *{box-sizing:border-box}
@@ -365,3 +365,55 @@ input,select,textarea{background:#F6F5F1!important;border-color:var(--line)!impo
 .plan-term button{border:1px solid var(--line2);background:var(--s2);border-radius:999px;padding:7px 13px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
 .plan-term button[aria-pressed="true"]{background:#111113;color:#fff;border-color:#111113}
 .plan-save{font-size:12px;font-weight:700;color:#17603f}
+
+/* ---- the post composer ----
+   Shown only to a client whose plan includes social posting. The account
+   chips are labels wrapping a real checkbox, so they are keyboard reachable
+   and announce their state without any aria of their own. Text colours are
+   --mute, not --soft: --soft is 3.06:1 on this cream and the portal test
+   measures every one of them. */
+.soc-card{margin-bottom:18px;padding:22px}
+.soc-head h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0}
+.soc-head h2 i{font-size:20px;color:var(--blue)}
+.soc-sub{color:var(--mute);font-size:14px;margin:6px 0 16px}
+.soc-note{color:var(--mute);font-size:14px;margin:10px 0 0;line-height:1.55}
+.soc-note a{color:var(--blue)}
+.soc-load{color:var(--mute);font-size:14px;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+.soc-load i{animation:soc-spin 1s linear infinite}
+@keyframes soc-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.soc-load i{animation:none}}
+.soc-bad{border-color:var(--bad)}
+
+.soc-accs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.soc-acc{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line2);
+  border-radius:12px;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);
+  transition:border-color .2s var(--ease),background .2s var(--ease)}
+.soc-acc:hover{border-color:var(--blue)}
+.soc-acc.on{border-color:var(--blue);background:rgba(31,90,69,.07)}
+.soc-acc input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.soc-acc i{font-size:17px;color:var(--mute)}
+.soc-acc.on i{color:var(--blue)}
+.soc-acc b{font-weight:600}
+.soc-plat{color:var(--mute);font-size:12px;text-transform:capitalize}
+.soc-acc:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+
+.soc-lab{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+.soc-opt{font-weight:400;color:var(--mute)}
+.soc-count{font-size:12px;color:var(--mute);margin:6px 0 0}
+.soc-count.near{color:var(--warn)}
+.soc-count.over{color:var(--bad);font-weight:600}
+.soc-hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.soc-hint.soc-needs{color:var(--warn);font-weight:600}
+
+.soc-when{display:flex;gap:8px;margin:16px 0 0}
+.soc-radio{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--line2);
+  border-radius:12px;font-size:14px;cursor:pointer;background:#fff;color:var(--ink)}
+.soc-radio.on{border-color:var(--blue);background:rgba(31,90,69,.07);font-weight:600}
+.soc-radio input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.soc-radio:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+
+.soc-msg{font-size:14px;margin:14px 0 0;padding:11px 13px;border-radius:12px;line-height:1.5}
+.soc-msg.bad{background:rgba(194,65,12,.1);color:var(--bad);font-weight:500}
+.soc-msg.good{background:rgba(31,138,91,.12);color:#15603F;font-weight:500}
+.soc-go{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media (max-width:520px){.soc-go .btn{flex:1 1 100%;justify-content:center}}
