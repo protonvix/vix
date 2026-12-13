@@ -53,6 +53,9 @@ const KNOWN_PRIVATE = new Set([
      every hole that was found and what is still outstanding - which is a map
      for anyone who reads it. It stays in the repository and off the site. */
   "SECURITY-REVIEW-2026-12-12.md",
+  /* The setup guide is a map of which keys exist and where they live. It is
+     for Promise, not for visitors. */
+  "SETUP-GUIDE.md",
   ".gitignore", ".assetsignore", "package.json", "package-lock.json",
   "server.log", "wrangler.jsonc", "wrangler.toml",
   /* Dead code. No built page loads home.js - it was superseded by site.js -
