@@ -36,18 +36,29 @@ const MEASURE = () => {
      primary button as white-on-white at 1:1. Taking the gradient's first
      colour stop is an approximation, but it is the difference between
      measuring the button and inventing a failure. */
-  const gradient = cs => {
+  const stops = cs => {
     const g = cs.backgroundImage || '';
-    if (!/gradient\(/.test(g)) return null;
-    const stops = g.match(/rgba?\([^)]*\)/g);
-    if (!stops) return null;
-    const cols = stops.map(parse).filter(c => c && c.a > 0);
-    return cols.length ? cols[0] : null;
+    if (!/gradient\(/.test(g)) return [];
+    const found = g.match(/rgba?\([^)]*\)/g);
+    if (!found) return [];
+    return found.map(parse).filter(c => c && c.a > 0);
   };
+  const gradient = cs => { const c = stops(cs); return c.length ? c[0] : null; };
+  /* Text whose fill is a gradient clipped to the glyphs: `color:transparent`
+     plus `background-clip:text`. The ink is the background IMAGE, and the
+     element's own background is clipped to the letters, so it is not a
+     backdrop for anything. Composited the naive way - transparent colour onto
+     its own gradient - every such heading measures 1.00:1 against itself,
+     which is an invented failure: this repo's `em` is dark gradient text on
+     cream and perfectly legible. Measured here against the gradient's WORST
+     stop, because across a line of text every stop paints some of the
+     glyphs, so the palest one is what a reader actually has to read. */
+  const clipText = cs => /text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '');
   const backdrop = el => {
     const stack = [];
     for (let n = el; n; n = n.parentElement) {
       const cs2 = getComputedStyle(n);
+      if (clipText(cs2)) continue;          // clipped to its own glyphs, not a backdrop
       const c = parse(cs2.backgroundColor) || null;
       const g = gradient(cs2);
       const use = (c && c.a > 0) ? c : g;
@@ -84,8 +95,16 @@ const MEASURE = () => {
     const fgRaw = parse(cs.color);
     if (!fgRaw) continue;
     const bg = backdrop(el);
-    const fg = fgRaw.a < 1 ? over(fgRaw, bg) : fgRaw;
-    const r = ratio(fg, bg);
+    const ink = clipText(cs) && fgRaw.a === 0 ? stops(cs) : [];
+    let fg, r;
+    if (ink.length) {
+      const worst = ink.map(c => ({ c, r: ratio(c.a < 1 ? over(c, bg) : c, bg) }))
+                       .sort((a, b) => a.r - b.r)[0];
+      fg = worst.c; r = worst.r;
+    } else {
+      fg = fgRaw.a < 1 ? over(fgRaw, bg) : fgRaw;
+      r = ratio(fg, bg);
+    }
 
     const size = parseFloat(cs.fontSize);
     const weight = parseInt(cs.fontWeight, 10) || 400;
@@ -94,7 +113,8 @@ const MEASURE = () => {
     if (r < need) {
       out.push({
         text: text.slice(0, 44), ratio: +r.toFixed(2), need,
-        size: Math.round(size), color: cs.color,
+        size: Math.round(size),
+        color: ink.length ? `gradient stop rgb(${Math.round(fg.r)}, ${Math.round(fg.g)}, ${Math.round(fg.b)})` : cs.color,
         bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`,
         where: el.tagName.toLowerCase() +
                (typeof el.className === 'string' && el.className.trim()

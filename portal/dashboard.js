@@ -7,8 +7,19 @@
 
   function showLogin() { $("#login-view").hidden = false; $("#dash-view").hidden = true; }
   function load() {
+    /* me() already carries the plan state, so the dashboard can never paint a
+       panel that disagrees with the gate. The catalogue (prices and periods)
+       is a second, cacheable call and a failure there must not stop the
+       dashboard loading - a client whose project is mid-build does not care
+       that the price list is briefly unavailable. */
     return api("me").then(function (d) {
       data = d; $("#login-view").hidden = true; $("#dash-view").hidden = false;
+      if (d.plan && d.plan.state !== "none" && !data.plans) {
+        api("plan").then(function (pd) {
+          data.plans = pd.plans || []; data.periods = pd.periods || {};
+          paintPlan();
+        }).catch(function () { data.plans = []; paintPlan(); });
+      }
       if (!current || !data.projects.some(function (p) { return p.id === current; })) current = data.projects[0] && data.projects[0].id;
       render();
     }).catch(function (e) { if (e.status === 401) showLogin(); else alert(e.message); });
@@ -32,12 +43,138 @@
       return '<button class="tab" role="tab" type="button" data-id="' + p.id + '" aria-selected="' + (p.id === current) + '"><i class="ph ' + (VX.TYPE[p.type] || VX.TYPE.other).icon + '" aria-hidden="true"></i>' + esc(p.title) + (p.unreadClient ? "<b>" + p.unreadClient + "</b>" : "") + "</button>";
     }).join("") : "";
     tabs.onclick = function (e) { var b = e.target.closest("[data-id]"); if (b) { current = b.dataset.id; metricKey = null; render(); } };
+    paintPlan();
     var p = data.projects.find(function (x) { return x.id === current; });
-    if (!p) { $("#project").innerHTML = '<div class="card empty"><i class="ph ph-hourglass" aria-hidden="true"></i>Your project will appear here shortly.</div>'; return; }
+    if (!p) {
+      /* Somebody who signed themselves up has no project and never will have
+         one unless they also buy a build. Telling them "your project will
+         appear here shortly" is a promise nobody made, and it would have them
+         waiting for something that is not coming. */
+      var software = data.plan && data.plan.state !== "none";
+      $("#project").innerHTML = software
+        ? '<div class="card empty"><i class="ph ph-squares-four" aria-hidden="true"></i>Your tools are above. Want a website or a full system built for you as well? <a href="/book.html" style="color:var(--blue);font-weight:600">Book a call</a>.</div>'
+        : '<div class="card empty"><i class="ph ph-hourglass" aria-hidden="true"></i>Your project will appear here shortly.</div>';
+      return;
+    }
     $("#project").innerHTML = view(p);
     wire(p);
     announce(p);
     assistant.refresh(p);
+  }
+
+
+  /* ---- Plan, trial and upgrade -------------------------------------------
+
+     Four states, and the one that matters most is "none": a client Promise
+     created for a website build has never had a trial and is not buying
+     software. Showing them an upgrade panel would be nagging a paying
+     customer to buy a thing they did not come for, so they see nothing at
+     all. The panel exists only for people who signed themselves up.
+
+     The feature list painted here comes from the SAME place the server's gate
+     reads, so the page cannot promise something the API then refuses. A tick
+     next to a feature that returns 402 when clicked is worse than no tick. */
+  var FEAT = {
+    contacts: "Contacts", pipeline: "Pipeline", booking: "Calendar & booking",
+    reviews: "Reviews", forms: "Forms", social: "Social posting",
+    campaigns: "Email & SMS", funnels: "Funnels", workflows: "Automations", ai: "AI assistant"
+  };
+  var term = "m1";
+
+  function planView() {
+    var pl = data.plan;
+    if (!pl || pl.state === "none") return "";
+    var has = {}; (pl.features || []).forEach(function (f) { has[f] = 1; });
+    var feats = Object.keys(FEAT).map(function (k) {
+      return '<li class="' + (has[k] ? "on" : "") + '">' + (has[k] ? "✓ " : "") + esc(FEAT[k]) + "</li>";
+    }).join("");
+
+    var tone = "", head = "", sub = "", days = "";
+    if (pl.state === "trial") {
+      tone = pl.daysLeft <= 1 ? "warn" : "";
+      head = "Your free trial";
+      days = pl.daysLeft === 1 ? "Last day" : pl.daysLeft + " days left";
+      sub = "Every feature is switched on until " + VX.date(pl.until, true) + ". Nothing is charged, and the trial stops on its own.";
+    } else if (pl.state === "paid") {
+      head = esc(pl.planName || "Your plan");
+      days = "Active";
+      sub = "Runs until " + VX.date(pl.until) + "." + (pl.trialing ? " Your free trial is still running alongside it until " + VX.date(pl.trialUntil) + ", so everything is open until then." : "");
+    } else if (pl.state === "trial_over") {
+      tone = "bad"; head = "Your free trial has ended"; days = "Ended";
+      sub = "Your account and everything in it is still here. Pick a plan to switch the tools back on.";
+    } else {
+      tone = "bad"; head = "Your plan has ended"; days = "Ended";
+      sub = "It ran out on " + VX.date(pl.until) + ". Nothing has been deleted - pick a plan to carry on.";
+    }
+
+    var pick = pl.priced ? planPicker(pl) : '<p class="plan-sub" style="margin-top:14px">Plans are not open for self-service yet. <a href="https://wa.me/447723149573?text=Hello%20Vix%20Assist%2C%20I%20would%20like%20to%20carry%20on%20after%20my%20trial." target="_blank" rel="noopener"><b>Message us</b></a> and we will set you up.</p>';
+
+    return '<section class="plan-card ' + tone + '">' +
+      '<div class="plan-top"><h2>' + head + '</h2><span class="plan-days">' + esc(days) + "</span></div>" +
+      '<p class="plan-sub">' + sub + "</p>" +
+      '<ul class="plan-feats">' + feats + "</ul>" +
+      pick +
+    "</section>";
+  }
+
+  function planPicker(pl) {
+    var periods = (data.periods || {}), plans = (data.plans || []);
+    if (!plans.length) return "";
+    var keys = Object.keys(periods);
+    var terms = keys.map(function (k) {
+      var pd = periods[k];
+      return '<button type="button" data-term="' + k + '" aria-pressed="' + (k === term) + '">' + esc(pd.label) +
+        (pd.off ? ' <span class="plan-save">−' + pd.off + "%</span>" : "") + "</button>";
+    }).join("");
+    var pd = periods[term] || { months: 1, off: 0, label: "1 month" };
+    var cards = plans.map(function (pn) {
+      var gross = pn.usd * pd.months, total = Math.round(gross * (100 - pd.off)) / 100;
+      var per = Math.round((total / pd.months) * 100) / 100;
+      var mine = pl.state === "paid" && pl.plan === pn.id;
+      return '<div class="plan-opt' + (pn.id === "pro" ? " best" : "") + '">' +
+        "<h3>" + esc(pn.name) + "</h3>" +
+        '<div class="plan-price">$' + per.toFixed(2) + '<small>/month</small></div>' +
+        '<p class="plan-sub" style="margin:0">$' + total.toFixed(2) + " for " + esc(pd.label) + (pd.off ? ", saving $" + (gross - total).toFixed(2) : "") + "</p>" +
+        "<ul>" + pn.features.map(function (f) { return "<li>" + esc(FEAT[f] || f) + "</li>"; }).join("") + "</ul>" +
+        '<label class="opt-row" style="margin-top:4px"><input type="checkbox" data-consent="' + pn.id + '"><span>I authorise a one-off payment of $' + total.toFixed(2) + ' today for ' + esc(pd.label) + ' of ' + esc(pn.name) + '. Nothing further is taken without my approval.</span></label>' +
+        '<button class="btn btn-p" type="button" data-buy="' + pn.id + '">' + (mine ? "Extend " : "Choose ") + esc(pn.name) + "</button>" +
+      "</div>";
+    }).join("");
+    return '<div class="plan-term">' + terms + "</div>" +
+      '<div class="plan-pick">' + cards + "</div>" +
+      '<p class="err" id="plan-err" role="alert"></p>';
+  }
+
+  function planWire() {
+    var host = $("#plan");
+    if (!host) return;
+    host.onclick = function (e) {
+      var t = e.target.closest("[data-term]");
+      if (t) { term = t.dataset.term; paintPlan(); return; }
+      var b = e.target.closest("[data-buy]");
+      if (!b) return;
+      var err = $("#plan-err"); if (err) err.textContent = "";
+      var box = host.querySelector('[data-consent="' + b.dataset.buy + '"]');
+      /* The authorisation box is not decoration: every other payment on this
+         site records an explicit consent for that exact amount, and a
+         subscription-shaped purchase is the last place to drop that. */
+      if (!box || !box.checked) { if (err) err.textContent = "Please tick the authorisation box first."; if (box) box.focus(); return; }
+      b.disabled = true; b.textContent = "Opening payment…";
+      api("plan/upgrade", { plan: b.dataset.buy, period: term, consent: true }).then(function (d) {
+        if (d && d.url) location.assign(d.url);
+        else { if (err) err.textContent = "We couldn't open the payment page. Please try again."; b.disabled = false; }
+      }).catch(function (x) {
+        if (err) err.textContent = x.message;
+        b.disabled = false; b.textContent = "Try again";
+      });
+    };
+  }
+
+  function paintPlan() {
+    var host = $("#plan");
+    if (!host) return;
+    host.innerHTML = planView();
+    planWire();
   }
 
   function view(p) {

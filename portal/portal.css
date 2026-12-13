@@ -1,7 +1,7 @@
 /* Vix Assist · client portal + admin */
 :root{
   --bg:#F6F5F1;--s1:#FFFFFF;--s2:#F0EEE8;--s3:#E8E5DD;--line:#E4E1D9;--line2:#D6D2C8;
-  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#1FA855;--warn:#B7791F;--bad:#C2410C;
+  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#177F3E;--warn:#B7791F;--bad:#C2410C;
   --grad:linear-gradient(#1F5A45,#1F5A45);--ease:cubic-bezier(.22,1,.36,1)
 }
 *{box-sizing:border-box}
@@ -19,7 +19,12 @@ em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;backgr
 .top{position:sticky;top:0;z-index:30;background:rgba(246,245,241,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap}
-.logo small{font-weight:500;color:var(--soft);font-size:13px;padding-left:10px;margin-left:2px;border-left:1px solid var(--line2)}
+/* --soft (#8C8C93) on the cream --bg is 3.06:1, below AA for 13px text.
+   Nothing had ever measured the client portal, so it sat there from the
+   day the page was written; tools/test/portal.cjs found it on its first
+   run. --mute is the same grey family at 5.6:1. The TOKEN is left alone -
+   the admin page shares this file and is dark. */
+.logo small{font-weight:500;color:var(--mute);font-size:13px;padding-left:10px;margin-left:2px;border-left:1px solid var(--line2)}
 .top-r{display:flex;align-items:center;gap:8px}
 
 /* buttons + inputs */
@@ -29,6 +34,11 @@ em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;backgr
 .btn-p{background:linear-gradient(135deg,#111113,#111113);color:#fff;box-shadow:0 10px 30px -12px rgba(31,90,69,.9)}
 .btn-g{background:rgba(17,17,19,.06);border-color:var(--line2)}
 .btn-g:hover{background:rgba(17,17,19,.1)}
+/* White on the old --wa (#1FA855) measured 3.09:1 - the WhatsApp button
+   on the client portal failed AA in every state. The token is darkened
+   rather than the text lightened, because there is nothing lighter than
+   white. The admin page defines its own --wa and paints near-black on
+   it, so it is untouched. */
 .btn-wa{background:var(--wa);color:#ffffff}
 .btn-sm{padding:8px 14px;font-size:13px}
 .btn i{font-size:17px}
@@ -109,7 +119,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#1F5A45}
 .lnk.new .ic{background:rgba(31,138,91,.18);color:var(--mint)}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(31,138,91,.12)}}
 .lnk .pill-new{display:inline-block;max-width:none;font-size:11px;font-weight:700;color:#ffffff;background:var(--mint);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
-.empty{padding:22px;border-radius:16px;border:1px dashed var(--line2);text-align:center;color:var(--soft);font-size:14px}
+.empty{padding:22px;border-radius:16px;border:1px dashed var(--line2);text-align:center;color:var(--mute);font-size:14px}
 .empty i{display:block;font-size:28px;margin-bottom:6px;color:var(--mute)}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
@@ -321,3 +331,37 @@ input,select,textarea{background:#F6F5F1!important;border-color:var(--line)!impo
 .as-flash{box-shadow:0 0 0 3px rgba(31,90,69,.45);transition:box-shadow .4s}
 @media (max-width:560px){.as-panel{right:12px;left:12px;bottom:12px;width:auto;height:calc(100vh - 90px)}.as-btn{right:12px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){.as-typing i{animation:none}}
+
+/* ---- Sign-up consent row, and the plan panel ----
+   .opt-row has to live HERE, not in a page's own styles. The same mistake was
+   made once before with .opt, which existed only in book.css, so every form
+   that used it outside book.html rendered an unstyled checkbox nobody noticed
+   until it was measured. */
+.opt-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--mute);cursor:pointer}
+.opt-row input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--mint);cursor:pointer}
+.opt-row a{color:var(--blue);font-weight:600}
+
+.plan-card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:18px}
+.plan-card.warn{border-color:#E7C98F;background:#FDF8EE}
+.plan-card.bad{border-color:#E8B59B;background:#FDF2EC}
+.plan-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.plan-top h2{margin:0;font-size:19px;letter-spacing:-.01em}
+.plan-days{font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--s2);color:var(--ink);white-space:nowrap}
+.plan-card.warn .plan-days{background:#F5E4C1;color:#6B4F13}
+.plan-card.bad .plan-days{background:#F6D9C9;color:#7C2D12}
+.plan-sub{margin:7px 0 0;color:var(--mute);font-size:14px}
+.plan-feats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.plan-feats li{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--s2);color:var(--mute)}
+.plan-feats li.on{background:rgba(31,138,91,.12);color:#17603f}
+.plan-pick{display:grid;gap:12px;margin-top:16px}
+@media (min-width:720px){.plan-pick{grid-template-columns:1fr 1fr}}
+.plan-opt{border:1px solid var(--line2);border-radius:16px;padding:16px;background:var(--s1);display:grid;gap:6px}
+.plan-opt.best{border-color:var(--mint);box-shadow:0 0 0 3px rgba(31,138,91,.12)}
+.plan-opt h3{margin:0;font-size:16px}
+.plan-price{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.plan-price small{font-size:13px;font-weight:500;color:var(--mute)}
+.plan-opt ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px;line-height:1.6}
+.plan-term{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.plan-term button{border:1px solid var(--line2);background:var(--s2);border-radius:999px;padding:7px 13px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.plan-term button[aria-pressed="true"]{background:#111113;color:#fff;border-color:#111113}
+.plan-save{font-size:12px;font-weight:700;color:#17603f}
