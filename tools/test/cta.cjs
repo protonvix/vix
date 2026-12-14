@@ -77,7 +77,7 @@ const OTHER_OFFERS = new Set([
   'Get my price', 'Get my fixed price', 'Confirm my call', 'Claim my free design',
   'Pay and start', 'Monthly plans', 'Write a review', 'Submit my review',
   'Get videos that bring me customers', 'Get a site that brings me customers',
-  'Email me', 'Privacy', 'Security', 'Refund', 'Delivery', 'Payment',
+  'Email me', 'Privacy', 'Security', 'Refund', 'Delivery', 'Payment', 'Terms of service',
 ]);
 
 let pass = 0, fail = 0;

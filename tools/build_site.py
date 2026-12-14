@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "44"  # bump to bust caches for assist.css / site.js
+V = "45"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -152,9 +152,9 @@ def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=(GO2_L
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">We help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Led by Promise Felix Onome, inside your own account.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">Everything included</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
-      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
+      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="contact.html">Contact us</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="contact.html">Contact</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 '''
@@ -518,6 +518,26 @@ page("gohighlevel-guides.html", "GoHighLevel Guides: Setup, Pipelines, Workflows
   sec('<div class="extras">' + "".join(f'<a class="ex rv" href="{g["slug"]}"><span><b>{g["eyebrow"]}</b><span>{g["desc"]}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>' for g in GUIDES) + "</div>", style="padding-top:0;border-top:0"),
  ]))
 
+# --------------------------------------------------- the registered business
+#
+# A card processor that takes international payments has to be able to check
+# that the business exists, and it checks the WEBSITE against the details on
+# the payment account. Flutterwave's list is specific: a contact page with a
+# named support email, a customer service phone number and the physical
+# registered or operating address, and the contact details on the website
+# MUST MATCH the ones on the payment profile.
+#
+# So they live here, once, and nothing anywhere invents them. Empty means
+# "Promise has not supplied this yet": the contact page renders without that
+# line rather than with a plausible-looking guess, and
+# tools/test/compliance.cjs fails while it is empty. A made-up address on a
+# page a processor is reading is worse than a missing one - it is the thing
+# that gets an account declined rather than queried.
+BIZ_LEGAL_NAME = ""     # exactly as registered, e.g. on the CAC certificate
+BIZ_PHONE      = ""     # in full international form, e.g. +234 801 234 5678
+BIZ_PHONE_TEL  = ""     # the same number as digits for a tel: link
+BIZ_ADDRESS    = ""     # the registered / operating address, one line
+
 # ---------------------------------------------------------------- Policies
 POL = [
  ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "3 December 2026"),
@@ -525,6 +545,7 @@ POL = [
  ("payment", "Payment policy", "How quotes, invoices, payment plans and payment methods work."),
  ("delivery", "Delivery policy", "How and when work is delivered, and what happens at handover."),
  ("refund", "Refund policy", "When refunds apply, how to ask for one, and how long it takes."),
+ ("terms", "Terms of service", "The terms the work is done under: what we agree to, what you agree to, money, stopping, and where our responsibility ends.", "14 December 2026"),
 ]
 tabs = lambda cur: '<div class="talk-row rv" style="margin-bottom:48px">' + "".join(f'<a class="btn {"btn-p" if k == cur else "btn-g"} btn-sm" href="{k}.html">{t.replace(" policy", "").replace("Security and your data", "Security")}</a>' for k, t, *_ in POL) + "</div>"
 for key, title, desc, *rest in POL:
@@ -534,6 +555,48 @@ for key, title, desc, *rest in POL:
       hero("Policies", title, desc, meta=f"Last reviewed {updated}"),
       sec(tabs(key) + f'<div class="prose rv">{body}</div>', style="padding-top:0;border-top:0"),
     ]), foot=footer("Questions before <em>you start?</em>"))
+
+# ---------------------------------------------------------------- Contact
+#
+# A dedicated page, not a mailto in the footer. Two reasons, and the second
+# is the one that pays: a buyer deciding whether to send money to a company
+# they found online looks for an address and a phone number, and a card
+# processor enabling international payments requires the same three things
+# in one place - a named support email, a customer service phone number and
+# the physical registered or operating address - and checks them against the
+# payment account profile. The lines come from the constants at the top of
+# this file and are simply absent until those are filled in, because a
+# plausible-looking address on the page a processor is reading is how an
+# account gets declined rather than queried.
+def _crow(icon, label, value, href=""):
+    if not value:
+        return ""
+    inner = f'<a href="{href}">{value}</a>' if href else value
+    return f'<div class="ci rv"><i class="ph-fill {icon}" aria-hidden="true"></i><span><b>{label}</b>{inner}</span></div>'
+
+CONTACT_ROWS = "".join([
+  _crow("ph-envelope-simple", "Customer support email", "support@vixassist.com", "mailto:support@vixassist.com"),
+  _crow("ph-user-circle", "Who you will be dealing with", "Promise Felix Onome, Chief Executive"),
+  _crow("ph-phone", "Customer service phone", BIZ_PHONE, f"tel:{BIZ_PHONE_TEL}" if BIZ_PHONE_TEL else ""),
+  _crow("ph-whatsapp-logo", "WhatsApp", f"+44 7723 149573", f"https://wa.me/{WA}"),
+  _crow("ph-map-pin", "Registered business address", BIZ_ADDRESS),
+  _crow("ph-buildings", "Registered business name", BIZ_LEGAL_NAME),
+])
+
+page("contact.html", "Contact Vix Assist · Support, Phone and Business Address",
+ "How to reach Vix Assist: customer support email, phone number, WhatsApp and our registered business address. A person replies, not a ticket queue.",
+ "contact", "\n".join([
+  hero("Contact us", "Talk to <em>a person.</em>",
+       "Every message here reaches Promise and the team directly. We reply on working days, usually the same day, and always within two.", GO + GO2),
+  sec('<div class="contact-grid">' + CONTACT_ROWS + "</div>" +
+      '<p class="qloss-note">Support questions, refunds and anything to do with an invoice go to <a class="tlink" href="mailto:support@vixassist.com">support@vixassist.com</a>. '
+      'If you want to talk about working together instead, the quickest route is the free fifteen minutes.</p>',
+      "details", style="padding-top:0;border-top:0"),
+  sec(head2("Policies", "Everything in writing, <em>before you pay.</em>", "The terms the work is done under, what we do with your data, how delivery works and when refunds apply.") +
+      '<div class="extras">' + "".join(
+        f'<a class="ex rv" href="{k}.html"><span><b>{t}</b><span>{d}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>'
+        for k, t, d, *_ in POL) + "</div>"),
+ ]), foot=footer("Questions before <em>you start?</em>"))
 
 # ---------------------------------------------------------------- Free design offer
 CHIPS = "".join(f'<button type="button" class="chip" aria-pressed="{"true" if n == "Home" else "false"}">{n}</button>' for n in ["Home", "About", "Services", "Products / Listings", "Gallery", "Booking", "Contact", "Blog"])
