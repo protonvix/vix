@@ -37,7 +37,7 @@ function slice(fromMark, toMark) {
   return src.slice(a, b);
 }
 
-const block = slice('const TRIAL_DAYS = 3;', 'async function signup(env, req, origin)');
+const block = slice('const TRIAL_DAYS =', 'async function signup(env, req, origin)');
 
 const sandbox = { Date, Math, JSON, Number, String, Array, Object, Set, isFinite };
 const M = new Function(...Object.keys(sandbox),
@@ -60,13 +60,49 @@ const fresh = (at) => ({
   trialUsed: true, plan: null, planEndsAt: null,
 });
 
-head('The trial is exactly 3 days, and it is every feature');
+head('The trial is ' + M.TRIAL_DAYS + ' days, and it is every feature');
 {
   const c = fresh(T0);
-  ok(M.TRIAL_DAYS === 3, 'the trial is 3 days, as asked');
+  /* Not pinned to a number: the length is Promise's to change and has
+     already gone 3 -> 7. What must stay true is that it is a real span and
+     that every assertion below is measured against THAT number, not a
+     remembered one - a test that hardcodes 3 passes a 7-day trial that
+     ends on day 3. */
+  ok(M.TRIAL_DAYS >= 1 && M.TRIAL_DAYS <= 30, 'the trial is ' + M.TRIAL_DAYS + ' days');
+
+  /* THE NUMBER THE SITE PROMISES AND THE NUMBER THE SERVER GIVES MUST MATCH.
+     The portal login and the signup page each state the trial length in
+     words, and nothing connected them to TRIAL_DAYS. Changing 3 to 7 in the
+     worker left both pages advertising three days while the server gave
+     seven - the harmless direction, this time. The other direction is a page
+     promising seven days and an account that stops on day three, which is a
+     broken promise to somebody who has already handed over their email.
+     Measured against whatever TRIAL_DAYS is now, so it cannot drift again. */
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen'];
+  const N = M.TRIAL_DAYS;
+  const SAYS = [
+    ['portal/index.html', 'the portal login page'],
+    ['portal/signup/index.html', 'the signup page'],
+  ];
+  for (const [rel, what] of SAYS) {
+    const html = fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
+    /* Any number of days stated anywhere on the page, in digits or in words. */
+    const found = [];
+    html.replace(/(\d+)[\s-]day/gi, (m, d) => { found.push(Number(d)); return m; });
+    html.replace(/after ([a-z]+) days/gi, (m, w) => {
+      const i = WORDS.indexOf(w.toLowerCase());
+      if (i > 0) found.push(i);
+      return m;
+    });
+    ok(found.length > 0, what + ' states the trial length at all', rel);
+    ok(found.length > 0 && found.every((d) => d === N),
+      what + ' says ' + N + ' days, the same as the server',
+      'found ' + JSON.stringify(found) + ' against TRIAL_DAYS ' + N);
+  }
   const s = M.planState(c, T0 + 1000);
   ok(s.state === 'trial', 'a new account is in trial');
-  ok(s.daysLeft === 3, 'it reads 3 days left on day one (got ' + s.daysLeft + ')');
+  ok(s.daysLeft === M.TRIAL_DAYS, 'it reads ' + M.TRIAL_DAYS + ' days left on day one (got ' + s.daysLeft + ')');
   /* "3 days free trial on ALL the features" was the ask, so the trial's list
      must be the top plan's list - not a shorter one somebody curated. */
   const top = M.PLANS.pro.features;
@@ -77,17 +113,25 @@ head('The trial is exactly 3 days, and it is every feature');
 head('The trial ENDS - the same account, four days later');
 {
   const c = fresh(T0);
-  const before = M.planState(c, T0 + 2 * DAY).state;
-  const after = M.planState(c, T0 + 4 * DAY).state;
-  ok(before === 'trial', 'day 2: still in trial');
-  ok(after === 'trial_over', 'day 4: the trial is over (got "' + after + '")');
-  ok(M.entitled(c, 'social', T0 + 2 * DAY) === true, 'day 2: social posting is open');
-  ok(M.entitled(c, 'social', T0 + 4 * DAY) === false, 'day 4: social posting is SHUT');
-  ok(M.planState(c, T0 + 4 * DAY).features.length === 0, 'day 4: no features at all');
-  /* The boundary. 72 hours exactly is over, not still running: a trial that
-     is generous at the edge is a trial that argues with its own countdown. */
-  ok(M.planState(c, T0 + 3 * DAY).state === 'trial_over', 'at exactly 72 hours it is over, not still running');
-  ok(M.planState(c, T0 + 3 * DAY - 1000).state === 'trial', 'one second before 72 hours it is still running');
+  /* Measured relative to the real trial length, so these stay true when
+     Promise changes it again. IN is the midpoint, OUT is a day past the end. */
+  const IN = T0 + Math.max(1, Math.floor(M.TRIAL_DAYS / 2)) * DAY;
+  const OUT = T0 + (M.TRIAL_DAYS + 1) * DAY;
+  const before = M.planState(c, IN).state;
+  const after = M.planState(c, OUT).state;
+  ok(before === 'trial', 'inside the trial: still in trial');
+  ok(after === 'trial_over', 'one day past it: the trial is over (got "' + after + '")');
+  ok(M.entitled(c, 'social', IN) === true, 'inside the trial: social posting is open');
+  ok(M.entitled(c, 'social', OUT) === false, 'past it: social posting is SHUT');
+  ok(M.planState(c, OUT).features.length === 0, 'past it: no features at all');
+  /* The boundary, measured off the real length rather than a remembered 72
+     hours - this assertion was pinned to 3 days and failed the moment the
+     trial became 7, which is the test doing its job. The exact end is OVER,
+     not still running: a trial that is generous at the edge is a trial that
+     argues with its own countdown. */
+  const END = T0 + M.TRIAL_DAYS * DAY;
+  ok(M.planState(c, END).state === 'trial_over', 'at exactly ' + M.TRIAL_DAYS * 24 + ' hours it is over, not still running');
+  ok(M.planState(c, END - 1000).state === 'trial', 'one second before that it is still running');
 }
 
 head('Nothing is stored that can go stale');
@@ -98,7 +142,7 @@ head('Nothing is stored that can go stale');
   /* The real proof: the SAME unmodified object answers differently as the
      clock moves. Nothing wrote to it in between. */
   const snapshot = JSON.stringify(c);
-  M.planState(c, T0 + 4 * DAY);
+  M.planState(c, T0 + (M.TRIAL_DAYS + 1) * DAY);
   ok(JSON.stringify(c) === snapshot, 'reading the state does not mutate the account');
   ok(M.planState(c, T0 + DAY).state !== M.planState(c, T0 + 9 * DAY).state, 'one record, two answers, driven only by the clock');
 }
@@ -221,7 +265,7 @@ const sandbox2 = {
   put: async (env, k, v) => env.PORTAL.put(k, JSON.stringify(v)),
 };
 const S = new Function(...Object.keys(sandbox2),
-  slice('const TRIAL_DAYS = 3;', 'async function planGet(env, req)') + '\nreturn { signup };'
+  slice('const TRIAL_DAYS =', 'async function planGet(env, req)') + '\nreturn { signup };'
 )(...Object.values(sandbox2));
 
 function kv(seed) {
@@ -237,7 +281,7 @@ const req = (body, ip) => ({
 });
 const GOOD = { name: 'Dana Whitfield', email: 'dana@example.com', password: 'longenough1', business: 'Whitfield Plumbing', terms: true };
 
-head('Signup creates an account on a 3-day trial');
+head('Signup creates an account on a ' + M.TRIAL_DAYS + '-day trial');
 {
   const PORTAL = kv({});
   const env = { PORTAL };
@@ -246,7 +290,8 @@ head('Signup creates an account on a 3-day trial');
   const c = JSON.parse(PORTAL._m.get('client:new1'));
   ok(c.email === 'dana@example.com', 'the account is stored');
   ok(!!c.pw, 'with a hashed password');
-  ok(c.trialEndsAt && Math.round((Date.parse(c.trialEndsAt) - Date.parse(c.trialStartedAt)) / DAY) === 3, 'and a trial exactly 3 days long');
+  ok(c.trialEndsAt && Math.round((Date.parse(c.trialEndsAt) - Date.parse(c.trialStartedAt)) / DAY) === M.TRIAL_DAYS,
+    'and a trial exactly ' + M.TRIAL_DAYS + ' days long');
   ok(c.trialUsed === true, 'and the trial is marked used, so it is not handed out twice on this account');
   ok(c.plan === null && c.planEndsAt === null, 'and no paid plan yet');
   ok(JSON.parse(PORTAL._m.get('clients:index')).includes('new1'), 'it is in the client index, so it reaches the control room and the backup');
@@ -338,9 +383,9 @@ const sandbox3 = {
   put: async (env, k, v) => env.PORTAL.put(k, JSON.stringify(v)),
 };
 const A = new Function(...Object.keys(sandbox3),
-  slice('const TRIAL_DAYS = 3;', 'async function signup(env, req, origin)') +
+  slice('const TRIAL_DAYS =', 'async function signup(env, req, origin)') +
   slice('const socialLocation = (c) =>', 'async function socialAccounts(env, req)') +
-  slice('const publicClient = (c) =>', '/* ---------------- Plans, the 3-day trial') +
+  slice('const publicClient = (c) =>', '/* ---------------- Plans, the free trial') +
   slice('async function adminClientPlan(env, req) {', 'async function adminCreate(env, req, origin) {') +
   '\nreturn { adminClientPlan };'
 )(...Object.values(sandbox3));

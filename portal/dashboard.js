@@ -44,6 +44,7 @@
     }).join("") : "";
     tabs.onclick = function (e) { var b = e.target.closest("[data-id]"); if (b) { current = b.dataset.id; metricKey = null; render(); } };
     paintPlan();
+    paintContacts();
     paintSocial();
     var p = data.projects.find(function (x) { return x.id === current; });
     if (!p) {
@@ -180,6 +181,379 @@
     if (!host) return;
     host.innerHTML = planView();
     planWire();
+  }
+
+
+  /* ---------------- the customer list ----------------
+   *
+   * This is the thing everything else hangs off. A reminder needs somebody to
+   * send it to and an appointment needs somebody it belongs to, so contacts
+   * come first and are the first feature in the plan's feature list.
+   *
+   * Three things here are deliberate and each one has a test:
+   *
+   * 1. A NUMBER IS NEVER GUESSED. Every WhatsApp link goes through
+   *    VX.waBtn(), which resolves what is unambiguous and refuses the rest.
+   *    A client in Boston whose customer wrote "0412 345 678" sees the number
+   *    and "needs a country code", not a button that opens a stranger's chat
+   *    in Lagos. The phone field's placeholder carries a + and a country code
+   *    for the same reason: a field with no example invites the local format.
+   *
+   * 2. A REFUSED NUMBER STILL SAVES. Their customer is not lost because their
+   *    spreadsheet was written for a local phone. The contact is kept exactly
+   *    as typed, flagged, and counted at the top of the card so it can be
+   *    fixed in one sitting rather than discovered when a reminder never goes.
+   *
+   * 3. THE LIST REPAINTS ON ITS OWN. Searching repaints #ct-list and nothing
+   *    else, so typing in the search box cannot wipe a half-written form
+   *    above it. Filtering is done here rather than by refetching, because a
+   *    fetch per keystroke also means a repaint per keystroke, which steals
+   *    the caret. The server's own ?q= stays the API's contract.
+   */
+  var ctState = {
+    q: "", form: null, killing: "", msg: "", msgTone: "bad",
+    busy: false, loading: false, importing: false, result: null, csv: "",
+  };
+  function ctHas() {
+    var pl = data && data.plan;
+    return !!(pl && (pl.features || []).indexOf("contacts") >= 0);
+  }
+  function ctAll() { return (data.contacts && data.contacts.contacts) || []; }
+  function ctFound() {
+    var q = ctState.q.trim().toLowerCase();
+    if (!q) return ctAll();
+    return ctAll().filter(function (c) {
+      return [c.name, c.email, c.phone, (c.tags || []).join(" ")].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function ctRow(c) {
+    var who = '<div class="ct-who"><b>' + esc(c.name || "No name yet") + "</b>"
+      + (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a>" : "")
+      + "</div>";
+    /* The number, then the button or the reason there is no button. Never a
+       missing button: a client has to be able to see WHY they cannot message
+       somebody, or they will assume we lost the number. */
+    var ph = '<div class="ct-ph">';
+    if (!c.phone) ph += '<span class="ct-none">No number</span>';
+    else if (c.phoneOk) ph += "<span>" + esc(c.phone) + "</span>";
+    else ph += '<span class="ct-bad-num"><i class="ph ph-warning-circle" aria-hidden="true"></i>'
+      + esc(c.phone) + " &mdash; " + esc(c.phoneWhy) + "</span>";
+    ph += "</div>";
+
+    var tags = (c.tags || []).length
+      ? '<div class="ct-tags">' + c.tags.map(function (t) { return '<span class="ct-tag">' + esc(t) + "</span>"; }).join("") + "</div>"
+      : '<div class="ct-tags"></div>';
+
+    var first = (c.name || "").split(" ")[0];
+    var wa = VX.waBtn(c.phone, first ? "Hi " + first + "," : "", " btn-sm");
+    var act = '<div class="ct-act">' + wa
+      + '<button class="btn btn-g btn-sm" type="button" data-ct-edit="' + c.id + '">'
+      + '<i class="ph ph-pencil-simple" aria-hidden="true"></i>Edit</button>';
+    /* Two taps to delete, and the second one says what it will do. A
+       window.confirm() is a browser dialog nobody reads; this is in the row,
+       next to the name it is about. */
+    if (ctState.killing === c.id) {
+      act += '<button class="btn btn-sm ct-kill" type="button" data-ct-kill="' + c.id + '">'
+        + '<i class="ph ph-trash" aria-hidden="true"></i>Delete ' + esc(first || "this contact") + "?</button>"
+        + '<button class="btn btn-g btn-sm" type="button" data-ct-keep="1">Keep</button>';
+    } else {
+      act += '<button class="btn btn-g btn-sm" type="button" data-ct-ask="' + c.id + '" aria-label="Delete ' + esc(c.name || "contact") + '">'
+        + '<i class="ph ph-trash" aria-hidden="true"></i></button>';
+    }
+    act += "</div>";
+    return '<li class="ct">' + who + ph + tags + act + "</li>";
+  }
+
+  function ctListHTML() {
+    if (!data.contacts) {
+      return '<p class="ct-load"><i class="ph ph-circle-notch" aria-hidden="true"></i>Loading your customers…</p>';
+    }
+    var found = ctFound();
+    if (!found.length) {
+      /* Two different empty states. "No customers yet" and "nothing matched
+         that search" are not the same problem and must not share a message. */
+      return ctState.q.trim()
+        ? '<p class="ct-empty">Nothing matched &ldquo;' + esc(ctState.q.trim()) + '&rdquo;.</p>'
+        : '<div class="ct-empty ct-first"><i class="ph ph-address-book" aria-hidden="true"></i>'
+          + "<b>No customers in here yet.</b>"
+          + "<span>Add the last person who called you, or paste in the spreadsheet you already keep. "
+          + "Everything else &mdash; booking, reminders, review requests &mdash; works off this list.</span></div>";
+    }
+    return '<ul class="ct-list">' + found.map(ctRow).join("") + "</ul>";
+  }
+
+  function ctFormHTML() {
+    var f = ctState.form;
+    if (!f) return "";
+    var editing = !!f.id;
+    return '<form class="ct-form" id="ct-form" novalidate>'
+      + "<h3>" + (editing ? "Edit " + esc(f.name || "this contact") : "Add a customer") + "</h3>"
+      + '<div class="ct-two">'
+      + "<label>Name<input name=\"name\" autocomplete=\"name\" value=\"" + esc(f.name || "") + '"></label>'
+      + "<label>Email<input name=\"email\" type=\"email\" autocomplete=\"email\" value=\"" + esc(f.email || "") + '"></label>'
+      + "</div>"
+      + '<div class="ct-two">'
+      + '<label>Phone or WhatsApp <span class="ct-opt">with country code</span>'
+      + '<input name="phone" type="tel" inputmode="tel" placeholder="+1 415 555 0132" value="' + esc(f.phone || "") + '"></label>'
+      + '<label>Tags <span class="ct-opt">commas between them</span>'
+      + '<input name="tags" placeholder="roof, quoted, repeat" value="' + esc((f.tags || []).join(", ")) + '"></label>'
+      + "</div>"
+      + "<label>Note<textarea name=\"note\" rows=\"2\" placeholder=\"Anything you want to remember about them.\">" + esc(f.note || "") + "</textarea></label>"
+      + '<p class="ct-hint">A name, an email or a number &mdash; any one of the three is enough to save them.</p>'
+      + '<div class="ct-go"><button class="btn btn-p" type="submit"' + (ctState.busy ? " disabled" : "") + ">"
+      + '<i class="ph ph-check" aria-hidden="true"></i>' + (editing ? "Save changes" : "Add customer") + "</button>"
+      + '<button class="btn btn-g" type="button" data-ct-cancel="1">Cancel</button></div>'
+      + "</form>";
+  }
+
+  function ctImportHTML() {
+    if (!ctState.importing) return "";
+    var r = ctState.result;
+    var out = "";
+    if (r) {
+      /* Every number in this panel is a number the client has to be able to
+         act on. "Imported 260" on its own is the lie that loses 40 customers
+         quietly, so the refusals carry their line numbers and the numbers
+         that cannot be texted are counted apart from them - two problems,
+         two fixes. */
+      out = '<div class="ct-res">'
+        + "<p><b>" + r.added + (r.added === 1 ? " customer" : " customers") + " added.</b> "
+        + "You now have " + r.total + ".</p>";
+      if (r.needCountryCode) {
+        out += '<p class="ct-res-warn"><i class="ph ph-warning-circle" aria-hidden="true"></i>'
+          + r.needCountryCode + (r.needCountryCode === 1 ? " number is" : " numbers are")
+          + " saved but cannot be messaged until a country code is added. "
+          + "They are marked in the list below.</p>";
+      }
+      if (r.skippedTotal) {
+        out += '<p class="ct-res-bad"><b>' + r.skippedTotal + (r.skippedTotal === 1 ? " row was" : " rows were")
+          + " not imported.</b> Fix these in your file and import again &mdash; nothing already added will be duplicated.</p>"
+          + '<ul class="ct-skips">' + (r.skipped || []).map(function (s) {
+            return "<li><b>Line " + s.line + "</b> &mdash; " + esc(s.why) + (s.name ? ' <span class="ct-skip-what">' + esc(s.name) + "</span>" : "") + "</li>";
+          }).join("") + "</ul>";
+        if (r.skippedTotal > (r.skipped || []).length) {
+          out += '<p class="ct-hint">Showing the first ' + (r.skipped || []).length + ".</p>";
+        }
+      }
+      out += "</div>";
+    }
+    return '<div class="ct-imp">'
+      + "<h3>Import the spreadsheet you already keep</h3>"
+      + '<p class="ct-hint">A CSV with a row per customer. A header row helps &mdash; Name, Email, Phone, Tags, Notes &mdash; '
+      + "but a file without one is read in that order anyway. Phone numbers need the country code to be messageable; "
+      + "ones without are still saved, and flagged.</p>"
+      + '<label class="ct-file">Choose a CSV file<input type="file" id="ct-file" accept=".csv,text/csv,text/plain"></label>'
+      + '<label>Or paste the rows<textarea id="ct-csv" rows="6" placeholder="Name,Email,Phone,Tags&#10;Dana Okafor,dana@example.com,+1 415 555 0132,vip"></textarea></label>'
+      + out
+      + '<div class="ct-go"><button class="btn btn-p" type="button" id="ct-imp-go"' + (ctState.busy ? " disabled" : "") + ">"
+      + '<i class="ph ph-upload-simple" aria-hidden="true"></i>' + (ctState.busy ? "Importing…" : "Import") + "</button>"
+      + '<button class="btn btn-g" type="button" data-ct-impx="1">Close</button></div>'
+      + "</div>";
+  }
+
+  function contactsView() {
+    if (!ctHas()) return "";
+    var d = data.contacts;
+    var total = d ? d.total : 0;
+    var un = d ? d.unreachable : 0;
+
+    var head = '<div class="ct-head"><h2><i class="ph ph-address-book" aria-hidden="true"></i>Your customers</h2>'
+      + (d ? '<span class="ct-count">' + total + " of " + d.limit + "</span>" : "") + "</div>"
+      + '<p class="ct-sub">Everyone who has ever called, enquired or bought. This is the list your bookings, '
+      + "reminders and review requests all work from.</p>";
+
+    var warn = un
+      ? '<p class="ct-warn"><i class="ph ph-warning-circle" aria-hidden="true"></i><span><b>'
+        + un + (un === 1 ? " number cannot be messaged." : " numbers cannot be messaged.")
+        + "</b> They are saved, but they were written in a local format, so there is no way to tell which "
+        + "country they belong to. Add the country code and they will work.</span></p>"
+      : "";
+
+    var bar = '<div class="ct-bar">'
+      + '<label class="ct-search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>'
+      + '<input id="ct-q" type="search" placeholder="Search a name, email, number or tag" aria-label="Search your customers" value="' + esc(ctState.q) + '"></label>'
+      + '<button class="btn btn-p btn-sm" type="button" id="ct-add"><i class="ph ph-plus" aria-hidden="true"></i>Add a customer</button>'
+      + '<button class="btn btn-g btn-sm" type="button" id="ct-imp-open"><i class="ph ph-table" aria-hidden="true"></i>Import a spreadsheet</button>'
+      + "</div>";
+
+    var msg = ctState.msg ? '<p class="ct-msg ' + ctState.msgTone + '">' + esc(ctState.msg) + "</p>" : "";
+
+    return '<section class="card ct-card">' + head + warn + bar
+      + ctFormHTML() + ctImportHTML() + msg
+      + '<div id="ct-list">' + ctListHTML() + "</div></section>";
+  }
+
+  /* Repaint the list alone. Search uses this so that typing cannot wipe the
+     add form or the import panel sitting above it. */
+  function paintCtList() {
+    var el = $("#ct-list");
+    if (el) el.innerHTML = ctListHTML();
+  }
+
+  /* Read the live boxes back into state before anything repaints over them.
+     paintCtList() keeps searching away from the form, but render() repaints
+     the whole card too - on login, on a reload, on a project tab - and from
+     there a half-written contact would simply vanish. Capturing first means
+     every repaint is safe rather than only the one that was thought about. */
+  function ctCapture() {
+    var host = $("#contacts");
+    if (!host) return;
+    var form = host.querySelector("#ct-form");
+    if (form && ctState.form) {
+      var g = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value : ""; };
+      ctState.form = {
+        id: ctState.form.id || "", name: g("name"), email: g("email"),
+        phone: g("phone"), note: g("note"),
+        tags: String(g("tags")).split(",").map(function (t) { return t.trim(); }).filter(Boolean),
+      };
+    }
+    var box = host.querySelector("#ct-csv");
+    if (box) ctState.csv = box.value;
+  }
+
+  function paintContacts() {
+    var host = $("#contacts");
+    if (!host) return;
+    if (!ctHas()) { host.innerHTML = ""; return; }
+    ctCapture();
+    if (!data.contacts && !ctState.loading) {
+      ctState.loading = true;
+      api("contacts").then(function (r) { data.contacts = r; }).catch(function (e) {
+        data.contacts = { contacts: [], total: 0, limit: 0, unreachable: 0 };
+        ctState.msg = e.status === 402
+          ? "Your plan does not include the customer list yet."
+          : (e.message || "Your customers could not be loaded. Refresh and they will be here.");
+        ctState.msgTone = "bad";
+      }).finally(function () { ctState.loading = false; paintContacts(); });
+    }
+    host.innerHTML = contactsView();
+    contactsWire();
+  }
+
+  function ctReload(keepMsg) {
+    return api("contacts").then(function (r) {
+      data.contacts = r;
+      if (!keepMsg) ctState.msg = "";
+      paintContacts();
+    });
+  }
+
+  function ctSay(m, tone) {
+    ctState.msg = m; ctState.msgTone = tone || "bad"; ctState.busy = false; paintContacts();
+  }
+
+  function contactsWire() {
+    var host = $("#contacts");
+    if (!host) return;
+
+    /* Assigned, not added: #contacts survives every repaint, so a listener
+       added here would stack one deep per repaint and fire a delete twice. */
+    host.onclick = function (e) {
+      var t = e.target;
+      var b = t.closest("[data-ct-edit],[data-ct-ask],[data-ct-kill],[data-ct-keep],[data-ct-cancel],[data-ct-impx],#ct-add,#ct-imp-open,#ct-imp-go");
+      if (!b) return;
+      if (b.id === "ct-add") {
+        ctState.form = { name: "", email: "", phone: "", tags: [], note: "" };
+        ctState.importing = false; ctState.msg = "";
+        paintContacts();
+        var nm = host.querySelector('#ct-form [name="name"]'); if (nm) nm.focus();
+        return;
+      }
+      if (b.id === "ct-imp-open") {
+        ctState.importing = true; ctState.form = null; ctState.result = null; ctState.msg = ""; ctState.csv = "";
+        paintContacts(); return;
+      }
+      if (b.dataset.ctImpx) { ctState.importing = false; ctState.result = null; ctState.csv = ""; paintContacts(); return; }
+      if (b.id === "ct-imp-go") { ctImport(); return; }
+      if (b.dataset.ctCancel) { ctState.form = null; ctState.msg = ""; paintContacts(); return; }
+      if (b.dataset.ctEdit) {
+        var c = ctAll().find(function (x) { return x.id === b.dataset.ctEdit; });
+        if (c) { ctState.form = { id: c.id, name: c.name, email: c.email, phone: c.phone, tags: c.tags, note: c.note }; ctState.importing = false; ctState.msg = ""; paintContacts(); }
+        return;
+      }
+      if (b.dataset.ctAsk) { ctState.killing = b.dataset.ctAsk; paintCtList(); return; }
+      if (b.dataset.ctKeep) { ctState.killing = ""; paintCtList(); return; }
+      if (b.dataset.ctKill) { ctDelete(b.dataset.ctKill); return; }
+    };
+
+    var q = host.querySelector("#ct-q");
+    if (q) {
+      q.oninput = function () { ctState.q = q.value; ctState.killing = ""; paintCtList(); };
+    }
+    var form = host.querySelector("#ct-form");
+    if (form) form.onsubmit = function (e) { e.preventDefault(); ctSave(form); };
+    var box = host.querySelector("#ct-csv");
+    if (box && ctState.csv) box.value = ctState.csv;
+    var file = host.querySelector("#ct-file");
+    if (file) {
+      file.onchange = function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        var box = host.querySelector("#ct-csv");
+        var rd = new FileReader();
+        rd.onload = function () { if (box) box.value = String(rd.result || ""); };
+        rd.onerror = function () { ctSay("That file could not be read. Try pasting the rows instead."); };
+        rd.readAsText(f);
+      };
+    }
+  }
+
+  function ctSave(form) {
+    var f = new FormData(form);
+    var body = {
+      id: (ctState.form && ctState.form.id) || "",
+      name: f.get("name") || "", email: f.get("email") || "",
+      phone: f.get("phone") || "", note: f.get("note") || "",
+      tags: String(f.get("tags") || "").split(","),
+    };
+    /* Kept so a repaint after a refusal puts their words back in the boxes
+       rather than making them type it all again. */
+    ctState.form = { id: body.id, name: body.name, email: body.email, phone: body.phone, note: body.note, tags: body.tags.map(function (t) { return String(t).trim(); }).filter(Boolean) };
+    ctState.busy = true; ctState.msg = ""; paintContacts();
+
+    api("contacts", body).then(function (r) {
+      var c = r.contact || {};
+      ctState.form = null; ctState.busy = false;
+      var note = c.phone && !c.phoneOk
+        ? " Their number is saved but cannot be messaged yet: " + c.phoneWhy + "."
+        : "";
+      return ctReload(true).then(function () {
+        ctSay((body.id ? "Saved." : (c.name || "They") + " is on your list.") + note, note ? "bad" : "good");
+      });
+    }).catch(function (e) {
+      if (e.status === 402) { ctSay("Your plan does not include the customer list."); location.hash = "plan"; return; }
+      ctSay(e.message || "That could not be saved. Try again.");
+    });
+  }
+
+  function ctDelete(id) {
+    var c = ctAll().find(function (x) { return x.id === id; }) || {};
+    ctState.busy = true; paintContacts();
+    api("contacts/delete", { id: id }).then(function () {
+      ctState.killing = ""; ctState.busy = false;
+      return ctReload(true).then(function () {
+        ctSay((c.name || "That contact") + " has been removed.", "good");
+      });
+    }).catch(function (e) { ctState.killing = ""; ctSay(e.message || "That could not be removed."); });
+  }
+
+  function ctImport() {
+    var host = $("#contacts");
+    var box = host.querySelector("#ct-csv");
+    var text = box ? box.value : "";
+    if (!String(text).trim()) return ctSay("Choose a file or paste the rows first.");
+    ctState.busy = true; ctState.msg = ""; ctState.result = null; paintContacts();
+    api("contacts/import", { csv: text }).then(function (r) {
+      ctState.busy = false; ctState.result = r;
+      return ctReload(true).then(function () {
+        ctState.result = r;
+        ctState.msg = ""; paintContacts();
+      });
+    }).catch(function (e) {
+      if (e.status === 402) { ctSay("Your plan does not include the customer list."); location.hash = "plan"; return; }
+      ctSay(e.message || "That file could not be imported.");
+    });
   }
 
 

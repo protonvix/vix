@@ -102,7 +102,7 @@ async function newInvite(env, clientId) {
   return token;
 }
 
-/* ---------------- Plans, the 3-day trial, and the one gate ----------------
+/* ---------------- Plans, the free trial, and the one gate ----------------
 
    The product Promise sells today is a BUILD: one-off, high ticket, he does
    the work. This is a different product on the same site - the client logs in
@@ -127,7 +127,7 @@ async function newInvite(env, clientId) {
       wound, and it is a surprisingly common one.
 */
 
-const TRIAL_DAYS = 3;
+const TRIAL_DAYS = 7;
 
 /* Set by Promise on 12 December 2026. Worth knowing what reaches the bank:
    the processor takes 5% + $0.40, plus 1.5% more on a card not issued in the
@@ -165,11 +165,11 @@ const ms = (iso) => (iso ? Date.parse(iso) || 0 : 0);
    version of this ranked them - it checked the paid plan first and returned -
    and a test caught what that does: a client who signs up, trials, and
    upgrades to Starter on day one IMMEDIATELY LOSES the features they were
-   promised for three days, because Starter is smaller than the trial. Paying
+   promised for the whole trial, because Starter is smaller than the trial. Paying
    made them worse off. Nobody would have reported it as a bug; they would
    have said the trial "stopped working" and asked for a refund.
 
-   So the trial runs its full three days whatever they buy. The state names
+   So the trial runs its full term whatever they buy. The state names
    what is paying the bill, because that is what billing and the countdown
    need; the feature list is the union, because that is what was promised. */
 function planState(c, atMs) {
@@ -177,7 +177,7 @@ function planState(c, atMs) {
   const trialEnds = ms(c && c.trialEndsAt), planEnds = ms(c && c.planEndsAt);
   const named = c && c.plan && PLANS[c.plan] ? c.plan : null;
   const paid = !!(named && planEnds > at);
-  /* The trial is every feature, as asked: "3 days free trial on all the
+  /* The trial is every feature, as asked: "free trial on all the
      features". It reads off the top plan rather than a second list, so a
      feature added to Pro is in the trial without anyone remembering to. */
   const trialing = trialEnds > at;
@@ -210,7 +210,7 @@ function entitled(c, feature, atMs) {
 function needsPlan(c, feature) {
   if (entitled(c, feature)) return null;
   const s = planState(c);
-  const why = s.state === "trial_over" ? "Your 3-day free trial has ended."
+  const why = s.state === "trial_over" ? "Your " + TRIAL_DAYS + "-day free trial has ended."
     : s.state === "lapsed" ? "Your plan ended on " + String(s.until).slice(0, 10) + "."
     : s.state === "paid" ? "Your " + PLANS[s.plan].name + " plan does not include this yet."
     : "This needs an active plan.";
@@ -412,6 +412,285 @@ function socialWhy(r) {
    SOMEBODY ELSE'S accounts - which is the worst thing this file could do, so
    there is no fallback and no default. */
 const socialLocation = (c) => (c && typeof c.locationId === "string" && /^[A-Za-z0-9]{8,40}$/.test(c.locationId) ? c.locationId : null);
+
+/* ===========================================================================
+   CONTACTS
+   ---------------------------------------------------------------------------
+   The first real feature behind the plan gate, and the one everything else
+   hangs off: an appointment needs somebody to belong to, and a reminder needs
+   somewhere to be sent.
+
+   Stored per client and ONLY per client. `contacts:<clientId>` is the index
+   and every read goes through contactsOf(), which takes the client from the
+   session and never from the request body. There is no global contacts index
+   on purpose - bookings have one, and that is a bug this does not copy: one
+   shared list is one mistyped filter away from showing a salon in Leeds the
+   customer list of a plumber in Ohio. Nothing here accepts a clientId from
+   the browser, so there is no parameter to tamper with.
+
+   PHONE NUMBERS ARE RESOLVED, NEVER GUESSED, AND RESOLVED HERE ON THE SERVER.
+   portal/common.js already refuses to turn an ambiguous number into a wa.me
+   link, but that is a browser courtesy: anything that will actually SEND a
+   message has to refuse in the place the send happens. A leading zero is not
+   a Nigerian number - a UK client's 07723 149573 became a real stranger's
+   line in Lagos last time something assumed it was - so an unresolvable
+   number is stored as typed, flagged, and left out of anything that sends.
+   =========================================================================== */
+
+const PHONE_CODES = { "1": [10, 10], "44": [9, 11], "61": [9, 9], "234": [10, 10] };
+
+/* Same rules as VX.wa in portal/common.js, deliberately. Two copies is the
+   price of the browser and the worker not sharing a module; tools/test/
+   contacts.cjs measures them against the same table of real numbers so they
+   cannot drift. */
+function phone(raw) {
+  const s = String(raw == null ? "" : raw).trim();
+  if (!s) return { ok: false, why: "no number", raw: s };
+  const told = /^(\+|00)/.test(s);
+  let d = s.replace(/\D/g, "");
+  if (told) d = d.replace(/^00/, "");
+  if (!told) {
+    if (!d) return { ok: false, why: "no number", raw: s };
+    if (/^0/.test(d)) return { ok: false, why: "needs a country code", raw: s };
+    const hit = Object.keys(PHONE_CODES).some((c) => {
+      if (d.indexOf(c) !== 0) return false;
+      const n = d.length - c.length, r = PHONE_CODES[c];
+      return n >= r[0] && n <= r[1];
+    });
+    if (!hit) return { ok: false, why: "needs a country code", raw: s };
+  }
+  if (d.length < 8 || d.length > 15) return { ok: false, why: "not a phone number", raw: s };
+  return { ok: true, num: d, raw: s };
+}
+
+const CONTACT_LIMIT = 5000;          /* per client, so one import cannot fill KV */
+const cKey = (id) => "contact:" + id;
+const cIndexKey = (clientId) => "contacts:" + clientId;
+
+/* One shape for the browser, so the list and the single record cannot
+   disagree about what a contact is. `phoneOk` is what the UI shows a warning
+   against; `phoneE164` is the only thing anything is allowed to send to. */
+function contactPublic(ct) {
+  const p = phone(ct.phone);
+  return {
+    id: ct.id, name: ct.name || "", email: ct.email || "", phone: ct.phone || "",
+    phoneOk: p.ok, phoneWhy: p.ok ? "" : p.why, phoneE164: p.ok ? p.num : "",
+    tags: ct.tags || [], note: ct.note || "", source: ct.source || "manual",
+    createdAt: ct.createdAt, updatedAt: ct.updatedAt || ct.createdAt,
+  };
+}
+
+async function contactsOf(env, clientId) {
+  const ids = (await get(env, cIndexKey(clientId))) || [];
+  const rows = await Promise.all(ids.map((id) => get(env, cKey(id))));
+  /* An id in the index whose record is gone is dropped from the answer rather
+     than returned as a hole the UI has to cope with. */
+  return rows.filter((r) => r && r.clientId === clientId);
+}
+
+/* Reads a contact AND proves it belongs to the caller. Every single-record
+   route goes through this; none of them fetch by id alone. */
+async function ownContact(env, clientId, id) {
+  const ct = await get(env, cKey(String(id || "")));
+  if (!ct || ct.clientId !== clientId) return null;
+  return ct;
+}
+
+function cleanContact(b) {
+  const name = String(b.name || "").trim().slice(0, 120);
+  const email = String(b.email || "").trim().toLowerCase().slice(0, 160);
+  const ph = String(b.phone || "").trim().slice(0, 40);
+  const note = String(b.note || "").trim().slice(0, 2000);
+  const tags = (Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(","))
+    .map((t) => String(t).trim().slice(0, 40)).filter(Boolean).slice(0, 12);
+  return { name, email, phone: ph, note, tags };
+}
+
+/* A contact with no way to reach them is not a contact. Said once so the
+   create, the edit and the import all refuse for the same reason. */
+function contactProblem(f) {
+  if (!f.name && !f.email && !f.phone) return "A contact needs at least a name, an email or a phone number.";
+  if (f.email && !emailOk(f.email)) return "That email address does not look right.";
+  return null;
+}
+
+async function contactsList(env, req, url) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "contacts"); if (gate) return gate;
+  const all = await contactsOf(env, c.id);
+  const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
+  const hit = q
+    ? all.filter((ct) => [ct.name, ct.email, ct.phone, (ct.tags || []).join(" ")]
+        .join(" ").toLowerCase().includes(q))
+    : all;
+  hit.sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+  return json({
+    contacts: hit.map(contactPublic),
+    total: all.length,
+    limit: CONTACT_LIMIT,
+    /* Surfaced so the dashboard can say how many of their own records cannot
+       be messaged, instead of the client finding out when a reminder for a
+       customer silently never goes. */
+    unreachable: all.filter((ct) => ct.phone && !phone(ct.phone).ok).length,
+  });
+}
+
+async function contactSave(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "contacts"); if (gate) return gate;
+  const b = await req.json().catch(() => ({}));
+  const f = cleanContact(b);
+  const bad = contactProblem(f);
+  if (bad) return fail(400, bad);
+
+  const id = String(b.id || "").trim();
+  if (id) {
+    const ct = await ownContact(env, c.id, id);
+    if (!ct) return fail(404, "That contact is not in your list.");
+    const next = { ...ct, ...f, updatedAt: now() };
+    await put(env, cKey(id), next);
+    return json({ contact: contactPublic(next) });
+  }
+
+  const ids = (await get(env, cIndexKey(c.id))) || [];
+  if (ids.length >= CONTACT_LIMIT) return fail(409, "You have reached " + CONTACT_LIMIT + " contacts. Message us and we will raise it.");
+  const ct = { id: rid(12), clientId: c.id, ...f, source: String(b.source || "manual").slice(0, 24), createdAt: now(), updatedAt: now() };
+  await put(env, cKey(ct.id), ct);
+  await put(env, cIndexKey(c.id), ids.concat(ct.id));
+  return json({ contact: contactPublic(ct) }, 201);
+}
+
+async function contactDelete(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "contacts"); if (gate) return gate;
+  const b = await req.json().catch(() => ({}));
+  const ct = await ownContact(env, c.id, b.id);
+  if (!ct) return fail(404, "That contact is not in your list.");
+  /* Index first. If the delete of the record fails after this, the client
+     sees it gone and a stray record is garbage; the other order would leave
+     an id in the index pointing at nothing, which every read then has to
+     filter - and one of those reads is the backup. */
+  const ids = (await get(env, cIndexKey(c.id))) || [];
+  await put(env, cIndexKey(c.id), ids.filter((x) => x !== ct.id));
+  await env.PORTAL.delete(cKey(ct.id));
+  return json({ ok: true, id: ct.id });
+}
+
+/* ---------------------------------------------------------------------------
+   CSV import. People arrive with a spreadsheet, and "easy for anyone to use"
+   means the spreadsheet they already have, not one reformatted to our taste.
+   So the header row is matched on what people actually call these columns,
+   and a file with no header at all is still read positionally.
+
+   Nothing is written until the whole file has been parsed and counted, and
+   the caller gets back the rows it refused WITH their line numbers, because
+   an import that silently drops 40 of 300 rows is worse than one that fails.
+   --------------------------------------------------------------------------- */
+/* Each row carries the line it STARTED on in the file the client is looking
+   at, counted before anything is dropped. Blank rows are dropped - an empty
+   line is not a row somebody meant to import - and a quoted cell may itself
+   contain newlines, so a row's position cannot be worked back from its index
+   afterwards. It was, at first: one blank line halfway down a spreadsheet
+   put every refusal after it on the wrong line, which is worse than giving
+   no line at all, because it sends somebody to edit a row that was fine. */
+function csvRows(text) {
+  const rows = []; let row = [], cell = "", q = false, line = 1, at = 1;
+  const t = String(text || "").replace(/\r\n?/g, "\n");
+  const end = () => { row.push(cell); row.line = at; rows.push(row); row = []; cell = ""; at = line; };
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) {
+      if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else { if (ch === "\n") line++; cell += ch; }
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { line++; end(); }
+    else cell += ch;
+  }
+  if (cell || row.length) end();
+  return rows.filter((r) => r.some((x) => String(x).trim()));
+}
+
+const HEADERS = {
+  name: ["name", "full name", "fullname", "contact", "customer", "client", "first name"],
+  email: ["email", "e-mail", "email address", "mail"],
+  phone: ["phone", "mobile", "telephone", "tel", "phone number", "mobile number", "cell", "whatsapp"],
+  tags: ["tags", "tag", "label", "labels", "group"],
+  note: ["note", "notes", "comment", "comments", "description"],
+};
+
+function mapHeader(first) {
+  const low = first.map((h) => String(h).trim().toLowerCase());
+  const col = {};
+  for (const [field, names] of Object.entries(HEADERS)) {
+    const i = low.findIndex((h) => names.includes(h));
+    if (i >= 0) col[field] = i;
+  }
+  return Object.keys(col).length ? col : null;
+}
+
+async function contactsImport(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "contacts"); if (gate) return gate;
+  const b = await req.json().catch(() => ({}));
+  const rows = csvRows(b.csv);
+  if (!rows.length) return fail(400, "That file has no rows in it.");
+
+  let col = mapHeader(rows[0]);
+  let body = rows;
+  if (col) body = rows.slice(1);
+  /* No recognisable header: read it positionally rather than refuse. A file
+     that is plainly name,email,phone is still an import. */
+  else col = { name: 0, email: 1, phone: 2 };
+
+  const existing = await contactsOf(env, c.id);
+  const seenEmail = new Set(existing.map((x) => (x.email || "").toLowerCase()).filter(Boolean));
+  const seenPhone = new Set(existing.map((x) => phone(x.phone).num).filter(Boolean));
+
+  const made = [], skipped = [];
+  let room = CONTACT_LIMIT - existing.length;
+  body.forEach((r) => {
+    /* The row's own line, not one worked out from its index: see csvRows. */
+    const line = r.line;
+    if (room <= 0) { skipped.push({ line, why: "over the " + CONTACT_LIMIT + " contact limit" }); return; }
+    const f = cleanContact({
+      name: col.name != null ? r[col.name] : "", email: col.email != null ? r[col.email] : "",
+      phone: col.phone != null ? r[col.phone] : "", tags: col.tags != null ? r[col.tags] : "",
+      note: col.note != null ? r[col.note] : "",
+    });
+    const bad = contactProblem(f);
+    if (bad) { skipped.push({ line, why: bad, name: f.name || f.email || f.phone }); return; }
+    const p = phone(f.phone);
+    if (f.email && seenEmail.has(f.email)) { skipped.push({ line, why: "already in your list", name: f.name || f.email }); return; }
+    if (!f.email && p.ok && seenPhone.has(p.num)) { skipped.push({ line, why: "already in your list", name: f.name || f.phone }); return; }
+    if (f.email) seenEmail.add(f.email);
+    if (p.ok) seenPhone.add(p.num);
+    made.push({ id: rid(12), clientId: c.id, ...f, source: "import", createdAt: now(), updatedAt: now() });
+    room--;
+  });
+
+  if (made.length) {
+    await Promise.all(made.map((ct) => put(env, cKey(ct.id), ct)));
+    const ids = (await get(env, cIndexKey(c.id))) || [];
+    await put(env, cIndexKey(c.id), ids.concat(made.map((x) => x.id)));
+  }
+  return json({
+    added: made.length,
+    skipped: skipped.slice(0, 100),
+    skippedTotal: skipped.length,
+    /* Counted separately from skipped: these ARE imported, they just cannot be
+       texted until somebody adds the country code. Saying so at import time is
+       the difference between fixing 12 numbers now and finding out when twelve
+       reminders never arrive. */
+    needCountryCode: made.filter((x) => x.phone && !phone(x.phone).ok).length,
+    total: (await get(env, cIndexKey(c.id)) || []).length,
+  });
+}
 
 async function socialAccounts(env, req) {
   const c = await clientFromSession(env, req);
@@ -1053,7 +1332,7 @@ async function snapshot(env) {
     const rows = await Promise.all(ids.map(async (id) => [id, await get(env, prefix + id)]));
     return Object.fromEntries(rows.filter(([, v]) => v));
   };
-  const [clients, projects, payreqs, bookings, reviews, briefs, payasks] = await Promise.all([
+  const [clients, projects, payreqs, bookings, reviews, briefs, payasks, contacts] = await Promise.all([
     byIndex("clients:index", "client:"),
     (async () => {
       /* Projects have no index of their own: they hang off their client. */
@@ -1068,6 +1347,18 @@ async function snapshot(env) {
     byIndex("reviews:index", "review:"),
     byIndex("briefs:index", "brief:"),
     byIndex("payasks:index", "payask:"),
+    (async () => {
+      /* Contacts hang off their client, like projects: there is no global
+         contacts index on purpose, so the snapshot walks the clients and
+         collects each one's own list. A record type that is not in here is a
+         record type that silently is not backed up, which is exactly the
+         failure this file's comment at the top warns about. */
+      const ids = (await get(env, "clients:index")) || [];
+      const lists = await Promise.all(ids.map((id) => get(env, "contacts:" + id)));
+      const cids = [...new Set(lists.filter(Boolean).flat())];
+      const rows = await Promise.all(cids.map(async (id) => [id, await get(env, "contact:" + id)]));
+      return Object.fromEntries(rows.filter(([, v]) => v));
+    })(),
   ]);
   const assist = await byIndexFn(env, "assist:index", "assist:");
   /* The three real settings keys. There is no single "settings:all" - an
@@ -1085,7 +1376,7 @@ async function snapshot(env) {
      mailbox for. */
   const snap = {
     version: 1, at: now(), site: "vixassist.com",
-    clients, projects, payreqs, bookings, reviews, briefs, payasks, assist,
+    clients, projects, payreqs, bookings, reviews, briefs, payasks, assist, contacts,
     settings: { banks: banks || null, book: book || null, pay: pay || null },
     excluded: ["google:oauth", "push:vapid", "push:subs", "sessions", "rate limits", "caches"],
     indexes: {
@@ -3147,6 +3438,10 @@ export async function onRequest(ctx) {
   try {
     if (path === "signup" && m === "POST") return signup(env, req, url.origin);
     if (path === "plan" && m === "GET") return planGet(env, req);
+    if (path === "contacts" && m === "GET") return contactsList(env, req, url);
+    if (path === "contacts" && m === "POST") return contactSave(env, req);
+    if (path === "contacts/delete" && m === "POST") return contactDelete(env, req);
+    if (path === "contacts/import" && m === "POST") return contactsImport(env, req);
     if (path === "social/accounts" && m === "GET") return socialAccounts(env, req);
     if (path === "social/post" && m === "POST") return socialPost(env, req, url.origin);
     if (path === "plan/upgrade" && m === "POST") return planUpgrade(env, req, url.origin);

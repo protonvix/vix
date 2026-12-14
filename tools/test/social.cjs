@@ -62,7 +62,7 @@ function build(sessionClient) {
     },
   };
   return new Function(...Object.keys(sandbox),
-    slice('const TRIAL_DAYS = 3;', 'async function signup(env, req, origin)') +
+    slice('const TRIAL_DAYS =', 'async function signup(env, req, origin)') +
     slice('const SOCIAL_BASE = "https://services.leadconnectorhq.com";', '/* ---------------- client routes ---------------- */') +
     '\nreturn { socialAccounts, socialPost, socialWhy, socialReady, SOCIAL_CAP, SOCIAL_BASE, SOCIAL_VERSION, needsPlan, planState };'
   )(...Object.values(sandbox));

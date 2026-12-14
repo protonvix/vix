@@ -56,6 +56,14 @@ const PROJECT = {
   stage: 2, progress: 55, status: 'Design in review', eta: 'about 5 days', previewUrl: '', liveUrl: '',
   stages: ['Brief', 'Design', 'Build', 'Review', 'Live'], updates: [{ at: iso(-2 * DAY), text: 'First design preview is ready for you.' }],
   deliverables: [], metrics: [], messages: [], unreadClient: 0, unreadAdmin: 0, billing: null, locked: false,
+  /* withStages() puts this on every project the API returns, so a fixture
+     without it is not a project the page will ever be given. Left out, the
+     page threw on p.metricKeys.length, render() died, #project stayed EMPTY -
+     and every assertion below it still passed, because they all assert the
+     ABSENCE of a panel. See the dialog capture: the throw happens inside
+     load()'s promise chain, so it became alert() instead of a page error, and
+     nothing here was watching for a dialog. */
+  metricKeys: [],
 };
 
 const STATES = [
@@ -121,6 +129,9 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
     else if (p === 'plan') body = { plan: state.plan, plans: CATALOGUE.plans, periods: CATALOGUE.periods };
     else if (p === 'plan/upgrade') body = { url: ORIGIN + '/pay/done/?tx_ref=vix_test_0_aaaaaa&transaction_id=1' };
     else if (p === 'assistant') body = { reply: 'Hello.' };
+    /* Contacts is in every plan from Starter up, so every state that is not
+       a build client fetches it on load. */
+    else if (p === 'contacts') body = { contacts: [], total: 0, limit: 5000, unreachable: 0 };
     else if (p === 'social/accounts') return route.fulfill({ status: socialStatus, contentType: 'application/json', body: JSON.stringify(socialRes) });
     else if (p === 'social/post') {
       posted.push(JSON.parse(route.request().postData() || '{}'));
@@ -135,6 +146,12 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  /* render() runs inside load()'s .then(), so anything it throws is caught by
+     load()'s .catch() and shown as alert(e.message). That is not a page error
+     and Playwright dismisses it silently, so a dashboard that rendered
+     NOTHING looked identical to one that rendered correctly. */
+  const dialogs = [];
+  page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss().catch(() => {}); });
 
   for (state of STATES) {
     console.log('\n' + state.label);
@@ -158,6 +175,9 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
         consents: document.querySelectorAll('[data-consent]').length,
         empty: (document.querySelector('#project .empty') || {}).textContent || '',
         prices: [...document.querySelectorAll('.plan-price')].map((p) => p.textContent.trim()),
+        /* Measured, because every assertion in the "no panel" branch below
+           asserts an ABSENCE, and an empty #project satisfies all of them. */
+        projectCards: document.querySelectorAll('#project .card').length,
       };
     });
 
@@ -178,6 +198,15 @@ const ok = (c, m) => { if (c) { pass++; console.log('  PASS  ' + m); } else { fa
       ok(seen.buys === 0, 'and no buy button anywhere on their dashboard');
       if (state.expect.empty) ok(state.expect.empty.test(seen.empty), 'and the old empty state still reads right for them');
     }
+
+    /* A client WITH a project must actually see it. Without this, a throw
+       inside render() leaves #project empty and the absence assertions above
+       all pass - which is exactly what happened for two releases. */
+    if (state.projects.length)
+      ok(seen.projectCards > 0, 'their project is actually painted, not silently missing (cards: ' + seen.projectCards + ')');
+    ok(dialogs.length === 0, 'and nothing was swallowed into an alert()'
+      + (dialogs.length ? ': "' + dialogs[0] + '"' : ''));
+    dialogs.length = 0;
 
     if (state.expect.noPicker) {
       ok(seen.buys === 0, 'with prices not switched on, no buy button is shown');

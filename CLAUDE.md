@@ -92,6 +92,68 @@ The short version:
   street-analogy cards silently hid three of the five. `tools/test/funnel.cjs`
   measures the rendered page for exactly that; the build and the HTML both
   looked fine while it was broken.
+- **The software is the product now, and contacts is what it stands on.** An
+  appointment needs somebody it belongs to and a reminder needs somewhere to
+  send itself, so `contacts` is the first feature in every plan and the first
+  one built. The ten features the plan page sells had exactly one with any
+  portal UI (`social`) when this started; the rest are the work, in order:
+  contacts, then booking, then reminders and notifications (the `cron` route
+  exists and does nothing yet). Four rules the two test files defend:
+  * **Every client's list is their own.** `ownContact()` proves ownership on
+    the record, and `contacts:<clientId>` is the index. `tools/test/contacts.cjs`
+    attacks it as client B with an id belonging to client A. The delete and
+    the edit go after DIFFERENT ids on purpose: pointed at the same one, a
+    broken delete removes the record and the edit then gets an honest 404 for
+    the wrong reason, so the second assertion passes while its guard is gone.
+    Measured - with the ownership check removed, one shared id made the edit
+    assertion pass.
+  * **A number is refused on the server, not just in the browser.** `phone()`
+    in the worker mirrors `VX.wa()` and the tests measure the two against each
+    other, because two copies that disagree are worse than one that is wrong.
+    A bare ten-digit US number names no country and is refused - that is the
+    rule working, not a gap. A refused number still SAVES, flagged, and is
+    counted at the top of the card; their customer is not lost because their
+    spreadsheet was written for a local phone.
+  * **An import never silently drops a row**, and every refusal carries the
+    line it is on **in the file the client is looking at**. `csvRows` attaches
+    that line while parsing, before blanks are dropped and allowing for quoted
+    cells that contain newlines. It did not at first: one blank line halfway
+    down a spreadsheet put every later refusal one line short. A wrong line
+    number is worse than none - it sends somebody to edit a row that was fine.
+    Numbers that imported but cannot be texted are counted SEPARATELY from
+    refusals: two problems, two fixes.
+  * **Nothing repaints over what somebody is typing.** Searching repaints
+    `#ct-list` alone; `ctCapture()` reads the live boxes back into state before
+    any full repaint, which is what makes a refused save come back with all
+    five fields still filled and the reason on top, and what survives a project
+    tab switch. Both paths are measured, because the one that was obvious
+    (search) was guarded and the one that was not (render) was not.
+- **A new block gets its own classes.** The contacts card wore `.soc-card`,
+  `.soc-head`, `.soc-go` and `.soc-msg` because they looked right, and it broke
+  a real test: `portal.cjs` counts `.soc-card` to prove a Starter client
+  (contacts yes, social no) is shown no composer, and a contacts card wearing
+  that class read as one. Borrowing a class across blocks makes every test of
+  either block a test of both.
+- **A crash in the client portal arrives as an `alert()`, not a page error.**
+  `render()` runs inside `load()`'s promise chain, so anything it throws is
+  caught by `load()`'s own `.catch()` and shown as `alert(e.message)` -
+  Playwright dismisses that in silence. `portal.cjs`'s project fixture was
+  missing `metricKeys` (which `withStages()` puts on every project the API
+  returns), so `view()` threw, `#project` painted NOTHING, and every assertion
+  over it still passed, because they all assert the ABSENCE of a panel. It hid
+  five AA failures: the progress-ring label, the stage names, the feed
+  timestamps, the KPI captions and the chart axis. `--soft` (#8C8C93) is 3.34:1
+  on a white card and `portal.css` only ever used it at 11-14px, so it was
+  never AA for text there at all. There is now an assertion that a client's
+  project is actually painted and one that nothing was swallowed into a dialog.
+  Add the dialog capture to any new portal or admin browser test.
+- **The trial length is stated in prose on two pages.** `portal/index.html` and
+  `portal/signup/index.html` each say it in words, and nothing connected them
+  to `TRIAL_DAYS` in the worker; changing 3 to 7 left both advertising three
+  days. `plan.cjs` now reads both pages and requires the number they promise to
+  equal the number the server gives. A test that hardcodes the number is the
+  same bug one layer up, so the slice marks read `const TRIAL_DAYS =` and every
+  boundary is computed from the real value.
 - The admin page is behind a password, so nothing in the build can see it.
   `tools/test/admin.cjs` renders every one of its views against a stubbed API
   and measures the painted colours; it fills every empty field first, because
@@ -247,7 +309,21 @@ The short version:
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
-  the new file.
+  the new file - **on every page that loads it**, and `tools/test/assets.cjs`
+  now measures `dist/` for exactly that. The version only works if every page
+  asks for the same one, and it had already drifted three separate times:
+  `portal/portal.css` was on v=13 in the client dashboard, v=12 in the admin
+  page, the signup page and the join page, and **v=6 in both payment pages**,
+  so a returning admin kept a stylesheet five versions old; `portal/common.js`
+  had the same split across five files; and `portfolio.html`, which is
+  hand-written, was pinned to `book-widget.js?v=1` while the generator's
+  shared component had moved to v=3. Every one of these is the `book.html`
+  bug again - a hand-written page gets no bump from the generator, the build
+  looks right, the HTML looks right, and the only symptom is one person
+  seeing a layout nobody else can reproduce. The test also refuses a `?v=` on
+  a path that is not in `dist/` (a 404 with a version number on it) and any
+  local script or stylesheet with no `?v=` at all, which is how `common.js`
+  spent its first year.
 - The tour film is re-cut, never edited by hand. `media/tour/` holds the whole
   pipeline: `speak.py` renders the voiceover, `record.cjs` films the current
   `dist/` and writes `vo/shots.json`, `build.sh` muxes the two and regenerates
