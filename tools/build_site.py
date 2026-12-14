@@ -556,6 +556,47 @@ for key, title, desc, *rest in POL:
       sec(tabs(key) + f'<div class="prose rv">{body}</div>', style="padding-top:0;border-top:0"),
     ]), foot=footer("Questions before <em>you start?</em>"))
 
+# ---------------------------------------------------------------- Not found
+#
+# Cloudflare Pages has a behaviour that is easy to miss and expensive to
+# leave: a deployment with NO 404.html falls back to index.html for every
+# unmatched path, and serves it with status 200. So vixassist.com/anything
+# answered 200 with 75KB of homepage. Nothing looked broken - that is the
+# problem. A visitor who mistyped got the homepage and thought the link was
+# fine, and a search engine offered unlimited distinct URLs that all return
+# the same page indexes them as duplicates and splits the ranking of the
+# real one between them.
+#
+# Shipping this file IS the fix. There is no rule to add and no setting to
+# change: the moment a 404.html exists in the deployment, Pages serves it
+# with a real 404 and stops handing out the homepage.
+#
+# It is a full page, not a bare message: same nav, same footer, both calls
+# to action. Somebody who lands here followed a link that was wrong, which
+# is our fault, not theirs - so the page apologises in one line and then
+# gets out of the way with the places they were probably trying to reach.
+#
+# tools/test/notfound.cjs checks it is in dist/, because publish.mjs is an
+# allowlist and a page silently left out of it would restore the old
+# behaviour with nothing to show for it.
+page("404.html", "Page not found &middot; Vix Assist",
+ "That page is not here. The main pages of vixassist.com, and the quickest ways to reach a person.",
+ "404", "\n".join([
+  hero("404", "That page <em>is not here.</em>",
+       "Either we moved it or the link was wrong. Both are our fault, not yours. Here is everything you were probably looking for.",
+       GO + GO2),
+  sec('<div class="extras">' + "".join(
+      f'<a class="ex rv" href="{h}"><span><b>{t}</b><span>{d}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>'
+      for h, t, d in [
+        ("/", "Home", "What we do, what it is costing you, and how we start"),
+        ("pricing.html", "Pricing", "Every plan and every fixed price build, in figures"),
+        ("real-estate.html", "Real estate", "Lead systems for agents, teams, brokerages and investors"),
+        ("about.html", "About", "Who we are and the standards we work to"),
+        ("contact.html", "Contact us", "Support email, WhatsApp and where to find us"),
+        ("portal/", "Client login", "Your dashboard, if you are already working with us"),
+      ]) + "</div>", style="padding-top:0;border-top:0"),
+ ]), foot=footer("Still cannot find it? <em>Ask us.</em>", ("Email us", "mailto:support@vixassist.com")))
+
 # ---------------------------------------------------------------- Contact
 #
 # A dedicated page, not a mailto in the footer. Two reasons, and the second
