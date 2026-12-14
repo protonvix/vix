@@ -3,7 +3,7 @@
   "use strict";
   var api = VX.api, esc = VX.esc, $ = function (s, r) { return (r || document).querySelector(s); };
   var clients = [], sel = null;
-  var LABEL = { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
+  var LABEL = { website: "Website design", system: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" };
 
   function boot() {
     api("admin/session").then(function () { $("#login-view").hidden = true; $("#app").hidden = false; refresh().then(function () { sel = null; drawList(); overview(); }); countInbox().catch(function () {}); })
@@ -56,6 +56,13 @@
       var s = d.settings, g = d.google, P = function (p) { return p === "zoom" ? "Zoom" : "Google Meet"; };
       var up = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) > Date.now(); }).sort(function (a, b) { return a.start.localeCompare(b.start); });
       var past = d.bookings.filter(function (b) { return !b.cancelled && Date.parse(b.end) <= Date.now() && Date.now() - Date.parse(b.end) < 21 * 864e5; }).sort(function (a, b) { return b.start.localeCompare(a.start); });
+      /* The last two keys are what the public form posted before it was
+         renamed to system-*. Bookings already in the store still carry
+         them, and dropping them here would print "Service not chosen" over
+         a real enquiry. Read-only: nothing writes them. This page is behind
+         a password and no client ever loads it, which is why they survive
+         the supplier-name rule - see the counted allowance in
+         tools/test/supplier.cjs. */
       var SVC = { marketing: "Getting more customers", "system-va": "System VA, monthly", "system-build": "System setup or rescue", "ghl-va": "System VA, monthly", "ghl-build": "System setup or rescue", "real-estate": "Customer system for real estate", website: "Website design", tiktok: "TikTok marketing", va: "Virtual assistance", unsure: "Not sure yet" };
       var inviteLine = function (b) {
         if (b.invite) return '<p class="note ' + (b.invite.emailed ? "ok" : "") + '" style="margin:6px 0 0">' + (b.invite.emailed ? "✓ Dashboard link emailed " : "Dashboard link ready (client emails are off, send it yourself) ") + esc(VX.date(b.invite.at, true)) + ' · <a href="' + esc(b.invite.link) + '" target="_blank" rel="noopener" style="text-decoration:underline">link</a> <button class="btn btn-g btn-sm" type="button" data-copy-link="' + esc(b.invite.link) + '" style="min-height:30px">Copy</button></p>';
@@ -316,11 +323,53 @@
       };
       $("#main").innerHTML = '<div class="card" id="ce-card"><h2><i class="ph ph-envelope-simple" aria-hidden="true"></i>Emails to clients</h2><p class="note" id="ce-state">Checking…</p>' +
         '<div class="send" style="margin-top:12px"><input id="ce-to" type="email" placeholder="Send a test to (your other email)"><button class="btn btn-p" type="button" id="ce-test">Send test email</button></div><p class="note" id="ce-msg"></p></div>' +
-        '<div class="card" style="margin-top:16px"><h2><i class="ph ph-globe-hemisphere-west" aria-hidden="true"></i>Card payments</h2><label class="agree-row" style="display:flex;gap:10px;align-items:flex-start;color:var(--mute)"><input type="checkbox" id="intl-on"' + (d.intl ? " checked" : "") + '> <span>Paystack has approved <b>international payments</b> on my account. Show "Cards from any country accepted" on payment pages.</span></label><p class="note" id="intl-msg">Turn this on only after Paystack confirms it (Paystack → Settings → Preferences → Accept international payments). Otherwise foreign cards will be declined.</p></div>' +
+        '<div class="card" style="margin-top:16px"><h2><i class="ph ph-globe-hemisphere-west" aria-hidden="true"></i>Card payments</h2><label class="agree-row" style="display:flex;gap:10px;align-items:flex-start;color:var(--mute)"><input type="checkbox" id="intl-on"' + (d.intl ? " checked" : "") + '> <span>My payment provider has approved <b>international payments</b> on my account. Show "Cards from any country accepted" on payment pages.</span></label><p class="note" id="intl-msg">Turn this on only after the provider confirms it in writing. Otherwise foreign cards are declined at checkout, and it is the client who sees the failure, not you.</p></div>' +
         '<div class="card" style="margin-top:16px"><h2><i class="ph ph-bank" aria-hidden="true"></i>Bank accounts for transfer payments</h2>' +
         '<p class="note">Clients see these on the payment page when they choose "Pay by bank transfer". They are stored privately in your portal, not in the website code. Leave an account number empty to hide that account. Copy the details exactly from your Cleva or bank app.</p></div>' +
         '<div id="rows">' + banks.map(row).join("") + "</div>" +
-        '<div class="acts" style="margin-top:12px"><button class="btn btn-g" type="button" id="add-row"><i class="ph ph-plus" aria-hidden="true"></i>Add another account</button><button class="btn btn-p" type="button" id="save-banks"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save accounts</button><span class="note" id="save-msg"></span></div>';
+        '<div class="acts" style="margin-top:12px"><button class="btn btn-g" type="button" id="add-row"><i class="ph ph-plus" aria-hidden="true"></i>Add another account</button><button class="btn btn-p" type="button" id="save-banks"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save accounts</button><span class="note" id="save-msg"></span></div>' +
+        /* Backup, shown rather than buried. A backup nobody looks at is a
+           belief, not a backup - which is the whole reason the status is
+           tracked. Red when stale, so a backup that quietly stopped is
+           something you SEE here, not something you discover on the worst
+           day of the year. */
+        '<div class="card" style="margin-top:16px" id="bk-card"><h2><i class="ph ph-shield-check" aria-hidden="true"></i>Backup</h2>' +
+          '<p class="note" id="bk-state">Checking\u2026</p>' +
+          '<div class="acts" style="margin-top:12px">' +
+            '<a class="btn btn-g" id="bk-dl" href="/api/admin/backup" download><i class="ph ph-download-simple" aria-hidden="true"></i>Download a copy now</a>' +
+            '<button class="btn btn-g" type="button" id="bk-run"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i>Back up now</button>' +
+            '<span class="note" id="bk-msg"></span>' +
+          '</div></div>';
+
+      function bkPaint(x) {
+        var el = $("#bk-state"); if (!el) return;
+        if (!x.last) {
+          el.innerHTML = '<span class="err">No backup has ever run.</span> Everything \u2014 clients, projects, invoices, messages \u2014 exists in one place only. Destination: ' + esc(x.destination) + ".";
+          return;
+        }
+        var when = new Date(x.last.at).toLocaleString("en-GB"), n = x.last.counts || {};
+        /* Both halves come from the server. The count is forced to a number
+           and the label is escaped: a value that cannot be text cannot carry
+           markup, which is cheaper than trusting our own API for ever. */
+        var what = Object.keys(n).map(function (k) { return Number(n[k]) + " " + esc(k); }).join(", ");
+        if (x.last.error) {
+          el.innerHTML = '<span class="err">Last backup FAILED:</span> ' + esc(x.last.error) + " (" + esc(when) + ")";
+        } else if (x.stale) {
+          el.innerHTML = '<span class="err">Last backup was ' + Number(x.ageHours) + " hours ago</span> (" + esc(when) + "), which is over " + Number(x.staleAfterHours) + ". Something has stopped.";
+        } else {
+          el.innerHTML = '<span class="ok">Backed up ' + Number(x.ageHours) + " hours ago \u2713</span> " + esc(when) + " to " + esc(x.last.where) + ". " + esc(what) + ".";
+        }
+      }
+      api("admin/backup/status").then(bkPaint).catch(function () {
+        var el = $("#bk-state"); if (el) el.innerHTML = '<span class="err">Could not read the backup status.</span>';
+      });
+      $("#bk-run").onclick = function () {
+        $("#bk-msg").textContent = "Backing up\u2026";
+        api("admin/backup/run", {}).then(function (r) {
+          $("#bk-msg").innerHTML = r.error ? '<span class="err">' + esc(r.error) + "</span>" : '<span class="ok">Done \u2713</span>';
+          return api("admin/backup/status").then(bkPaint);
+        }).catch(function (e) { $("#bk-msg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+      };
       api("admin/client-email").then(function (x) {
         $("#ce-state").innerHTML = x.ready === "resend" ? '<span class="ok">On ✓ Payment confirmations are emailed from your own domain.</span>'
           : x.ready === "emailjs" ? '<span class="ok">On ✓ Payment confirmations are emailed from your Gmail (via EmailJS).</span>'
@@ -544,13 +593,13 @@
   $("#clist").addEventListener("click", function () { onBell = false; });
   setInterval(function () { if (!$("#app").hidden) poll(); }, 30000);
 
-  /* ---------- payments: Paystack links ---------- */
+  /* ---------- payments: secure payment links ---------- */
   function payments() {
     $("#main").innerHTML = ""; $("#main").appendChild($("#pay-tpl").content.cloneNode(true));
     var list = document.createElement("div"); list.className = "card"; list.style.marginTop = "16px"; list.innerHTML = '<p class="note">Loading payment links…</p>'; $("#main").appendChild(list);
     function load() {
       api("admin/payreqs").then(function (d) {
-        list.innerHTML = '<h2><i class="ph ph-receipt" aria-hidden="true"></i>Payment links</h2>' + (d.ready ? "" : '<p class="note" style="color:var(--warn)">Paystack is not connected yet (PAYSTACK_SECRET_KEY missing). You can create links, but clients can\'t pay until it\'s set.</p>') +
+        list.innerHTML = '<h2><i class="ph ph-receipt" aria-hidden="true"></i>Payment links</h2>' + (d.ready ? "" : '<p class="note" style="color:var(--warn)">No payment provider is connected yet. You can create links, but clients can\'t pay until a provider key is set in Cloudflare.</p>') +
           '<div style="display:grid;gap:8px">' + (d.requests.map(function (q) {
             var link = location.origin + "/pay/?r=" + q.id;
             var claimed = q.status !== "cancelled" && q.transfer;
@@ -584,7 +633,7 @@
     $("#pay-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, services = [];
-      ["website", "ghl", "tiktok", "other"].forEach(function (t) {
+      ["website", "system", "tiktok", "other"].forEach(function (t) {
         if (f[t].checked) services.push({ type: t, amount: f[t + "_amount"].value, eta: f[t + "_eta"] ? f[t + "_eta"].value : "", title: t === "other" ? f.other_title.value : "" });
       });
       if (!f.name.value.trim() || !f.email.value.trim()) { $("#pay-err").textContent = "Name and email are required."; return; }
@@ -593,7 +642,7 @@
       api("admin/payreqs", { name: f.name.value, email: f.email.value, business: f.business.value, whatsapp: f.whatsapp.value, currency: f.currency.value, note: f.note.value, services: services })
         .then(function (d) {
           var q = d.request, first = q.name.split(" ")[0], amount = VX.money(q.total, q.currency);
-          var msg = "Hi " + first + ", thank you for choosing Vix Assist! 🙏\n\nHere is your secure payment link for " + amount + ":\n" + d.link + "\n\nYou can pay by card, bank transfer or USSD through Paystack. As soon as payment is confirmed, your project starts and you'll get access to your client dashboard.\n\n– Promise, Vix Assist";
+          var msg = "Hi " + first + ", thank you for choosing Vix Assist! 🙏\n\nHere is your secure payment link for " + amount + ":\n" + d.link + "\n\nYou can pay securely by card on that page. As soon as payment is confirmed, your project starts and you'll get access to your client dashboard.\n\n– Promise, Vix Assist";
           var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(q.email) + "&su=" + encodeURIComponent("Your payment link: " + (q.business || "your project") + " | Vix Assist") + "&body=" + encodeURIComponent(msg);
           var box = document.createElement("div"); box.className = "card result"; box.style.marginTop = "16px";
           box.innerHTML = '<h2 class="ok"><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Payment link ready: ' + esc(amount) + '</h2><label>Link<input readonly value="' + esc(d.link) + '"></label><label>Message<textarea readonly style="min-height:150px">' + esc(msg) + "</textarea></label>" +
@@ -754,7 +803,7 @@
     $("#new-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, services = [];
-      ["website", "ghl", "tiktok", "other"].forEach(function (t) {
+      ["website", "system", "tiktok", "other"].forEach(function (t) {
         if (f[t].checked) services.push({ type: t, amount: f[t + "_amount"].value, eta: f[t + "_eta"] ? f[t + "_eta"].value : "", title: t === "other" ? f.other_title.value : "" });
       });
       if (!f.name.value.trim() || !f.email.value.trim()) { $("#new-err").textContent = "Name and email are required."; return; }
@@ -796,13 +845,88 @@
     $("#open-c").onclick = function () { showClient(c.id); };
   }
 
+
+  /* ---------- software plan and social workspace ----------
+   *
+   * The one field on this page that can do real damage. A client's social
+   * workspace id decides WHOSE accounts their posts land in, and there is no
+   * way to guess it or derive it - so the server refuses an over-long paste
+   * outright rather than trimming it to something valid-looking, and refuses
+   * an id already linked to another client, naming them. Both refusals are
+   * shown here verbatim, because "saved" over a silently wrong id is the
+   * failure that posts one client's content to another's audience.
+   */
+  function planPanel(c) {
+    var ends = c.planEndsAt ? new Date(c.planEndsAt) : null;
+    var live = ends && ends.getTime() > Date.now();
+    var trialEnds = c.trialEndsAt ? new Date(c.trialEndsAt) : null;
+    var trialing = trialEnds && trialEnds.getTime() > Date.now();
+    var state = live ? (c.plan === "pro" ? "Pro" : "Starter") + " until " + VX.date(c.planEndsAt)
+      : c.planEndsAt ? "Plan ended " + VX.date(c.planEndsAt)
+      : "No software plan";
+    return '<div class="card" id="plan-panel"><div class="help"><div>' +
+      '<h2 style="margin:0">Software plan</h2>' +
+      '<p class="muted" style="margin:4px 0 0">' + esc(state) +
+        (trialing ? ' · <span class="ok">trial until ' + esc(VX.date(c.trialEndsAt)) + "</span>" : "") +
+        (c.socialLinked ? ' · <span class="ok">social workspace linked</span>' : ' · <span class="muted">no social workspace</span>') +
+      "</p></div></div>" +
+      '<div class="pp-grid">' +
+        '<label>Plan<select id="pp-plan">' +
+          '<option value=""' + (c.plan ? "" : " selected") + ">None</option>" +
+          '<option value="starter"' + (c.plan === "starter" ? " selected" : "") + ">Starter · $49</option>" +
+          '<option value="pro"' + (c.plan === "pro" ? " selected" : "") + ">Pro · $99</option>" +
+        "</select></label>" +
+        '<label>Add months<input id="pp-months" type="number" min="0" max="36" step="1" value="0" placeholder="0"></label>' +
+        '<label>Extra trial days<input id="pp-trial" type="number" min="0" max="90" step="1" value="0" placeholder="0"></label>' +
+      "</div>" +
+      '<p class="note" style="margin:4px 0 12px">Months are ADDED to whatever is left, never replace it. Leave both at 0 to change the workspace id without touching their plan. Extra trial days only ever extend a trial - they cannot shorten one.</p>' +
+      '<label>Social workspace id<input id="pp-loc" value="' + esc(c.locationId || "") + '" placeholder="8-40 letters and numbers" autocomplete="off" spellcheck="false"></label>' +
+      '<p class="note" style="margin:4px 0 12px">This decides whose accounts their posts go to. Paste it from their workspace and check it against the business name before saving. Leave it empty to unlink.</p>' +
+      '<label>Posting user id <span class="muted">optional</span><input id="pp-user" value="' + esc(c.socialUserId || "") + '" placeholder="Leave empty unless asked for" autocomplete="off" spellcheck="false"></label>' +
+      '<div class="acts" style="margin-top:14px"><button class="btn btn-p" type="button" id="pp-save"><i class="ph ph-floppy-disk" aria-hidden="true"></i>Save</button></div>' +
+      '<p id="pp-out" class="note" style="margin-top:10px"></p>' +
+    "</div>";
+  }
+
+  function wirePlanPanel(c) {
+    var btn = $("#pp-save"); if (!btn) return;
+    btn.onclick = function () {
+      var out = $("#pp-out"), plan = $("#pp-plan").value, months = +$("#pp-months").value || 0, trial = +$("#pp-trial").value || 0;
+      var body = { id: c.id, locationId: $("#pp-loc").value.trim(), socialUserId: $("#pp-user").value.trim() };
+      /* The plan is only touched when it was actually CHANGED, or when
+         months were typed in deliberately.
+         The select is pre-filled with whatever the client is on, so sending
+         it on every save would have added a month to a paying client's plan
+         every time somebody opened this panel to paste a workspace id - for
+         free, silently, and only visible weeks later on the renewal date.
+         And sending plan:"" unconditionally would have CLEARED it. Neither
+         is a thing Promise asked for by clicking Save. */
+      var changed = plan !== (c.plan || "");
+      if (changed || months) {
+        if (plan && !months) { out.innerHTML = '<span class="err">Say how many months to add.</span>'; return; }
+        if (!plan && months) { out.innerHTML = '<span class="err">Pick a plan for those months, or set months back to 0.</span>'; return; }
+        body.plan = plan || null; body.months = months;
+      }
+      if (trial) body.trialDays = trial;
+      btn.disabled = true; out.textContent = "Saving…";
+      api("admin/client/plan", body).then(function (d) {
+        out.innerHTML = '<span class="ok">Saved ✓ ' + esc(d.linked ? "Social workspace linked." : "No social workspace linked.") + "</span>";
+        refresh(true);
+      }).catch(function (x) {
+        out.innerHTML = '<span class="err">' + esc(x.message) + "</span>";
+      }).finally(function () { btn.disabled = false; });
+    };
+  }
+
   /* ---------- client detail ---------- */
   function showClient(id) {
     var c = clients.find(function (x) { return x.id === id; }); if (!c) return;
     var html = '<div class="card"><div class="help"><div><h2 style="margin:0">' + esc(c.name) + "</h2><p class=\"muted\">" + esc([c.business, c.email, c.whatsapp].filter(Boolean).join(" · ")) + " · " + (c.activated ? '<span class="ok">Dashboard active</span>' : "Dashboard not created yet") + "</p></div>" +
       '<div class="acts"><button class="btn btn-g btn-sm" type="button" id="reinvite"><i class="ph ph-link" aria-hidden="true"></i>' + (c.activated ? "Password reset link" : "New dashboard link") + "</button></div></div><p id=\"inv-out\" class=\"note\" style=\"word-break:break-all\"></p></div>";
+    html += planPanel(c);
     c.projects.forEach(function (p) { html += projectCard(p); });
     $("#main").innerHTML = html;
+    wirePlanPanel(c);
     $("#reinvite").onclick = function () {
       api("admin/invite", { clientId: c.id }).then(function (d) { $("#inv-out").innerHTML = 'Send this link to the client (works once, lasts 14 days): <a class="ok" href="' + esc(d.invite) + '" target="_blank" rel="noopener">' + esc(d.invite) + "</a>"; });
     };

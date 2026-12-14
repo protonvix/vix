@@ -95,22 +95,47 @@ ok(linked.length === 0, linked.length ? `linked from nav/footer: ${linked.slice(
    the bot works, so it is Promise's call and not a silent edit.
 
    Everything else must stay clean. */
-console.log('\npublished scripts');
-const DELIBERATE = { 'chatbot.js': 3 };   // one keyword list: the 3 spellings a visitor might type
-const scripts = fs.readdirSync(DIST).filter(f => /\.js$/.test(f));
+console.log('\npublished scripts and stylesheets');
+const DELIBERATE = {
+  'chatbot.js': 3,   // one keyword list: the 3 spellings a visitor might type
+  /* Two read-only aliases for the service keys the booking form posted
+     before it was renamed: bookings already in the store carry them, and
+     without them a real enquiry renders as "Service not chosen". The
+     control room sits behind a password and is never loaded by a client,
+     so these two are out of a visitor's reach. Counted, not waved
+     through: a third mention fails this test. */
+  'admin.js': 2,
+};
+
+/* Walked, not listed. This read only the top of dist/ and only .js, which
+   left two doors open at once: every script under dist/portal/ - common.js,
+   dashboard.js, admin/control.js, the whole client portal - and every
+   stylesheet on the site. styles.css carried a dead `.wd-path-ghl` rule the
+   entire time, in a file loaded by every page, and nothing here could see
+   it. A class name is as readable as prose to anyone who opens the
+   inspector, and the inspector is one menu item. */
+const walk = (dir, out = []) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'i18n') walk(full, out); }
+    else if (/\.(js|css)$/.test(e.name)) out.push(path.relative(DIST, full));
+  }
+  return out;
+};
+const scripts = walk(DIST);
 let jsBad = 0;
 for (const f of scripts) {
   const src = fs.readFileSync(path.join(DIST, f), 'utf8');
   // Word-bounded, so .tt-card-highlight and friends are not false alarms.
   const hits = src.match(/gohighlevel|high ?level|\bghl\b/gi) || [];
-  const allowed = DELIBERATE[f] || 0;
+  const allowed = DELIBERATE[path.basename(f)] || 0;
   if (hits.length <= allowed) continue;
   jsBad++;
   console.log(`  FAIL  ${f}: ${hits.length} mention(s), ${allowed} allowed`);
   (src.match(/.{0,60}(gohighlevel|high ?level|\bghl\b).{0,40}/gi) || []).slice(0, 3)
     .forEach(m => console.log(`        …${m.replace(/\s+/g, ' ').trim()}…`));
 }
-ok(jsBad === 0, jsBad ? `${jsBad} script(s) leak the name` : `${scripts.length} script(s) clean (chatbot.js keyword match allowed)`);
+ok(jsBad === 0, jsBad ? `${jsBad} file(s) leak the name` : `${scripts.length} script(s) and stylesheet(s) clean, dist/portal/ included (chatbot.js keyword match allowed)`);
 
 /* The translation dictionaries are published JSON that anyone can fetch, and
    they are generated, so nobody reads them. They carried the supplier's name

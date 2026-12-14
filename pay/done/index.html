@@ -41,16 +41,32 @@
     </div>
   </div>
 </main>
-<script src="/portal/common.js?v=20261204"></script>
+<script src="/portal/common.js?v=20261213b"></script>
 <script>
 (function () {
-  var qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref") || "", $ = function (s) { return document.getElementById(s); };
+  /* Three processors send the client back with three different parameters:
+     Paystack returns `reference` (and `trxref`), Bachs appends `checkout_id`,
+     Flutterwave sends `tx_ref` plus `transaction_id`. Read whichever arrived
+     and pass it back under its own name - the server looks the payment up
+     differently for each, so collapsing them into one parameter here would
+     verify the wrong thing.
+
+     Flutterwave also puts `status` in this URL. It is NOT passed on and not
+     read: it is a query parameter on a page the customer's own browser was
+     sent to, so anyone can retype it to "successful". Only the server's
+     verify call decides whether a payment happened. */
+  var qs = new URLSearchParams(location.search), $ = function (s) { return document.getElementById(s); };
+  var chk = qs.get("checkout_id") || "", ref = qs.get("reference") || qs.get("trxref") || "";
+  var fref = qs.get("tx_ref") || "", ftx = qs.get("transaction_id") || "";
+  var query = fref
+    ? "tx_ref=" + encodeURIComponent(fref) + "&transaction_id=" + encodeURIComponent(ftx)
+    : chk ? "checkout_id=" + encodeURIComponent(chk) : "reference=" + encodeURIComponent(ref);
   history.replaceState(null, "", location.pathname); // keep the reference out of the address bar and history
-  function bad(msg) { $("wait").hidden = true; $("bad").hidden = false; $("bad-p").textContent = msg + " Reference: " + (ref || "none") + "."; }
-  if (!ref) return bad("We couldn't find a payment reference.");
+  function bad(msg) { $("wait").hidden = true; $("bad").hidden = false; $("bad-p").textContent = msg + " Reference: " + (fref || ref || "none") + "."; }
+  if (!chk && !ref && !fref) return bad("We couldn't find a payment reference.");
   var tries = 0;
   (function check() {
-    VX.api("pay/verify?reference=" + encodeURIComponent(ref)).then(function (d) {
+    VX.api("pay/verify?" + query).then(function (d) {
       $("wait").hidden = true; $("ok").hidden = false;
       $("ok-p").textContent = "Thank you" + (d.name ? ", " + d.name.split(" ")[0] : "") + "! We've received " + VX.money(d.paidNow || d.total, d.currency) + (d.business ? " for " + d.business : "") + ".";
       var bl = d.billing;

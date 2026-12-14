@@ -1,7 +1,7 @@
 /* Vix Assist · client portal + admin */
 :root{
   --bg:#F6F5F1;--s1:#FFFFFF;--s2:#F0EEE8;--s3:#E8E5DD;--line:#E4E1D9;--line2:#D6D2C8;
-  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#1FA855;--warn:#B7791F;--bad:#C2410C;
+  --ink:#111113;--mute:#66666E;--soft:#8C8C93;--blue:#1F5A45;--violet:#1F5A45;--mint:#1F8A5B;--wa:#177F3E;--warn:#96621A;--bad:#C2410C;
   --grad:linear-gradient(#1F5A45,#1F5A45);--ease:cubic-bezier(.22,1,.36,1)
 }
 *{box-sizing:border-box}
@@ -19,7 +19,12 @@ em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;backgr
 .top{position:sticky;top:0;z-index:30;background:rgba(246,245,241,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap}
-.logo small{font-weight:500;color:var(--soft);font-size:13px;padding-left:10px;margin-left:2px;border-left:1px solid var(--line2)}
+/* --soft (#8C8C93) on the cream --bg is 3.06:1, below AA for 13px text.
+   Nothing had ever measured the client portal, so it sat there from the
+   day the page was written; tools/test/portal.cjs found it on its first
+   run. --mute is the same grey family at 5.6:1. The TOKEN is left alone -
+   the admin page shares this file and is dark. */
+.logo small{font-weight:500;color:var(--mute);font-size:13px;padding-left:10px;margin-left:2px;border-left:1px solid var(--line2)}
 .top-r{display:flex;align-items:center;gap:8px}
 
 /* buttons + inputs */
@@ -29,6 +34,11 @@ em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;backgr
 .btn-p{background:linear-gradient(135deg,#111113,#111113);color:#fff;box-shadow:0 10px 30px -12px rgba(31,90,69,.9)}
 .btn-g{background:rgba(17,17,19,.06);border-color:var(--line2)}
 .btn-g:hover{background:rgba(17,17,19,.1)}
+/* White on the old --wa (#1FA855) measured 3.09:1 - the WhatsApp button
+   on the client portal failed AA in every state. The token is darkened
+   rather than the text lightened, because there is nothing lighter than
+   white. The admin page defines its own --wa and paints near-black on
+   it, so it is untouched. */
 .btn-wa{background:var(--wa);color:#ffffff}
 .btn-sm{padding:8px 14px;font-size:13px}
 .btn i{font-size:17px}
@@ -109,7 +119,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#1F5A45}
 .lnk.new .ic{background:rgba(31,138,91,.18);color:var(--mint)}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(31,138,91,.12)}}
 .lnk .pill-new{display:inline-block;max-width:none;font-size:11px;font-weight:700;color:#ffffff;background:var(--mint);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
-.empty{padding:22px;border-radius:16px;border:1px dashed var(--line2);text-align:center;color:var(--soft);font-size:14px}
+.empty{padding:22px;border-radius:16px;border:1px dashed var(--line2);text-align:center;color:var(--mute);font-size:14px}
 .empty i{display:block;font-size:28px;margin-bottom:6px;color:var(--mute)}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
@@ -321,3 +331,89 @@ input,select,textarea{background:#F6F5F1!important;border-color:var(--line)!impo
 .as-flash{box-shadow:0 0 0 3px rgba(31,90,69,.45);transition:box-shadow .4s}
 @media (max-width:560px){.as-panel{right:12px;left:12px;bottom:12px;width:auto;height:calc(100vh - 90px)}.as-btn{right:12px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){.as-typing i{animation:none}}
+
+/* ---- Sign-up consent row, and the plan panel ----
+   .opt-row has to live HERE, not in a page's own styles. The same mistake was
+   made once before with .opt, which existed only in book.css, so every form
+   that used it outside book.html rendered an unstyled checkbox nobody noticed
+   until it was measured. */
+.opt-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--mute);cursor:pointer}
+.opt-row input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--mint);cursor:pointer}
+.opt-row a{color:var(--blue);font-weight:600}
+
+.plan-card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:18px}
+.plan-card.warn{border-color:#E7C98F;background:#FDF8EE}
+.plan-card.bad{border-color:#E8B59B;background:#FDF2EC}
+.plan-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.plan-top h2{margin:0;font-size:19px;letter-spacing:-.01em}
+.plan-days{font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--s2);color:var(--ink);white-space:nowrap}
+.plan-card.warn .plan-days{background:#F5E4C1;color:#6B4F13}
+.plan-card.bad .plan-days{background:#F6D9C9;color:#7C2D12}
+.plan-sub{margin:7px 0 0;color:var(--mute);font-size:14px}
+.plan-feats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.plan-feats li{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--s2);color:var(--mute)}
+.plan-feats li.on{background:rgba(31,138,91,.12);color:#17603f}
+.plan-pick{display:grid;gap:12px;margin-top:16px}
+@media (min-width:720px){.plan-pick{grid-template-columns:1fr 1fr}}
+.plan-opt{border:1px solid var(--line2);border-radius:16px;padding:16px;background:var(--s1);display:grid;gap:6px}
+.plan-opt.best{border-color:var(--mint);box-shadow:0 0 0 3px rgba(31,138,91,.12)}
+.plan-opt h3{margin:0;font-size:16px}
+.plan-price{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.plan-price small{font-size:13px;font-weight:500;color:var(--mute)}
+.plan-opt ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px;line-height:1.6}
+.plan-term{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.plan-term button{border:1px solid var(--line2);background:var(--s2);border-radius:999px;padding:7px 13px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.plan-term button[aria-pressed="true"]{background:#111113;color:#fff;border-color:#111113}
+.plan-save{font-size:12px;font-weight:700;color:#17603f}
+
+/* ---- the post composer ----
+   Shown only to a client whose plan includes social posting. The account
+   chips are labels wrapping a real checkbox, so they are keyboard reachable
+   and announce their state without any aria of their own. Text colours are
+   --mute, not --soft: --soft is 3.06:1 on this cream and the portal test
+   measures every one of them. */
+.soc-card{margin-bottom:18px;padding:22px}
+.soc-head h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:0}
+.soc-head h2 i{font-size:20px;color:var(--blue)}
+.soc-sub{color:var(--mute);font-size:14px;margin:6px 0 16px}
+.soc-note{color:var(--mute);font-size:14px;margin:10px 0 0;line-height:1.55}
+.soc-note a{color:var(--blue)}
+.soc-load{color:var(--mute);font-size:14px;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+.soc-load i{animation:soc-spin 1s linear infinite}
+@keyframes soc-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.soc-load i{animation:none}}
+.soc-bad{border-color:var(--bad)}
+
+.soc-accs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.soc-acc{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line2);
+  border-radius:12px;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);
+  transition:border-color .2s var(--ease),background .2s var(--ease)}
+.soc-acc:hover{border-color:var(--blue)}
+.soc-acc.on{border-color:var(--blue);background:rgba(31,90,69,.07)}
+.soc-acc input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.soc-acc i{font-size:17px;color:var(--mute)}
+.soc-acc.on i{color:var(--blue)}
+.soc-acc b{font-weight:600}
+.soc-plat{color:var(--mute);font-size:12px;text-transform:capitalize}
+.soc-acc:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+
+.soc-lab{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+.soc-opt{font-weight:400;color:var(--mute)}
+.soc-count{font-size:12px;color:var(--mute);margin:6px 0 0}
+.soc-count.near{color:var(--warn)}
+.soc-count.over{color:var(--bad);font-weight:600}
+.soc-hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.soc-hint.soc-needs{color:var(--warn);font-weight:600}
+
+.soc-when{display:flex;gap:8px;margin:16px 0 0}
+.soc-radio{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--line2);
+  border-radius:12px;font-size:14px;cursor:pointer;background:#fff;color:var(--ink)}
+.soc-radio.on{border-color:var(--blue);background:rgba(31,90,69,.07);font-weight:600}
+.soc-radio input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.soc-radio:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+
+.soc-msg{font-size:14px;margin:14px 0 0;padding:11px 13px;border-radius:12px;line-height:1.5}
+.soc-msg.bad{background:rgba(194,65,12,.1);color:var(--bad);font-weight:500}
+.soc-msg.good{background:rgba(31,138,91,.12);color:#15603F;font-weight:500}
+.soc-go{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media (max-width:520px){.soc-go .btn{flex:1 1 100%;justify-content:center}}

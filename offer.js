@@ -45,9 +45,9 @@ window.VIX_OFFER_END = window.VIX_OFFER_END || "2026-12-04T23:59:59+01:00"; // 4
         var over = document.createElement("p");
         over.id = "claim-over";
         over.className = "note";
-        over.innerHTML = "The free design offer closed on 4 December 2026. I still design and " +
-          "build websites at a fixed quote. <a href=\"book.html\">Book a call</a> and we will " +
-          "talk about yours.";
+        over.innerHTML = "The free design offer closed on 4 December 2026. We still design and " +
+          "build websites at a fixed quote. <a href=\"book.html\">Get a site that brings me customers</a> " +
+          "and we will talk about yours.";
         box.appendChild(over);
       }
     }

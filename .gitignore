@@ -40,3 +40,10 @@ film-src/renders/
 # A crash log from a local run; never belonged in the repository
 server.log
 __pycache__/
+
+# HyperFrames working output. Snapshots and check reports are 6.7MB of
+# regenerable PNGs and JSON; video-state.json is the seekable revision and
+# stays tracked. The existing rule only covered film-src/.hyperframes, not the
+# per-film projects nested under it.
+film-src/**/.hyperframes/artifacts/
+film-src/**/.hyperframes/cache/

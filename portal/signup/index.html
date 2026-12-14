@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Start your free trial · Vix Assist</title>
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css?v=12">
+</head>
+<body>
+<main class="auth">
+  <form class="auth-card" id="su" novalidate>
+    <a class="logo" href="/"><img src="/brand/vix-icon.svg" alt="" width="32" height="32">Vix Assist</a>
+    <h1>Start your <em>free trial</em></h1>
+    <p id="su-p">Three days, every feature, no card needed. Your account opens straight away.</p>
+    <div style="display:grid;gap:14px">
+      <label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>
+      <label>Business name<input name="business" autocomplete="organization" maxlength="120" placeholder="Optional"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <!-- Ask for the country code every time. A field with no example invites
+           the local format, and a client in Boston or Perth writing 0412 345 678
+           cannot be turned into an international number without guessing. -->
+      <label>WhatsApp<input name="whatsapp" type="tel" autocomplete="tel" maxlength="40" placeholder="With country code, e.g. +1 617 555 0138"></label>
+      <label>Create a password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+      <label class="opt-row"><input type="checkbox" name="terms" value="1"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a> and the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+    </div>
+    <p class="err" id="su-err" role="alert"></p>
+    <button class="btn btn-p" type="submit" id="su-btn">Start my free trial</button>
+    <p class="auth-foot">Already have an account? <a href="/portal/">Log in</a><br>
+      Nothing is charged today and no card is taken. The trial stops on its own after three days.</p>
+  </form>
+</main>
+<script src="/portal/common.js?v=20261213b"></script>
+<script>
+(function () {
+  var form = document.getElementById("su"), err = document.getElementById("su-err"), btn = document.getElementById("su-btn");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    err.textContent = "";
+    if (!form.name.value.trim()) { err.textContent = "Please enter your name."; form.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value.trim())) { err.textContent = "Please enter a valid email address."; form.email.focus(); return; }
+    if (form.password.value.length < 8) { err.textContent = "Please use at least 8 characters."; form.password.focus(); return; }
+    if (!form.terms.checked) { err.textContent = "Please accept the terms to continue."; form.terms.focus(); return; }
+    btn.disabled = true; btn.textContent = "Creating your account…";
+    VX.api("signup", {
+      name: form.name.value, business: form.business.value, email: form.email.value,
+      whatsapp: form.whatsapp.value, password: form.password.value, terms: true
+    }).then(function () {
+      /* replace, not assign: the back button must not return to a submitted
+         sign-up form that would try to create the account a second time. */
+      location.replace("/portal/");
+    }).catch(function (x) {
+      err.textContent = x.message;
+      /* 409 means the email is already known. The server deliberately gives
+         the same answer whether or not that account has been activated, so it
+         cannot be used to find out which addresses are clients - which means
+         the only helpful thing to offer here is the login page. */
+      if (x.status === 409) err.innerHTML = VX.esc(x.message) + ' <a href="/portal/">Log in instead</a>.';
+      btn.disabled = false; btn.textContent = "Start my free trial";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "38"  # bump to bust caches for assist.css / site.js
+V = "46"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -64,57 +64,104 @@ def head(title, desc, path, extra_css=""):
 <a class="skip" href="#main">Skip to content</a>
 '''
 
+# The menu carries the links that belong to the page you are ON, and nothing
+# else. Real estate is a side door, not a main service, so it is not in either
+# menu at all - it lives in the footer, where somebody looking for it will
+# look. And ON the real estate page the reverse applies: a broker reading
+# about showings and portal leads does not want "Getting found" and "Your
+# website" in the menu above it. Those drop to the footer, which every page
+# already carries, so nothing becomes unreachable - it just stops competing
+# for attention with the thing the page is actually about.
+RE_LINKS = [("#lost", "Where deals are lost"), ("#journey", "A lead's journey"),
+            ("#build", "What we build"), ("#re-pricing", "Pricing")]
+MAIN_LINKS = [("/#marketing", "Getting found"), ("/#websites", "Your website"),
+              ("/#system", "Keeping customers"), ("/#work", "See the work")]
+
 def nav(cur=""):
     def c(name): return ' aria-current="page"' if cur == name else ""
+    re_page = cur == "re"
+    links = RE_LINKS if re_page else MAIN_LINKS
+    desk = "".join(f'    <a href="{h}">{t}</a>\n' for h, t in links)
+    if not re_page:
+        desk += f'    <a href="pricing.html"{c("pricing")}>Pricing</a>\n'
+    panel = "".join(f'  <a href="{h}">{t}</a>\n' for h, t in links)
+    if re_page:
+        panel += '  <a href="#enquire">Free account audit</a>\n  <a class="sub" href="/">Everything else we do</a>\n'
+    else:
+        panel += '  <a href="/#leak">What it is costing you</a>\n  <a href="pricing.html">Pricing</a>\n'
     return f'''<header class="nav" id="nav">
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#marketing">Getting found</a>
-    <a href="/#websites">Your website</a>
-    <a href="/#system">Keeping customers</a>
-    <a href="/#work">See the work</a>
-    <a href="pricing.html"{c("pricing")}>Pricing</a>
-  </nav>
-  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book a strategy call</a>
+{desk}  </nav>
+  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book my free 15 minutes</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span><span></span></button>
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#marketing">Getting found</a>
-  <a href="/#websites">Your website</a>
-  <a href="/#system">Keeping customers</a>
-  <a href="/#work">See the work</a>
-  <a href="/#leak">What it is costing you</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="about.html">About</a>
+{panel}  <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
   <a class="sub" href="reviews.html?experience=site#write">Rate this website</a>
   <a class="sub" href="{DESIGN}/" target="_blank" rel="noopener">Websites</a>
   <a class="sub" href="book.html?account=1">Create an account</a>
   <a class="sub" href="portal/">Client login</a>
-  <a class="btn btn-p" href="book.html">Book a strategy call</a>
+  <a class="btn btn-p" href="book.html">Book my free 15 minutes</a>
 </div>
 '''
 
-def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=("Get a free funnel audit", "/#audit")):
+# ---------------------------------------------------------------- the two CTAs
+#
+# One direct call to action, worded the SAME WAY everywhere, plus one
+# transitional one for the person who will not get on a call with a stranger
+# yet. Repetition is what makes a call to action register; variety is what
+# makes a visitor assume each button goes somewhere different and read none
+# of them.
+#
+# Measured before this existed: 16 main-path pages carried 30 different
+# primary button labels pointing at 19 destinations. The worst of it was on
+# every single page at once - the nav said "Find my lost sales" and the
+# footer said "Book my free 15 minutes", both pointing at book.html. Same
+# destination, two promises, and a visitor with no way to know they were the
+# same thing. Five more labels ("Show me where it's leaking", "Show me which
+# one is costing me", "Show me where I am losing customers", "Show me where I
+# am losing money", "Find my lost sales first") all pointed at the free audit.
+#
+# The two offers were also colliding on the words "15 minutes": the written
+# audit was headed "Free 15 minute look" while the call button said "Book my
+# free 15 minutes". Those are two different things and now they read as two
+# different things.
+#
+# Both stay in the VISITOR's voice - "my", not "your". See CLAUDE.md: the
+# supplier speaks as "we" and the customer speaks as "I", and rewriting the
+# buttons into brand voice produces nonsense.
+#
+# GO   the direct one: the call. Named in minutes, because "book a call" is
+#      an open-ended commitment and fifteen minutes is not.
+# GO2  the transitional one: the free written audit. It gives before it asks.
+ARROW = ' <i class="ph ph-arrow-right" aria-hidden="true"></i>'
+GO_LABEL = "Book my free 15 minutes"
+GO2_LABEL = "Get my free leak report"
+GO = f'<a class="btn btn-p" href="book.html">{GO_LABEL}{ARROW}</a>'
+GO2 = f'<a class="btn btn-g" href="/#audit">{GO2_LABEL}</a>'
+
+def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=(GO2_LABEL, "/#audit")):
     return f'''<footer>
   <div class="wrap">
-    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
+    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row">{GO}<a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">We help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Led by Promise Felix Onome, inside your own account.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">Everything included</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
-      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
+      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="contact.html">Contact us</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="contact.html">Contact</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 '''
 
 def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>\n<script src="i18n.js?v={V}" defer></script>{extra}
-<script src="chatbot.js?v=14" defer></script>
+<script src="chatbot.js?v=17" defer></script>
 <script src="/picker.js?v=5" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
@@ -164,7 +211,7 @@ def quote_plans(plans, link="#enquire"):
     cards = []
     for name, sub, items, hot in plans:
         lis = "".join(f'<li><i class="ph-fill ph-check-circle"></i>{x}</li>' for x in items)
-        cards.append(f'<div class="plan{" hot" if hot else ""} rv"><span class="tg">{name}</span><h3>{sub}</h3><div class="price" style="font-size:40px;line-height:44px">Custom quote</div><ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="{link}" data-pick="{html.escape(name)}">Ask for a quote</a></div>')
+        cards.append(f'<div class="plan{" hot" if hot else ""} rv"><span class="tg">{name}</span><h3>{sub}</h3><div class="price" style="font-size:40px;line-height:44px">Custom quote</div><ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="{link}" data-pick="{html.escape(name)}">Get my fixed price</a></div>')
     return '<div class="plans">' + "".join(cards) + "</div>"
 
 def brief_form(source, subject, options, heading, sub):
@@ -174,7 +221,7 @@ def brief_form(source, subject, options, heading, sub):
     <span class="eyebrow">Get a quote</span>
     <h2 class="h2">{heading}</h2>
     <p class="lead" style="margin-top:16px">{sub}</p>
-    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book a call on Zoom or Google Meet</a><a class="btn btn-g btn-sm" href="https://wa.me/{WA}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
+    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book my free 15 minutes</a><a class="btn btn-g btn-sm" href="https://wa.me/{WA}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
   </div>
   <div>
     <form class="f" data-brief="{html.escape(source)}" data-subject="{html.escape(subject)}" novalidate>
@@ -183,7 +230,7 @@ def brief_form(source, subject, options, heading, sub):
       <label>What do you need?<select name="service">{opts}</select></label>
       <label>Tell us a little about it<textarea name="message" rows="4" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
-      <button class="btn btn-p" type="submit">Send my request <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn btn-p" type="submit">Get my price <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p class="err" role="alert"></p>
       <p class="note">We reply within one working day with a fixed quote. Your details are only used to answer you.</p>
     </form>
@@ -192,10 +239,10 @@ def brief_form(source, subject, options, heading, sub):
 </div>'''
 
 def cta_band(h, sub="", btns=None):
-    btns = btns or '<a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+    btns = btns or GO
     return f'<div class="cta-band rv"><div><h2>{h}</h2>{f"<p style=margin-top:12px>{sub}</p>" if sub else ""}</div><div class="talk-row">{btns}</div></div>'
 
-BOOK = '<a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+BOOK = GO
 
 # ---------------------------------------------------------------- VA services
 page("va-services.html", "Virtual Assistant Services · Vix Assist",
@@ -229,7 +276,7 @@ page("tiktok.html", "TikTok Marketing · Vix Assist",
  "tiktok", "\n".join([
   hero("TikTok marketing", "TikTok content that brings <em>customers, not just views.</em>",
        "Four planned videos a week, posted and managed for you, with every enquiry routed into your pipeline so views turn into bookings.",
-       '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book a call</a>'),
+       '<a class="btn btn-p" href="#enquire">Get videos that bring me customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book my free 15 minutes</a>'),
   sec(boxes([
     ("ph-lightbulb", "Niche and trend research", "What your buyers watch, which hooks work in your market, and a calendar built from it."),
     ("ph-video-camera", "Scripts and editing", "Hooks, captions, B roll and sounds. You film, or we plan the shoot for you."),
@@ -250,7 +297,7 @@ page("tiktok.html", "TikTok Marketing · Vix Assist",
     ("How do TikTok leads reach me?", "Enquiries go into your pipeline with an instant reply, so no message sits unanswered."),
   ])),
   sec(brief_form("TikTok page", "TikTok marketing enquiry", ["Growth management", "Editing only", "Growth and ads", "Not sure yet"], "Tell us about <em>your account.</em>", "Share your niche and goals. We'll come back with a plan and a fixed monthly quote.")),
- ]), foot=footer("Turn your views into <em>booked customers.</em>", ("Ask for a quote", "#enquire")))
+ ]), foot=footer("Turn your views into <em>booked customers.</em>"))
 
 # ---------------------------------------------------------------- Web design
 page("web-design.html", "Website Design · Vix Assist",
@@ -258,7 +305,7 @@ page("web-design.html", "Website Design · Vix Assist",
  "web", "\n".join([
   hero("Website design", "Websites that make your business <em>look established.</em>",
        "New websites, redesigns and fixes, built fast and mobile first, and connected to your customer system so every enquiry gets an answer.",
-       '<a class="btn btn-p" href="#enquire">Ask for a quote <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="free-design.html">Free design offer</a>'),
+       '<a class="btn btn-p" href="#enquire">Get a site that brings me customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="free-design.html">Free design offer</a>'),
   sec(boxes([
     ("ph-paint-brush", "New website or redesign", "A custom design around your brand, with copy written to turn visitors into enquiries."),
     ("ph-wrench", "Fixes and speed", "Broken pages, forms and layouts fixed on custom code, WordPress, Shopify, Wix or Webflow."),
@@ -278,7 +325,7 @@ page("web-design.html", "Website Design · Vix Assist",
     ("Discovery and quote", "A short call or form, then a fixed quote."), ("Design", "You review the homepage design before anything is built."),
     ("Build and test", "Built, tested on every screen size, and connected to your tools."), ("Launch and support", "Domain connected, live, and supported after launch.")], 1)) + "</div>"),
   sec(brief_form("Web design page", "Website enquiry", ["Starter website", "Business growth", "Brand and ecommerce", "Website redesign", "Website fix", "A landing page or funnel", "Not sure yet"], "Tell us about <em>your website.</em>", "Share what you need and a link to your current site if you have one. We'll reply with a fixed quote.")),
- ]), foot=footer("A website your brand is <em>proud of.</em>", ("Ask for a quote", "#enquire")))
+ ]), foot=footer("A website your brand is <em>proud of.</em>"))
 
 # ---------------------------------------------------------------- Pricing
 PKG = []
@@ -292,9 +339,9 @@ for key, name, sub, usd, items, hot in [
 <ul>{lis}</ul><a class="btn {"btn-p" if hot else "btn-g"}" href="pay/?p={key}">Pay and start</a><a class="tlink" style="align-self:center;font-size:14px" href="book.html">or book a free call first</a></div>''')
 
 MONTHLY = '''<div class="plans">
-<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Front Desk">Start with a free audit</a></div>
-<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Customer Bridge">Start with a free audit</a></div>
-<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Company-wide">Start with a free audit</a></div>
+<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="/#audit" data-plan="Front Desk">Get my free leak report</a></div>
+<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="/#audit" data-plan="Customer Bridge">Get my free leak report</a></div>
+<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="/#audit" data-plan="Company-wide">Get my free leak report</a></div>
 </div>'''
 
 page("pricing.html", "Pricing · Vix Assist",
@@ -307,14 +354,14 @@ page("pricing.html", "Pricing · Vix Assist",
       '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>No long contract. Everything built stays in your account.</p>', "monthly", "padding-top:0;border-top:0"),
   sec(head2("One off builds", "The whole system built <em>at a fixed price.</em>", "Pay online and your project and client dashboard start straight away.") +
       '''<div class="pctl rv"><div class="discount-banner" data-discount-banner hidden><span class="discount-pill" data-discount-percent></span><span data-discount-label></span></div><label class="currency-picker">Show prices in<select id="currency-select" aria-describedby="currency-note"></select></label></div>''' +
-      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Paystack, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
+      '<div class="plans">' + "".join(PKG) + '</div><p class="guarantee rv" id="currency-note" data-currency-note>Prices are set in US dollars (USD).</p><p class="guarantee rv"><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Pay by card, or by bank transfer to our accounts in the US, UK or Europe. Card payments are handled securely by Flutterwave, so we never see your card details. <a class="tlink" href="security.html">How we handle your data</a></p>', "builds"),
   sec(head2("Websites", "A website that matches <em>the system behind it.</em>") + '<div class="extras">' +
       f'<a class="ex rv" href="{DESIGN}/real-estate/" target="_blank" rel="noopener"><span><b>Real estate websites</b><span>Listings, valuations and lead capture wired into your system</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a>' +
       f'<a class="ex rv" href="{DESIGN}/" target="_blank" rel="noopener"><span><b>E-commerce and home service websites</b><span>30 templates to start from</span></span><span class="p">Quote <i class="ph ph-arrow-up-right" style="font-size:18px"></i></span></a></div>'),
   sec(head2("Questions", "Good to <em>know.</em>", center=True) + faq([
-    ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. My prices cover building, running and improving the system on top of it."),
+    ("Is the software subscription included?", "No. The platform account is in your name and you pay the provider directly, so you always own it, and you keep every workflow and contact if we ever stop. Our prices cover building, running and improving the system on top of it."),
     ("Which currency will I pay in?", "Prices are set in US dollars. Other currencies are shown as an estimate, and your invoice shows the exact amount before you pay."),
-    ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Paystack. Clients in Nigeria can also pay by USSD, bank transfer or OPay in naira."),
+    ("How can I pay?", "By card, or by bank transfer to accounts in the US, UK or Europe. Card payments are handled securely by Flutterwave and charged in US dollars, so your bank converts at its own rate if your account is in another currency. Clients in Nigeria can also pay by card or bank transfer in naira."),
     ("What does fixed price mean?", "The scope is agreed in writing before work starts, and that is the price. Anything extra is quoted first and only added with your approval."),
     ("Monthly plan or one off build?", "If your account needs building from scratch, start with a one off build. If you want the system run and improved every month, choose a monthly plan. The free look tells you which."),
   ])),
@@ -455,7 +502,7 @@ for g in GUIDES:
     rel = "".join(f'<a class="ex rv" href="{r}"><span><b>{GBY[r]["eyebrow"]}</b><span>{_strip(GBY[r]["h1"])}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>' for r in g["related"])
     crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="gohighlevel-guides">GoHighLevel guides</a> <span>/</span> <span>{g["eyebrow"]}</span></nav>'
     page(path, g["title"], g["desc"], "guides", "\n".join([
-      hero(g["eyebrow"], g["h1"], g["lead"], BOOK + '<a class="btn btn-g" href="/#leak">Check your revenue leak</a>').replace('<span class="eyebrow">', crumbs + '<span class="eyebrow">', 1),
+      hero(g["eyebrow"], g["h1"], g["lead"], GO + GO2).replace('<span class="eyebrow">', crumbs + '<span class="eyebrow">', 1),
       sec('<div class="prose rv">' + g["body"] + '<p class="note-ind">Vix Assist is an independent service and is not affiliated with HighLevel. GoHighLevel and HighLevel are trademarks of HighLevel Inc. Updated November 2026.</p></div>', style="padding-top:0;border-top:0"),
       sec(head2("Questions", "Quick <em>answers.</em>", center=True) + faq(g["faq"]), "faq"),
       sec(head2("Keep reading", "Related <em>guides.</em>") + '<div class="extras">' + rel + "</div>"),
@@ -471,6 +518,26 @@ page("gohighlevel-guides.html", "GoHighLevel Guides: Setup, Pipelines, Workflows
   sec('<div class="extras">' + "".join(f'<a class="ex rv" href="{g["slug"]}"><span><b>{g["eyebrow"]}</b><span>{g["desc"]}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>' for g in GUIDES) + "</div>", style="padding-top:0;border-top:0"),
  ]))
 
+# --------------------------------------------------- the registered business
+#
+# A card processor that takes international payments has to be able to check
+# that the business exists, and it checks the WEBSITE against the details on
+# the payment account. Flutterwave's list is specific: a contact page with a
+# named support email, a customer service phone number and the physical
+# registered or operating address, and the contact details on the website
+# MUST MATCH the ones on the payment profile.
+#
+# So they live here, once, and nothing anywhere invents them. Empty means
+# "Promise has not supplied this yet": the contact page renders without that
+# line rather than with a plausible-looking guess, and
+# tools/test/compliance.cjs fails while it is empty. A made-up address on a
+# page a processor is reading is worse than a missing one - it is the thing
+# that gets an account declined rather than queried.
+BIZ_LEGAL_NAME = ""     # exactly as registered, e.g. on the CAC certificate
+BIZ_PHONE      = ""     # in full international form, e.g. +234 801 234 5678
+BIZ_PHONE_TEL  = ""     # the same number as digits for a tel: link
+BIZ_ADDRESS    = ""     # the registered / operating address, one line
+
 # ---------------------------------------------------------------- Policies
 POL = [
  ("security", "Security and your data", "Who owns the account, how we get access, which outside services are involved, and what happens when you leave.", "3 December 2026"),
@@ -478,6 +545,7 @@ POL = [
  ("payment", "Payment policy", "How quotes, invoices, payment plans and payment methods work."),
  ("delivery", "Delivery policy", "How and when work is delivered, and what happens at handover."),
  ("refund", "Refund policy", "When refunds apply, how to ask for one, and how long it takes."),
+ ("terms", "Terms of service", "The terms the work is done under: what we agree to, what you agree to, money, stopping, and where our responsibility ends.", "14 December 2026"),
 ]
 tabs = lambda cur: '<div class="talk-row rv" style="margin-bottom:48px">' + "".join(f'<a class="btn {"btn-p" if k == cur else "btn-g"} btn-sm" href="{k}.html">{t.replace(" policy", "").replace("Security and your data", "Security")}</a>' for k, t, *_ in POL) + "</div>"
 for key, title, desc, *rest in POL:
@@ -486,7 +554,49 @@ for key, title, desc, *rest in POL:
     page(f"{key}.html", f"{title} · Vix Assist", desc, key, "\n".join([
       hero("Policies", title, desc, meta=f"Last reviewed {updated}"),
       sec(tabs(key) + f'<div class="prose rv">{body}</div>', style="padding-top:0;border-top:0"),
-    ]), foot=footer("Questions before <em>you start?</em>", ("Email us", "mailto:support@vixassist.com")))
+    ]), foot=footer("Questions before <em>you start?</em>"))
+
+# ---------------------------------------------------------------- Contact
+#
+# A dedicated page, not a mailto in the footer. Two reasons, and the second
+# is the one that pays: a buyer deciding whether to send money to a company
+# they found online looks for an address and a phone number, and a card
+# processor enabling international payments requires the same three things
+# in one place - a named support email, a customer service phone number and
+# the physical registered or operating address - and checks them against the
+# payment account profile. The lines come from the constants at the top of
+# this file and are simply absent until those are filled in, because a
+# plausible-looking address on the page a processor is reading is how an
+# account gets declined rather than queried.
+def _crow(icon, label, value, href=""):
+    if not value:
+        return ""
+    inner = f'<a href="{href}">{value}</a>' if href else value
+    return f'<div class="ci rv"><i class="ph-fill {icon}" aria-hidden="true"></i><span><b>{label}</b>{inner}</span></div>'
+
+CONTACT_ROWS = "".join([
+  _crow("ph-envelope-simple", "Customer support email", "support@vixassist.com", "mailto:support@vixassist.com"),
+  _crow("ph-user-circle", "Who you will be dealing with", "Promise Felix Onome, Chief Executive"),
+  _crow("ph-phone", "Customer service phone", BIZ_PHONE, f"tel:{BIZ_PHONE_TEL}" if BIZ_PHONE_TEL else ""),
+  _crow("ph-whatsapp-logo", "WhatsApp", f"+44 7723 149573", f"https://wa.me/{WA}"),
+  _crow("ph-map-pin", "Registered business address", BIZ_ADDRESS),
+  _crow("ph-buildings", "Registered business name", BIZ_LEGAL_NAME),
+])
+
+page("contact.html", "Contact Vix Assist · Support, Phone and Business Address",
+ "How to reach Vix Assist: customer support email, phone number, WhatsApp and our registered business address. A person replies, not a ticket queue.",
+ "contact", "\n".join([
+  hero("Contact us", "Talk to <em>a person.</em>",
+       "Every message here reaches Promise and the team directly. We reply on working days, usually the same day, and always within two.", GO + GO2),
+  sec('<div class="contact-grid">' + CONTACT_ROWS + "</div>" +
+      '<p class="qloss-note">Support questions, refunds and anything to do with an invoice go to <a class="tlink" href="mailto:support@vixassist.com">support@vixassist.com</a>. '
+      'If you want to talk about working together instead, the quickest route is the free fifteen minutes.</p>',
+      "details", style="padding-top:0;border-top:0"),
+  sec(head2("Policies", "Everything in writing, <em>before you pay.</em>", "The terms the work is done under, what we do with your data, how delivery works and when refunds apply.") +
+      '<div class="extras">' + "".join(
+        f'<a class="ex rv" href="{k}.html"><span><b>{t}</b><span>{d}</span></span><span class="p"><i class="ph ph-arrow-right" style="font-size:18px"></i></span></a>'
+        for k, t, d, *_ in POL) + "</div>"),
+ ]), foot=footer("Questions before <em>you start?</em>"))
 
 # ---------------------------------------------------------------- Free design offer
 CHIPS = "".join(f'<button type="button" class="chip" aria-pressed="{"true" if n == "Home" else "false"}">{n}</button>' for n in ["Home", "About", "Services", "Products / Listings", "Gallery", "Booking", "Contact", "Blog"])
@@ -502,7 +612,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
     <div class="cta" data-live><a class="btn btn-p" href="#claim">Claim my free design <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#styles">See the styles</a></div>
   </div>
 </section>
-<section id="ended" hidden><div class="wrap">{cta_band("This offer has ended.", "You can still get a website designed with a fixed quote.", '<a class="btn btn-p" href="web-design.html">Website design</a>')}</div></section>''',
+<section id="ended" hidden><div class="wrap">{cta_band("This offer has ended.", "You can still get a website designed with a fixed quote.", '<a class="btn btn-p" href="web-design.html">Get a site that brings me customers</a>')}</div></section>''',
   '<div data-live>',
   sec(boxes([
     ("ph-devices", "Homepage and up to 3 pages", "Designed for desktop and mobile, around your business and customers."),
@@ -535,7 +645,7 @@ page("free-design.html", "Free Website Design Offer · Vix Assist",
     ("Who owns the design?", 'You can keep and share your preview. Full rights transfer when you launch the website with us. See the <a href="payment.html">payment</a> and <a href="refund.html">refund</a> policies.'),
   ])),
   '</div>',
- ]), extra_js='\n<script src="offer.js?v=3" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim it", "#claim")))
+ ]), extra_js='\n<script src="offer.js?v=4" defer></script>', foot=footer("Don't miss your <em>free design.</em>", ("Claim my free design", "#claim")))
 
 # ---------------------------------------------------------------- Real estate
 RE_CONSOLE = '''<div class="c3d"><div class="console" id="console" aria-label="Example real estate pipeline being managed" role="img">
@@ -584,7 +694,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
       <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · Customer systems for real estate</span></span>
       <h1 id="h1">Every buyer and seller lead answered in seconds. <em>Booked for a showing.</em></h1>
       <p class="sub">We build and run the system behind your team: instant replies to Zillow and portal leads, booked showings, follow up that never stops, and reviews after every closing. You and your agents just show up and sell.</p>
-      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book a free strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
+      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
       <div class="proofline"><span><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Team access, never your password</span><span><i class="ph-fill ph-file-lock" aria-hidden="true"></i>NDA on request</span><span><i class="ph-fill ph-clock" aria-hidden="true"></i>US, Canada and Australia hours</span></div>
     </div>
     {RE_CONSOLE}
@@ -594,7 +704,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
 <div class="pc rv"><p class="was">Portal leads wait hours for a call back.</p><p class="now">Every lead answered in seconds</p><p>Zillow, Realtor.com, Facebook and website leads get a personal text and email instantly, day or night.</p></div>
 <div class="pc rv"><p class="was">Buyers who are not ready yet get forgotten.</p><p class="now">Follow up that never stops</p><p>Long nurture for buyers and sellers who are 3, 6 or 12 months out, so they come back to you.</p></div>
 <div class="pc rv"><p class="was">Thousands of old leads sit untouched in the CRM.</p><p class="now">Your database turned into deals</p><p>Revival campaigns that start conversations with old leads, past clients and your sphere.</p></div>
-</div>''', style="border-top:0"),
+</div>''', "lost", style="border-top:0"),
   sec(head2("A lead's journey", "From portal lead to showing, <em>without anyone lifting a finger.</em>", "This is the system we build for your team. You see every step of it in your own account.", True) +
       '<ol class="journey">' + "".join(f'<li class="rv"><span class="jt">{t}</span><span class="ji"><i class="ph {ic}" aria-hidden="true"></i></span><div><h3>{h}</h3><p>{p}</p></div></li>' for t, ic, h, p in JOURNEY) + '</ol>', "journey"),
   sec(head2("What we build and run", "Everything a real estate team needs, <em>in one place.</em>") + boxes([
@@ -610,7 +720,7 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
     ("ph-funnel-simple", "Clean pipelines", "Buyer, seller and investor pipelines with stages your agents actually use."),
     ("ph-shield-check", "A2P 10DLC and compliance", "US texting registration, opt out handling and quiet hours on every campaign."),
     ("ph-chart-line-up", "Lead source reporting", "See which source brings showings and closings, so you spend where it works."),
-  ])),
+  ]), "build"),
   sec('<div class="grid2"><div>' + head2("Investors and wholesalers", "Built for <em>seller leads</em> too.", "If you buy property, your pipeline runs on follow up. We set up and manage the system that keeps motivated sellers talking to you.") + '</div><ul class="checks rv" style="margin-top:0">' + "".join(f'<li><i class="ph-fill ph-check-circle"></i><span>{x}</span></li>' for x in [
       "Seller lead pipelines from first contact to closing", "Texting campaigns with A2P registration and opt out handling", "Instant follow up on PPC, PPL and direct mail responses",
       "Offer follow up sequences that run for months", "Missed call text back and voicemail drops", "Dispositions lists for your buyers"]) + "</ul></div>"),
@@ -632,8 +742,8 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
 <div class="rrow"><i class="ph ph-calendar-check" aria-hidden="true"></i><span>Added showing reminders 24h and 1h before</span><b>0.5h</b></div>
 <div class="rrow"><i class="ph ph-star" aria-hidden="true"></i><span>Review and referral request after closing</span><b>1h</b></div>
 <p class="rnote">Example report. Hours used this month: 7 of 20 · Next week: open house sign in flow and just listed campaign.</p></div></div>'''),
-  sec(head2("Pricing", "Plans for agents, teams <em>and brokerages.</em>", "Every plan starts with a free account audit. Prices in USD. Cancel any month.", True) + MONTHLY.replace(">For one location getting set up properly<", ">For solo agents getting set up properly<").replace(">Growth VA for busy businesses<", ">For busy teams with steady lead flow<").replace(">For agencies and multi location teams<", ">For brokerages, investors and multi office teams<").replace('href="/#audit"', 'href="#enquire"') +
-      '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>One off full builds from $499. See <a class="tlink" href="pricing.html#builds">fixed price builds</a>.</p>'),
+  sec(head2("Pricing", "Plans for agents, teams <em>and brokerages.</em>", "Every plan starts with a free account audit. Prices in USD. Cancel any month.", True) + MONTHLY.replace(">For one location getting set up properly<", ">For solo agents getting set up properly<").replace(">Growth VA for busy businesses<", ">For busy teams with steady lead flow<").replace(">For agencies and multi location teams<", ">For brokerages, investors and multi office teams<").replace('href="/#audit"', 'href="#enquire"').replace(">" + GO2_LABEL + "</a>", ">Get my fixed price</a>") +
+      '<p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>One off full builds from $499. See <a class="tlink" href="pricing.html#builds">fixed price builds</a>.</p>', "re-pricing"),
   sec(head2("Questions", "Real estate <em>questions.</em>", center=True) + faq([
     ("I use Follow Up Boss, kvCORE or another CRM. Can you still help?", "Yes. We can move your leads and follow up into the new system, or leave your CRM where it is and connect your lead sources so the speed to lead and the nurture run alongside it while your agents keep the tools they know. The free audit maps the best option."),
     ("Can you connect Zillow, Realtor.com and my Facebook ads?", "Yes. Portal and ad leads are routed into the system, tagged by source and answered instantly. Exact steps depend on how each portal sends leads, which we check during the audit."),
@@ -643,13 +753,13 @@ page("real-estate.html", "Customer and Lead Systems for Real Estate Teams, Broke
     ("How fast can this be live?", "Speed to lead and showing reminders are usually live within the first week. Nurture, revival and reporting follow in the first month."),
   ])),
   sec(brief_form("Real estate page", "Real estate account audit request", ["Solo agent", "Real estate team", "Brokerage", "Investor or wholesaler", "Mortgage broker", "Property manager", "Other"], "Get a free real estate <em>account audit.</em>", "Tell us about your team and lead sources. We'll review how leads are handled today and send a written plan with the first fixes that will bring in more showings.")),
- ]), extra_js=RE_DATA, foot=footer("Never lose another lead <em>to a faster agent.</em>", ("Get a free audit", "#enquire")))
+ ]), extra_js=RE_DATA, foot=footer("Never lose another lead <em>to a faster agent.</em>"))
 
 # ---------------------------------------------------------------- Homepage (real estate growth)
 WORK = open(os.path.join(ROOT, "tools", "content", "work_section.html"), encoding="utf-8").read()
 SEL = lambda name, opts: f'<select name="{name}">' + "".join(f'<option value="{v}"{" selected" if sel else ""}>{t}</option>' for v, t, sel in opts) + "</select>"
 LEAK = f'''<div class="leak rv" id="leak-box">
-  <form class="leak-in" id="leak-form" onsubmit="return false">
+  <form class="leak-in" id="leak-form">
     <div class="two"><label>Calls and enquiries a month<input name="leads" type="number" min="0" value="60" inputmode="numeric"></label><label>What one customer is worth to you ($)<input name="commission" type="number" min="0" step="50" value="400" inputmode="numeric"></label></div>
     <label>How many become paying customers today (%)<input name="rate" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
     <label>How fast does a new enquiry get a real reply?{SEL("speed", [("1", "Under 5 minutes, day and night", False), ("0.75", "Within an hour", True), ("0.55", "Same day", False), ("0.4", "Next day or later", False)])}</label>
@@ -662,21 +772,21 @@ LEAK = f'''<div class="leak rv" id="leak-box">
     <p class="leak-sub">per year · about <b id="leak-month">$0</b> a month · <b id="leak-deals">0 customers</b></p>
     <div class="leak-meter"><i id="leak-bar"></i></div>
     <p class="leak-note" id="leak-note"></p>
-    <a class="btn btn-p" href="#audit">Show me where it's leaking <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    {GO}
     <p class="leak-fine">An estimate, not a promise. It assumes faster replies and steady follow-up let you keep more of the enquiries you already attract, and that past customers you stay in touch with come back and refer.</p>
   </div>
 </div>'''
 
 HOME_AUDIT = '''<div class="audit rv" id="contact">
   <div>
-    <span class="eyebrow">Free 15 minute look</span>
+    <span class="eyebrow">Free written audit</span>
     <h2 class="h2" id="h-audit">Find out where your customers are <em>slipping through.</em></h2>
     <ul class="alist">
       <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>A written review of how your customers are answered, booked and kept</li>
       <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>The three fixes that will keep the most customers, fastest</li>
       <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>A clear plan and price, with no obligation</li>
     </ul>
-    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book a call on Zoom or Google Meet</a><a class="btn btn-g btn-sm" href="''' + LINKEDIN + '''" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>Message us on LinkedIn</a></div></div>
+    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book my free 15 minutes</a><a class="btn btn-g btn-sm" href="''' + LINKEDIN + '''" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>Message us on LinkedIn</a></div></div>
   </div>
   <div>
     <form class="f" id="audit-form" novalidate>
@@ -688,7 +798,7 @@ HOME_AUDIT = '''<div class="audit rv" id="contact">
       </div>
       <label>What should we look at first?<textarea name="message" rows="4" placeholder="For example: calls go to voicemail after 5pm, quotes never get chased, nobody has heard from last year's customers" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
-      <button class="btn btn-p" type="submit">Get my free audit <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn btn-p" type="submit">Get my free leak report <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p class="err" id="audit-err" role="alert"></p>
       <p class="note">We reply within one working day. Your details are only used to answer your request.</p>
     </form>
@@ -756,7 +866,7 @@ FEATURE_GROUPS = [
 GROUPS = "".join(
   f'<h3 class="grp"><span>{name}</span><em>{blurb}</em></h3>' + boxes(items)
   for name, blurb, items in FEATURE_GROUPS
-) + '<p style="margin-top:28px"><a class="btn btn-g" href="book.html">Talk it through on a call <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
+) + '<p style="margin-top:28px"><a class="btn btn-g" href="book.html">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>'
 
 
 FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
@@ -769,9 +879,9 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <span class="eyebrow">Customer systems, built and run for you</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. That is leaked pipeline, and you have already paid the acquisition cost on every one of them.</p>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
+            <div class="cta">{GO}{GO2}</div>
             <p class="fh2-meta">Your own account &middot; Month to month &middot; NDA on request</p>
-            <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
+            <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i> See it in 40 seconds</button><a class="fh2-turn" href="#leak"><i class="ph ph-calculator" aria-hidden="true"></i> What it is costing me</a><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
           <figure class="fh2-pic"><img src="brand/promise.jpg" alt="Promise Felix Onome, Chief Executive of Vix Assist" width="780" height="980" loading="eager" fetchpriority="high"><figcaption>Promise Felix Onome &middot; Chief Executive, Vix Assist</figcaption></figure>
         </div>
@@ -782,8 +892,8 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <h1>Every message answered <em>in nine seconds.</em></h1>
             <p class="sub">Day or night, whoever they message you on. Then chased until they reply, booked into your calendar, and reminded months later so they come back.</p>
             <div class="fh2-proof"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div>
-            <div class="cta"><a class="btn btn-p" href="#leak">Show me what I am missing <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button class="btn btn-g" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i>See how it works</button></div>
-            <button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button>
+            <div class="cta">{GO}{GO2}</div>
+            <div class="fh2-row"><button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button><button class="fh2-turn" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i> See it in 40 seconds</button><a class="fh2-turn" href="#leak"><i class="ph ph-calculator" aria-hidden="true"></i> What it is costing me</a></div>
           </div>
           <div class="fh2-stack"><div class="fh2-chan"><b>All in one inbox</b><span>Calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div></div>
         </div>
@@ -831,29 +941,21 @@ PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-lab
   '<p>Where businesses lose customers they already have, and what we put in place to stop it. Forty seconds.</p></div>'
   '<button class="promo-x" type="button" data-promo-close aria-label="Close">&times;</button></div>'
   + FILM +
-  '<div class="promo-foot"><a class="btn btn-p" href="#audit" data-promo-close>Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>'
+  '<div class="promo-foot"><a class="btn btn-p" href="book.html">' + GO_LABEL + ARROW + '</a>'
   '<button class="promo-skip" type="button" data-promo-close>Close</button></div>'
   '</div></div>')
 
-FUNNEL = '''<div class="fnl rv" id="funnel"><div class="fnl-top"><span class="eyebrow">The simplest way we can put it</span><h2>Your business is a shop <em>on a busy street.</em></h2><p class="lead">There are five places a customer can walk away, and most businesses are only watching one of them. Here is the same street twice. Watch one customer walk it.</p><div class="fnl-tabs" role="tablist" aria-label="Which street"><button class="fnl-tab on" type="button" data-fnl="leak" role="tab" aria-selected="true">Without a system</button><button class="fnl-tab" type="button" data-fnl="seal" role="tab" aria-selected="false">With one</button></div></div><div class="fnl-track"><div class="fnl-stages"><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-person-simple-walk" aria-hidden="true"></i></span><span class="fnl-n">01</span><h3>They walk past</h3><p class="fnl-an">Thousands go by your shop every week without ever knowing it is there.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>They never find you. You are not in the search, not in the feed, not on the street they walk down.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Found where they search, and in the short video they are already watching.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-storefront" aria-hidden="true"></i></span><span class="fnl-n">02</span><h3>They stop at the window</h3><p class="fnl-an">Something catches their eye and they look in. This is the moment you either earn the next step or lose it.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The window is dusty. Slow, confusing, nothing to do next, so they keep walking.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>A page built for one thing: the next step taken while they are still interested.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-hand-waving" aria-hidden="true"></i></span><span class="fnl-n">03</span><h3>They come in</h3><p class="fnl-an">They call, they message, they fill in the form. They are as close to buying as they will ever be.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Nobody looks up. The call is missed, the message sits until tomorrow, and by then they have booked elsewhere.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Answered in seconds, day or night, on whatever they messaged you on.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span class="fnl-n">04</span><h3>They get seated</h3><p class="fnl-an">A time in the diary. Nothing is real until this bit happens.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The quote goes out and nobody chases it. They did not say no. They just went quiet.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Booked from the page, chased until they answer, reminded so they turn up.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-heart" aria-hidden="true"></i></span><span class="fnl-n">05</span><h3>The waiter remembers</h3><p class="fnl-an">They come back, and they bring someone. This is the only customer you do not have to pay to find twice.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Never heard from again. In eight months they will search for what you do and find somebody else.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Remembered: the right offer, the service reminder, the coupon that fits, the review asked at the right moment.</span></p></article></div><span class="fnl-dot" aria-hidden="true"><i class="ph-fill ph-user" aria-hidden="true"></i></span></div><p class="fnl-note">An illustration of the journey, not a claim about your numbers. Which of the five is costing you most is exactly what the free audit is for.</p><div class="fnl-cta"><a class="btn btn-p" href="#audit">Show me which one is costing me <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="book.html">Book a call about my own street <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div></div>'''
+FUNNEL = '''<div class="fnl rv" id="funnel"><div class="fnl-top"><span class="eyebrow">The simplest way we can put it</span><h2>Your business is a shop <em>on a busy street.</em></h2><p class="lead">There are five places a customer can walk away, and most businesses are only watching one of them. Here is the same street twice. Watch one customer walk it.</p><div class="fnl-tabs" role="tablist" aria-label="Which street"><button class="fnl-tab on" type="button" data-fnl="leak" role="tab" aria-selected="true">Without a system</button><button class="fnl-tab" type="button" data-fnl="seal" role="tab" aria-selected="false">With one</button></div></div><div class="fnl-track"><div class="fnl-stages"><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-person-simple-walk" aria-hidden="true"></i></span><span class="fnl-n">01</span><h3>They walk past</h3><p class="fnl-an">Thousands go by your shop every week without ever knowing it is there.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>They never find you. You are not in the search, not in the feed, not on the street they walk down.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Found where they search, and in the short video they are already watching.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-storefront" aria-hidden="true"></i></span><span class="fnl-n">02</span><h3>They stop at the window</h3><p class="fnl-an">Something catches their eye and they look in. This is the moment you either earn the next step or lose it.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The window is dusty. Slow, confusing, nothing to do next, so they keep walking.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>A page built for one thing: the next step taken while they are still interested.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-hand-waving" aria-hidden="true"></i></span><span class="fnl-n">03</span><h3>They come in</h3><p class="fnl-an">They call, they message, they fill in the form. They are as close to buying as they will ever be.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Nobody looks up. The call is missed, the message sits until tomorrow, and by then they have booked elsewhere.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Answered in seconds, day or night, on whatever they messaged you on.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span class="fnl-n">04</span><h3>They get seated</h3><p class="fnl-an">A time in the diary. Nothing is real until this bit happens.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The quote goes out and nobody chases it. They did not say no. They just went quiet.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Booked from the page, chased until they answer, reminded so they turn up.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-heart" aria-hidden="true"></i></span><span class="fnl-n">05</span><h3>The waiter remembers</h3><p class="fnl-an">They come back, and they bring someone. This is the only customer you do not have to pay to find twice.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Never heard from again. In eight months they will search for what you do and find somebody else.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Remembered: the right offer, the service reminder, the coupon that fits, the review asked at the right moment.</span></p></article></div><span class="fnl-dot" aria-hidden="true"><i class="ph-fill ph-user" aria-hidden="true"></i></span></div><p class="fnl-note">An illustration of the journey, not a claim about your numbers. Which of the five is costing you most is exactly what the free audit is for.</p><div class="fnl-cta">''' + GO + GO2 + '''</div></div>'''
 
-FLIP_BANNER = '''<section aria-label="Free audit"><div class="wrap">''' + FUNNEL + '''
+FLIP_BANNER = '''<section aria-label="Free look"><div class="wrap">''' + FUNNEL + '''
 <div class="fb"><div class="fb-in">
 <div class="fb-face fb-front">
-<div class="fb-copy"><span class="eyebrow">Free 15 minute look</span><h2>Find out what you are missing.</h2>
-<p>We look at how your business answers people today, your phone, your website and your inbox, and show you exactly where customers are slipping through.</p>
-<a class="btn btn-p" href="#audit">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-<p class="note">No charge. Nothing to install. You keep the findings either way.</p>
-<button class="fb-turn" type="button" data-turn>&#9654; Watch the video</button></div>
+<div class="fb-copy"><span class="eyebrow">Free written audit</span><h2>Find out what you are missing.</h2>
+<p>We follow one real enquiry through your business the way a customer does &mdash; your phone, your website, your inbox &mdash; and send back, in writing, the places people are walking away and what each one is worth.</p>
+<a class="btn btn-p" href="#audit">Get my free leak report <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+<p class="note">No charge. Nothing to install. You keep the findings either way.</p></div>
 <figure class="fb-pic" style="margin:0"><img src="brand/promise.jpg" alt="Promise Felix Onome" width="780" height="980" loading="lazy"><figcaption>Promise Felix Onome &middot; Chief Executive, Vix Assist</figcaption></figure>
 </div>
-<div class="fb-face fb-back" aria-hidden="true"><div class="fb-binner">
-<div class="fb-vid" style="background-image:url(assets/video/how-it-works-poster.jpg);background-size:cover;background-position:center"><button class="fb-play" type="button" data-promo-open><span class="disc"><i class="ph-fill ph-play" aria-hidden="true"></i></span><b>Watch the 40 second film</b><span>Where businesses lose customers, and what we build to stop it</span></button></div>
-<div class="fb-copy"><span class="eyebrow">Seven steps</span><h2 style="font-size:clamp(26px,3.4vw,36px)">What we actually do</h2>
-<p>How answering faster and following through turns the enquiries you already get into paying customers.</p>
-<a class="btn btn-p" href="#audit">Show me where I am losing customers <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-<button class="fb-turn" type="button" data-turn>&larr; Back</button></div>
-</div></div>
 </div></div>
 </div></section>'''
 
@@ -879,10 +981,155 @@ PILLARS = sec(head2("Three places it leaks",
     "Get found. Get them to act. <em>Then never lose them.</em>",
     "Three jobs, in that order. Most businesses only ever buy the first one, then wonder why they are paying more every year to stand still. If the enquiries you already get are going cold, buying more of them is the expensive way to fix nothing.", True)
   + '''<div class="eco">
-<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Nobody knows you are there</h3><p>Being there when somebody searches for what you do, in the short videos they already watch, and in ads judged on customers won rather than people reached. Plus a quiet follow-up to everyone who looked at your website and left without getting in touch.</p><a class="ec-more" href="#marketing">The channel mix <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; They look, and they leave</h3><p>Getting people to your website is pointless if they leave again. Yours is built or rebuilt so there is one obvious thing to do on every page, with booking and live chat right there on it instead of a contact form nobody checks.</p><a class="ec-more" href="#websites">How we lift conversion <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
-<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; They go quiet, and nobody notices</h3><p>Your own customer list, finally worked: every enquiry answered, every appointment reminded, every customer who has gone quiet brought back. These people already know you and already paid once. It is the cheapest money in your business and almost nobody goes after it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>1 &middot; Nobody knows you are there</h3><p class="pill-moment">Somebody three streets away typed exactly what you do into a search on Sunday night. You were not on the page they got.</p><p>Being there when somebody searches for what you do, in the short videos they already watch, and in ads judged on customers won rather than people reached. Plus a quiet follow-up to everyone who looked at your website and left without getting in touch.</p><a class="ec-more" href="#marketing">The channel mix <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-browser" aria-hidden="true"></i></span><h3>2 &middot; They look, and they leave</h3><p class="pill-moment">They found you, opened your site one-handed in a car park, and could not see anywhere to book. So they put the phone back in their pocket.</p><p>Getting people to your website is pointless if they leave again. Yours is built or rebuilt so there is one obvious thing to do on every page, with booking and live chat right there on it instead of a contact form nobody checks.</p><a class="ec-more" href="#websites">How we lift conversion <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
+<article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; They go quiet, and nobody notices</h3><p class="pill-moment">The customer from two springs ago who would book again tomorrow, if anybody asked them to.</p><p>Your own customer list, finally worked: every enquiry answered, every appointment reminded, every customer who has gone quiet brought back. These people already know you and already paid once. It is the cheapest money in your business and almost nobody goes after it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
 </div>''', "what-we-do")
+
+QL_CARDS = '''<article class="ql rv"><span class="ql-ic"><i class="ph ph-phone-slash" aria-hidden="true"></i></span><h3>The call nobody answered</h3><p class="ql-was ql-solo">You were up a ladder, under a sink or sat in front of another customer. You rang back at six. They had already sorted it out.</p><p class="ql-was ql-team">It rang while the one person who answers the phone was on another call. Nothing was written down, because nobody knew it had happened.</p><p class="ql-fix"><b>A text goes back in about ten seconds</b> &mdash; sorry we missed you, what do you need &mdash; and the conversation carries on in writing while you finish what you are doing.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-file-dashed" aria-hidden="true"></i></span><h3>The quote that went quiet</h3><p class="ql-was ql-solo">You wrote it at ten at night. Chasing it meant a third evening of admin, so you told yourself they would ring if they wanted it.</p><p class="ql-was ql-team">Two people each thought the other was chasing it. A quote nobody owns is a quote nobody chases.</p><p class="ql-fix"><b>Every quote is chased on a schedule</b> until they book or say no, in your words, so nothing sits in a sent folder deciding itself.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-moon-stars" aria-hidden="true"></i></span><h3>The message that came in after hours</h3><p class="ql-was ql-solo">It arrived at nine at night. You saw it, you were shattered, and you answered it properly in the morning. By then they had moved on.</p><p class="ql-was ql-team">It came in on a Saturday, to an inbox nobody opens until Monday, or to a page one person's phone happens to be logged into.</p><p class="ql-fix"><b>They get a real reply at the hour they wrote</b>, any day, which is usually all it takes to still be the one they are talking to in the morning.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-notebook" aria-hidden="true"></i></span><h3>The booking that only existed in somebody's head</h3><p class="ql-was ql-solo">A diary in the van, a note on your phone and a WhatsApp thread. You turned up at the wrong hour once and have been careful ever since.</p><p class="ql-was ql-team">Your diary, her notebook and his phone. Two people booked into the same slot, or an afternoon nobody filled because the enquiry never reached the diary.</p><p class="ql-fix"><b>One calendar everybody can see</b>, booked straight from your website and your messages, so a time is only ever offered once.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-calendar-x" aria-hidden="true"></i></span><h3>The one who meant to come and did not</h3><p class="ql-was ql-solo">An empty hour you had already turned other work down for. They were not messing you about &mdash; nothing reminded them.</p><p class="ql-was ql-team">Nobody rang the day before, because ringing the day before is nobody's actual job.</p><p class="ql-fix"><b>A confirmation, a reminder the day before and one an hour before</b>, each with one tap to move it. A rebooked appointment is a customer. An empty hour is not.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-user-minus" aria-hidden="true"></i></span><h3>The customer who finished happy and never heard from you again</h3><p class="ql-was ql-solo">You meant to ask for the review. You meant to drop them a line when it was due again. You were on the next job by then.</p><p class="ql-was ql-team">Everyone assumed somebody had. Nobody had. And there was nowhere it would have shown up if they had not.</p><p class="ql-fix"><b>A check-in after the job, a reminder when it is due again, and the review asked at the moment they are most pleased with you</b> &mdash; plus a quiet flag when somebody good has been gone too long.</p></article>'''
+
+# ---------------------------------------------------------------------------
+# The quiet losses.
+#
+# The site used to say, in several places, that customers go to competitors.
+# That is the one version of this a business owner has already heard, has
+# already decided is somebody else's fault, and can do nothing about. It is
+# also mostly not what happens. What happens is quieter, and - this is the
+# part the first draft missed - it happens in TWO COMPLETELY DIFFERENT WAYS
+# depending on who is reading.
+#
+# If you work on your own, the loss happens BECAUSE YOU WERE DOING THE WORK.
+# Hands full, up a ladder, with a customer, driving. There is no second
+# person; the phone rings and it cannot be answered, the quote gets written
+# at ten at night and chasing it is a third evening of admin. It is physical,
+# it is personal, and the owner usually feels guilty about it.
+#
+# If you have people, the loss happens IN THE GAPS BETWEEN THEM. Two people
+# each assume the other handled it. The callback is written in somebody's
+# notebook. Follow-up depends on one busy person's memory - and memory fails
+# exactly when business is best, because volume and interruptions arrive
+# together. Nobody owns the lead, so nobody is seen to drop it, and nothing
+# reports it upwards. The owner is the last to know.
+#
+# One set of facts, two readings, so the section asks which one you are and
+# swaps the middle line of every card. The question is in the VISITOR's voice
+# ("I work on my own"), per CLAUDE.md, and the fix underneath is identical in
+# both - because it is.
+#
+# Done with a radio group and sibling selectors, no JavaScript: the page
+# works with scripts off, the focus ring is the browser's own, and there is
+# no ?v= to forget. The inputs are hidden by CLIPPING AT THEIR OWN PLACE in
+# the flow, never a one-sided offset - see the .hp honeypot in CLAUDE.md,
+# which was invisible in English and a 9,982-pixel sideways scroll in Arabic.
+#
+# tools/test/quiet.cjs measures the rendered page, because this is the exact
+# shape of bug the repo has been bitten by twice: a class that hides the
+# wrong half looks perfect in the build, in the HTML and in a screenshot.
+#
+# No statistic appears anywhere in it. The "21x", the "78% buy from whoever
+# replies first" and the missed-call cost figures all trace back to vendor
+# blogs, a paywalled 2011 article and a 2007 study that said something
+# narrower; several of the sources admit outright that no survey specific to
+# this audience exists and that their numbers are illustrative. A buyer who
+# checks one borrowed number stops believing the honest parts too. The one
+# claim the section does make - that it is worst in your best weeks - is not
+# a statistic. It is something the reader can check against their own year.
+QUIET = sec(head2("The quiet ones",
+    "Nobody rings to tell you <em>they gave up on you.</em>",
+    "Almost none of this is somebody choosing a competitor. It is a customer who wanted to give you money and could not get through, or who finished with you happy and never heard from you again. It happens one way when you are on your own and a different way when you have people. Pick the one that is you.", True)
+  + '''<input class="ql-radio" type="radio" name="qlwho" id="ql-pick-solo" checked>
+<input class="ql-radio" type="radio" name="qlwho" id="ql-pick-team">
+<div class="qloss-pick"><label for="ql-pick-solo">I work on my own</label><label for="ql-pick-team">I have people working with me</label></div>
+<div class="qloss">CARDS</div>
+<p class="qloss-worst"><b>And it is worst in your best weeks.</b> Every one of these happens more when you are busy, because being busy is what causes them. The month you finally have too much work is the month you quietly lose the most of it, and nothing anywhere tells you that it happened.</p>'''.replace("CARDS", QL_CARDS)
+  + f'''<p class="qloss-note rv">You have already paid for every one of them &mdash; in the advert, in the lead fee, or in the Saturday you spent writing the quote. Which one is costing you most is the whole point of the free report: we follow one real enquiry of your own all the way through and write down what happened to it.</p><div class="qloss-cta">{GO}{GO2}</div>''', "quiet")
+
+# ---------------------------------------------------------------------------
+# The six explainers. Below the three pillars, one service at a time, each one
+# led by the PROBLEM in the owner's company rather than the thing we sell.
+#
+# Every entry is the same shape on purpose: the moment it happens, what it is
+# costing, what changes. An owner should recognise their own Tuesday in the
+# first line and only then find out there is a service attached to it. The
+# full narration lives in media/explainers/SCRIPTS.md and the film for each
+# one drops into media/explainers/<id>.mp4 - until it does, the written
+# version IS the content, which is why the copy below stands on its own and
+# does not say "watch the video to find out".
+# ---------------------------------------------------------------------------
+EXPLAINERS = [
+  ("found", "ph-magnifying-glass", "One &middot; Getting found",
+   "Nobody knows you are there",
+   "Somebody three miles from you types what you do into their phone, and finds three other names before yours. They are not comparing you and choosing them. They never saw you.",
+   "That search was not somebody browsing. That was a person with the problem, today, with the money. Count how many happen near you in a week, and put down what one job is worth. That sum is running whether or not anybody is watching it.",
+   "Your map listing filled in properly. Pages built around the words people actually type, not the words the trade uses for itself. Reviews arriving steadily, because twelve recent ones win the tap over two from last year. Then the enquiry lands somewhere that is being watched, with the answer already on its way.",
+   "/#marketing"),
+
+  ("website", "ph-browser", "Two &middot; Your website",
+   "They look, and they leave",
+   "They found you, came to your website, and were gone in eight seconds. You will never know they were there. They were not unconvinced \u2014 they could not work out quickly enough whether you do the thing they need.",
+   "This one you have already paid for. Every visitor who leaves without asking you anything was bought with your time, your advertising, or the years you spent building a name. The traffic is not the problem. Those eight seconds are.",
+   "Built, or rebuilt, around one question: what is this page for? One line saying what you do and who for. One obvious thing to do next on every screen. Proof next to the claim it supports. Fast on a phone on a bad signal. And the enquiry goes into your system and gets answered, instead of emailing an inbox nobody opens on a Saturday.",
+   "web-design.html"),
+
+  ("system", "ph-heart", "Three &middot; Keeping customers",
+   "They go quiet, and nobody notices",
+   "Twenty to eight on a Tuesday. Your phone rings while you are under a sink, or driving, or eating. It stops. Nobody leaves a message and nobody complains. They call the next name on the list.",
+   "Then the quote you sent on Thursday that neither of you has mentioned since. They did not choose somebody else; they got busy, exactly like you did. Count the missed calls in a normal week and the quotes nobody chased. That is money you already earned and did not collect.",
+   "One inbox for every call, text, message and form, with the whole history attached to the name. A text back on every missed call, in your words, in seconds, at any hour \u2014 usually live in week one and usually the thing that pays for the rest. Every quote chased on a schedule until you get a yes or a no. Then reviews asked for at the right moment, and the customers you already served brought back before they forget you.",
+   "pricing.html"),
+
+  ("va", "ph-user-focus", "Four &middot; Executive virtual assistance",
+   "The week you never get back",
+   "It is half past nine at night and you are doing admin. Not because it is urgent, but because it is the first moment today that nobody needed you for something else.",
+   "Shade in the real week \u2014 email, chasing, the diary, paperwork, the live chat \u2014 and look at the thin strip left over. That strip is the work only you can do. Put a price on an hour of your attention and multiply it by the shaded part. You pay it twice: once for the admin, and again for the work you did not do.",
+   "The inbox sorted and drafted so you read decisions rather than noise. The diary booked across time zones, reminders and reschedules handled. Messages answered in your tone. Invoices followed up politely until they are paid. Research, proposals and documents ready to send. All of it visible in your own dashboard, with a short report each Friday.",
+   "va-services.html"),
+
+  ("tiktok", "ph-tiktok-logo", "Five &middot; TikTok marketing",
+   "Seen by the right people",
+   "Every person you want as a customer spends part of the day scrolling, and something stops them four or five times. Your competitors are already there, and to somebody who has heard of neither of you, the one that posts looks like the one that is busy.",
+   "Busy is what people choose. The reason it does not work when owners try it themselves is not that you cannot make a video \u2014 it is that it takes consistency over weeks and you have a business to run. Four posts in January and nothing in February reaches nobody, and the time still went.",
+   "What your buyers actually watch, which openings hold them in your market, and a calendar built from that. Scripts, hooks, captions and cuts. Four uploads a week at the times your audience is on \u2014 and you do not have to be on camera. Comments and messages answered daily, because that is where a viewer becomes a conversation. Enquiries into the same system as everything else.",
+   "tiktok.html"),
+
+  ("property", "ph-house-line", "Six &middot; Real estate",
+   "The lead you lost at 9pm",
+   "Somebody stood outside one of your listings at ten past nine last night and asked about it. You replied at ten the next morning. In those thirteen hours they enquired on four other properties, and one of those agents answered in five minutes.",
+   "And that is one enquiry. Yours arrive across portals, your own site, social, the board outside and the phone \u2014 five letterboxes on five different walls, and a day already full of viewings. Put your own numbers on it: how many enquiries a month, how many answered inside five minutes, what one completed sale earns you.",
+   "Every enquiry, from every source, in one place and answered immediately \u2014 day, night, Sunday \u2014 with viewing times offered straight away. Every lead on a track you can see, so nobody stalls quietly. The ones who looked eight months ago kept on the list, because they are still moving house eventually. And past clients reminded at the right moment, which turns one sale into the next two.",
+   "real-estate.html"),
+]
+
+def explainer(x):
+    """One row. The film is rendered ONLY if the file is actually on disk.
+
+    A <video> with no source is not a neutral placeholder: Chrome paints a
+    black box with a dead scrubber and a play button that does nothing, which
+    reads as a broken page rather than an unfinished one. Six of those down
+    the home page would be worse than no section at all.
+
+    So until media/explainers/<id>.mp4 exists the row is the writing, set
+    wider and centred, which is a finished thing in its own right. Drop the
+    film in and rebuild, and the row becomes two columns on its own."""
+    xid, icon, eyebrow, title, moment, cost, fix, href = x
+    has_film = os.path.exists(os.path.join(ROOT, "media", "explainers", f"{xid}.mp4"))
+    film = (f'''<div class="xp-film"><video id="xpv-{xid}" preload="none" playsinline controls poster="media/explainers/{xid}.jpg" aria-label="{title}"><source src="media/explainers/{xid}.mp4" type="video/mp4"></video></div>'''
+            if has_film else "")
+    return f'''<article class="xp{"" if has_film else " xp-solo"} rv" id="xp-{xid}" data-xp="{xid}">
+{film}
+<div class="xp-copy"><span class="eyebrow"><i class="ph {icon}" aria-hidden="true"></i>{eyebrow}</span>
+<h3>{title}</h3>
+<p class="xp-moment">{moment}</p>
+<p class="xp-cost"><b>What it is costing you.</b> {cost}</p>
+<p class="xp-fix"><b>What changes.</b> {fix}</p>
+<a class="btn btn-g btn-sm" href="{href}">Show me this one <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+</article>'''
+
+EXPLAINER_SEC = sec(head2("Every service, one at a time",
+    "Six problems. <em>Not six products.</em>",
+    "Each one starts where it actually happens in your week, what it is quietly costing, and what changes. Play them straight through, or jump to the one that is yours.", True)
+  + '<div class="xpl">' + "".join(explainer(x) for x in EXPLAINERS) + '</div>', "explainers")
+
 
 MARKETING = sec(head2("One &middot; Nobody knows you are there <span class='trade'>getting found</span>",
     "People who are ready to buy, <em>not people who scroll past.</em>",
@@ -919,6 +1166,8 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
  "home", "\n".join([
   FLIP_HERO,
   PILLARS,
+  QUIET,
+  EXPLAINER_SEC,
   MARKETING,
   WEBSITES,
   SYSTEM,
@@ -962,5 +1211,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=3" defer></script>\n<script src="tour.js?v=5" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=1" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=4" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=2" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())

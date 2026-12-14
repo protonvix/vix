@@ -33,7 +33,7 @@ const iso = d => new Date(Date.now() - d * 36e5).toISOString();
    view - which looks like a bug in the page and is a gap in the test. */
 const STAGES = {
   website: ['Brief received', 'Design', 'Build', 'Your review', 'Launched'],
-  ghl: ['Discovery', 'Blueprint', 'Build & test', 'Launch & training', 'Live & optimising'],
+  system: ['Discovery', 'Blueprint', 'Build & test', 'Launch & training', 'Live & optimising'],
   tiktok: ['Onboarding', 'Content plan', 'Filming & editing', 'Posting 4x weekly', 'Monthly report'],
   other: ['Kick-off', 'In progress', 'Review', 'Complete']
 };
@@ -43,8 +43,10 @@ const CLIENTS = [{
   id: 'c1', name: 'Adaeze Okonkwo-Williams', business: 'Brightpath Dental Group',
   email: 'adaeze@brightpathdental.example', whatsapp: '+2348012345678',
   createdAt: iso(400), activated: true,
+  plan: 'pro', planEndsAt: new Date(Date.now() + 40 * 86400000).toISOString(),
+  trialEndsAt: null, socialLinked: true, locationId: 'wSpAcE12345678', socialUserId: '',
   projects: [{
-    id: 'p1', type: 'ghl', title: 'Customer system setup', stage: 2,
+    id: 'p1', type: 'system', title: 'Customer system setup', stage: 2,
     paidAt: iso(390), unreadAdmin: 2, unreadClient: 0,
     messages: [
       { at: iso(30), from: 'client', text: 'Morning! Is the missed-call text live yet? We had three missed calls on Saturday.' },
@@ -93,7 +95,7 @@ const PAYREQS = [{
   email: 'adaeze@brightpathdental.example', whatsapp: '+2348012345678', currency: 'NGN',
   total: 450000, status: 'paid', createdAt: iso(400), paidAt: iso(1), channel: 'card',
   clientId: 'c1', clientEmailed: true, reference: 'VIX-8832AA',
-  services: [{ type: 'ghl', title: '', amount: 450000 }],
+  services: [{ type: 'system', title: '', amount: 450000 }],
   plan: { type: 'half', items: [{ i: 0, amount: 225000, status: 'paid', due: 'now', paidAt: iso(1) }, { i: 1, amount: 225000, status: 'due', due: '2026-12-01' }] }
 }, {
   id: 'q2bbbbbb', name: 'Tom Reilly', business: 'Reilly Roofing', email: 'tom@reillyroofing.example',
@@ -139,6 +141,7 @@ const FIXTURES = {
   'admin/briefs': { briefs: BRIEFS, emailReady: true },
   'admin/payreqs': { ready: true, requests: PAYREQS },
   'admin/reviews': { reviews: REVIEWS },
+  'admin/client/plan': { ok: true, linked: true },
   'admin/book': {
     settings: { tz: 'Africa/Lagos', start: '09:00', end: '18:00', length: 15, notice: 4, ahead: 21, days: [1, 2, 3, 4, 5], meetLink: 'https://meet.google.com/abc-defg-hij', zoomLink: '' },
     google: { connected: true, email: 'promise@vixassist.com', clientSet: true, error: '' },
@@ -225,6 +228,8 @@ const VIEWS = [
      the measurement run stays offline, where a CDN hiccup cannot fail it. */
   await serve(ctx, { external: SHOTS });
 
+  const planPosts = [];
+  let planRefusal = null;
   // Every API call is answered here; nothing leaves the machine.
   const unstubbed = new Set();
   await ctx.route('**/api/**', route => {
@@ -237,6 +242,14 @@ const VIEWS = [
     const body = FIXTURES[route.request().method() + ' ' + p] !== undefined
       ? FIXTURES[route.request().method() + ' ' + p] : FIXTURES[p];
     if (body === undefined) unstubbed.add(p);
+    /* The plan panel is the one control here that can cost money or send a
+       client's posts to a stranger, so what it PUTS on the wire is recorded
+       and can be refused on demand. */
+    if (p === 'admin/client/plan' && route.request().method() === 'POST') {
+      planPosts.push(JSON.parse(route.request().postData() || '{}'));
+      if (planRefusal) return route.fulfill({ status: planRefusal.status, contentType: 'application/json', body: JSON.stringify({ error: planRefusal.error }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, linked: true }) });
+    }
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body === undefined ? { ok: true } : body) });
   });
 
@@ -441,6 +454,87 @@ const VIEWS = [
   } catch (e) {
     bad++;
     rows.push(`  FAIL  motion check did not run: ${e.message.split('\n')[0]}`);
+  }
+
+
+  /* ---- the software plan panel ----
+   *
+   * Two ways this panel could quietly cost Promise money or wreck a client,
+   * both of which it did in its first draft:
+   *
+   *   The plan select is pre-filled with whatever the client is already on.
+   *   Sending it on every Save added a month to a paying client's plan every
+   *   time somebody opened the panel to paste a workspace id - free, silent,
+   *   and only visible weeks later on a renewal date nobody was watching.
+   *
+   *   The workspace id decides WHOSE social accounts a client's posts land
+   *   in. The server refuses an id already linked to another client; if that
+   *   refusal were swallowed and shown as "Saved", one client would be
+   *   posting into another's audience with nothing on screen to say so.
+   */
+  rows.push('\nsoftware plan panel:');
+  const row = (c, m) => { if (c) rows.push('  PASS  ' + m); else { bad++; rows.push('  FAIL  ' + m); } };
+  try {
+    await page.click('#chat-btn');                 // leave whatever view we were on
+    await page.waitForTimeout(150);
+    await page.click('.citem');
+    await page.waitForSelector('#plan-panel', { timeout: 5000 });
+
+    const shows = await page.evaluate(() => ({
+      state: (document.querySelector('#plan-panel .muted') || {}).textContent || '',
+      loc: (document.querySelector('#pp-loc') || {}).value,
+      plan: (document.querySelector('#pp-plan') || {}).value,
+      months: (document.querySelector('#pp-months') || {}).value,
+    }));
+    row(/Pro until/i.test(shows.state), `shows what the client is on now ("${shows.state.trim()}")`);
+    row(/workspace linked/i.test(shows.state), 'and whether their social workspace is linked at all');
+    row(shows.loc === 'wSpAcE12345678', 'the workspace id is shown in full, so it can be checked against the business name');
+    row(shows.plan === 'pro', 'the plan select opens on the plan they are actually on');
+    row(shows.months === '0', 'but months defaults to 0, so Save does not renew anybody by accident');
+
+    /* Paste a workspace id, touch nothing else, Save. */
+    planPosts.length = 0;
+    await page.evaluate(() => { document.querySelector('#pp-loc').value = 'OtHeRwOrK987654'; });
+    await page.click('#pp-save');
+    await page.waitForTimeout(400);
+    const sent = planPosts[0] || {};
+    row(planPosts.length === 1, 'saving a workspace id posts once');
+    row(sent.locationId === 'OtHeRwOrK987654', 'with the id exactly as pasted, untrimmed and unaltered');
+    row(!('plan' in sent) && !('months' in sent),
+      'and NO plan or months at all - a paying client is not renewed for opening this panel' +
+      (('plan' in sent) ? ` (it sent plan:${JSON.stringify(sent.plan)}, months:${JSON.stringify(sent.months)})` : ''));
+
+    /* Change the plan but leave months at 0. */
+    planPosts.length = 0;
+    await page.evaluate(() => {
+      const sel = document.querySelector('#pp-plan');
+      sel.value = 'starter'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.click('#pp-save');
+    await page.waitForTimeout(300);
+    row(planPosts.length === 0, 'changing the plan with 0 months is caught here, not sent');
+    row(/how many months/i.test(await page.evaluate(() => (document.querySelector('#pp-out') || {}).textContent || '')),
+      'and says what is missing');
+
+    /* The workspace already belongs to somebody else. */
+    planPosts.length = 0;
+    planRefusal = { status: 409, error: 'That workspace is already linked to Reilly Roofing. Two clients cannot share one, or their posts would go to each other\'s accounts.' };
+    await page.evaluate(() => {
+      const sel = document.querySelector('#pp-plan');
+      sel.value = 'pro'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('#pp-months').value = '0';
+      document.querySelector('#pp-loc').value = 'TaKeN12345678';
+    });
+    await page.click('#pp-save');
+    await page.waitForTimeout(400);
+    const refused = await page.evaluate(() => (document.querySelector('#pp-out') || {}).textContent || '');
+    row(/already linked to Reilly Roofing/i.test(refused),
+      'a workspace already linked elsewhere is refused, naming WHO has it');
+    row(!/saved/i.test(refused), 'and never reads as saved' + (/saved/i.test(refused) ? ` ("${refused.trim()}")` : ''));
+    planRefusal = null;
+  } catch (e) {
+    bad++;
+    rows.push(`  FAIL  the plan panel did not render: ${e.message.split('\n')[0]}`);
   }
 
   console.log(rows.join('\n'));

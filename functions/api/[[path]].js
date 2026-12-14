@@ -1,18 +1,31 @@
 // Vix Assist client portal API (Cloudflare Pages Function).
 // Bindings (set in the Cloudflare dashboard): KV namespace "PORTAL", secret "ADMIN_PASSWORD".
 
+/* The project type for a customer system is "system". It was "ghl" - the
+   supplier's own abbreviation - and it reached the browser: portal/common.js
+   and portal/admin/admin.js both carried it, and common.js is loaded by five
+   client-facing pages. The label beside it always read "Customer system", so
+   nothing LOOKED wrong; the key itself is what a visitor sees in the
+   inspector, or in the JSON of any API response about their own project.
+   Projects already in the store still hold type:"ghl", so the old key stays
+   READABLE here for ever and withStages() translates it on the way out.
+   Nothing writes it any more. */
 const STAGES = {
   website: ["Brief received", "Design", "Build", "Your review", "Launched"],
-  ghl: ["Discovery", "Blueprint", "Build & test", "Launch & training", "Live & optimising"],
+  system: ["Discovery", "Blueprint", "Build & test", "Launch & training", "Live & optimising"],
   tiktok: ["Onboarding", "Content plan", "Filming & editing", "Posting 4x weekly", "Monthly report"],
   other: ["Kick-off", "In progress", "Review", "Complete"],
 };
 const METRICS = {
   website: ["visitors", "enquiries"],
-  ghl: ["leads", "appointments", "reviews", "automations"],
+  system: ["leads", "appointments", "reviews", "automations"],
   tiktok: ["views", "followers", "likes", "videos"],
   other: [],
 };
+/* Records written before the rename. Read-only aliases: a project saved in
+   2026 must still show its five stages, not fall back to "other". */
+STAGES.ghl = STAGES.system;
+METRICS.ghl = METRICS.system;
 const SESSION_DAYS = 30;
 const INVITE_DAYS = 14;
 const MAX_FILE = 20 * 1024 * 1024; // KV values can be up to 25 MB
@@ -75,13 +88,450 @@ async function loadProjects(env, client) {
   const list = await Promise.all((client.projectIds || []).map((id) => get(env, "project:" + id)));
   return list.filter(Boolean);
 }
-const publicClient = (c) => ({ id: c.id, name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: c.currency, createdAt: c.createdAt, activated: !!c.pw });
-const withStages = (p) => ({ ...p, stages: STAGES[p.type] || STAGES.other, metricKeys: METRICS[p.type] || [] });
+const publicClient = (c) => ({ id: c.id, name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: c.currency, createdAt: c.createdAt, activated: !!c.pw, plan: c.plan || null, planEndsAt: c.planEndsAt || null, trialEndsAt: c.trialEndsAt || null, socialLinked: !!(c.locationId && /^[A-Za-z0-9]{8,40}$/.test(c.locationId)) });
+/* Every project served to the client portal or the control room goes
+   through here, which is why the old key is translated HERE rather than in
+   ten callers: the browser never receives type:"ghl", whatever the store
+   holds. */
+const PUBLIC_TYPE = (t) => (t === "ghl" ? "system" : t);
+const withStages = (p) => ({ ...p, type: PUBLIC_TYPE(p.type), stages: STAGES[p.type] || STAGES.other, metricKeys: METRICS[p.type] || [] });
 
 async function newInvite(env, clientId) {
   const token = rid(24);
   await put(env, "invite:" + token, { clientId }, INVITE_DAYS * 86400);
   return token;
+}
+
+/* ---------------- Plans, the 3-day trial, and the one gate ----------------
+
+   The product Promise sells today is a BUILD: one-off, high ticket, he does
+   the work. This is a different product on the same site - the client logs in
+   and uses the system themselves, monthly. Both can live together, but they
+   are not the same business and the code should not pretend they are.
+
+   Three rules this section exists to hold.
+
+   1. ACCESS IS COMPUTED, NEVER STORED. There is no `c.active = true` anywhere.
+      A stored flag is correct until the clock passes it and then silently
+      wrong forever, because nothing is running at 3am to flip it. Every
+      request works it out from the dates. A trial that does not end is not a
+      trial, it is a free product.
+
+   2. DENY BY DEFAULT. A feature that appears in no plan's list is locked, not
+      open. The alternative is that every feature added after today ships free
+      until somebody notices, and the person who notices is never Promise.
+
+   3. THE DOOR IS NEVER LOCKED ON SOMEBODY TRYING TO PAY. A lapsed client can
+      still log in, see what they had, message him and upgrade. Locking the
+      billing page behind the thing you want them to buy is a self-inflicted
+      wound, and it is a surprisingly common one.
+*/
+
+const TRIAL_DAYS = 3;
+
+/* Set by Promise on 12 December 2026. Worth knowing what reaches the bank:
+   the processor takes 5% + $0.40, plus 1.5% more on a card not issued in the
+   US - and the US, UK, Canada and Australia are the markets, so most clients
+   are the dearer kind. Starter nets about $45.50 of $49, Pro about $92.15 of
+   $99. The 12-month option is the one that actually helps: one $470.40 charge
+   costs $31 in fees where twelve monthly ones cost $42. */
+const PLAN_FEATURES = {
+  starter: ["contacts", "pipeline", "booking", "reviews", "forms"],
+  pro: ["contacts", "pipeline", "booking", "reviews", "forms", "social", "campaigns", "funnels", "workflows", "ai"],
+};
+const PLANS = {
+  starter: { name: "Starter", usd: 49, features: PLAN_FEATURES.starter },
+  pro: { name: "Pro", usd: 99, features: PLAN_FEATURES.pro },
+};
+
+/* Sold as prepaid periods, not a subscription, because the processor cannot
+   do recurring billing yet. That is a constraint, but the longer discount is
+   a real one and nothing silently recharges a card - which in the US, UK,
+   Canada and Australia is the safer default anyway. */
+const PERIODS = {
+  m1: { months: 1, label: "1 month", off: 0 },
+  m3: { months: 3, label: "3 months", off: 10 },
+  m12: { months: 12, label: "12 months", off: 20 },
+};
+
+/* Open to everyone, plan or no plan. See rule 3. */
+const ALWAYS_OPEN = new Set(["portal", "billing", "messages", "support", "account"]);
+
+const ms = (iso) => (iso ? Date.parse(iso) || 0 : 0);
+
+/* The whole truth about an account's access, from the dates and nothing else.
+
+   The trial and a paid plan are added together, never ranked. The first
+   version of this ranked them - it checked the paid plan first and returned -
+   and a test caught what that does: a client who signs up, trials, and
+   upgrades to Starter on day one IMMEDIATELY LOSES the features they were
+   promised for three days, because Starter is smaller than the trial. Paying
+   made them worse off. Nobody would have reported it as a bug; they would
+   have said the trial "stopped working" and asked for a refund.
+
+   So the trial runs its full three days whatever they buy. The state names
+   what is paying the bill, because that is what billing and the countdown
+   need; the feature list is the union, because that is what was promised. */
+function planState(c, atMs) {
+  const at = atMs || Date.now();
+  const trialEnds = ms(c && c.trialEndsAt), planEnds = ms(c && c.planEndsAt);
+  const named = c && c.plan && PLANS[c.plan] ? c.plan : null;
+  const paid = !!(named && planEnds > at);
+  /* The trial is every feature, as asked: "3 days free trial on all the
+     features". It reads off the top plan rather than a second list, so a
+     feature added to Pro is in the trial without anyone remembering to. */
+  const trialing = trialEnds > at;
+  if (paid || trialing) {
+    const feats = new Set();
+    if (paid) for (const f of PLANS[named].features) feats.add(f);
+    if (trialing) for (const f of PLANS.pro.features) feats.add(f);
+    return {
+      state: paid ? "paid" : "trial",
+      plan: paid ? named : "trial",
+      features: Array.from(feats),
+      until: paid ? c.planEndsAt : c.trialEndsAt,
+      daysLeft: Math.ceil(((paid ? planEnds : trialEnds) - at) / 86400000),
+      trialing, trialUntil: trialing ? c.trialEndsAt : null,
+    };
+  }
+  if (planEnds) return { state: "lapsed", plan: null, features: [], until: c.planEndsAt, daysLeft: 0, trialing: false, trialUntil: null };
+  if (trialEnds) return { state: "trial_over", plan: null, features: [], until: c.trialEndsAt, daysLeft: 0, trialing: false, trialUntil: null };
+  return { state: "none", plan: null, features: [], until: null, daysLeft: 0, trialing: false, trialUntil: null };
+}
+
+function entitled(c, feature, atMs) {
+  if (ALWAYS_OPEN.has(feature)) return true;
+  return planState(c, atMs).features.includes(feature);
+}
+
+/* Used by every gated route, so the refusal is worded once and says what to
+   do next. A 403 that only says "forbidden" makes the client message Promise
+   to find out they need to upgrade. */
+function needsPlan(c, feature) {
+  if (entitled(c, feature)) return null;
+  const s = planState(c);
+  const why = s.state === "trial_over" ? "Your 3-day free trial has ended."
+    : s.state === "lapsed" ? "Your plan ended on " + String(s.until).slice(0, 10) + "."
+    : s.state === "paid" ? "Your " + PLANS[s.plan].name + " plan does not include this yet."
+    : "This needs an active plan.";
+  return json({ error: why + " Upgrade from your dashboard to switch it back on.", feature, state: s.state, upgrade: "/portal/#plan" }, 402);
+}
+
+const planPublic = (c) => {
+  const s = planState(c);
+  return { state: s.state, plan: s.plan, planName: s.plan && PLANS[s.plan] ? PLANS[s.plan].name : s.plan === "trial" ? "Free trial" : null,
+    until: s.until, daysLeft: s.daysLeft, features: s.features, trialUsed: !!c.trialUsed, trialDays: TRIAL_DAYS,
+    trialing: s.trialing, trialUntil: s.trialUntil,
+    priced: Object.values(PLANS).some((p) => p.usd > 0) };
+};
+
+/* Self-signup. Until now a client existed only because Promise created one.
+
+   This route must never touch an existing record. If the email is already
+   known it refuses, whether or not that account has set a password - because
+   "no password yet" is exactly a real client who has not opened their invite,
+   and letting a stranger set the password on it is account takeover with
+   extra steps. The refusal is the same either way, so it does not tell an
+   outsider which emails are clients. */
+async function signup(env, req, origin) {
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const rk = "suprate:" + ip, n = +(await env.PORTAL.get(rk)) || 0;
+  if (n >= 5) return fail(429, "Too many sign-ups from this connection. Please try again in an hour.");
+  const b = await req.json().catch(() => ({}));
+  const email = clean(b.email, 200).toLowerCase();
+  const name = clean(b.name, 80);
+  const pw = String(b.password || "");
+  if (!name) return fail(400, "Please enter your name.");
+  if (!emailOk(email)) return fail(400, "Please enter a valid email address.");
+  if (pw.length < 8) return fail(400, "Please choose a password with at least 8 characters.");
+  if (b.terms !== true) return fail(400, "Please accept the terms to continue.");
+  await env.PORTAL.put(rk, String(n + 1), { expirationTtl: 3600 });
+  if (await env.PORTAL.get("email:" + email))
+    return fail(409, "That email already has an account. Please log in instead, or use the link we emailed you.");
+
+  const id = rid(9), at = now();
+  const c = {
+    id, name, email, business: clean(b.business, 120), whatsapp: clean(b.whatsapp, 40),
+    currency: clean(b.currency, 4) || "USD", createdAt: at, pw: await hashPassword(pw), projectIds: [],
+    activatedAt: at, source: "signup", signupIp: ip,
+    trialStartedAt: at, trialEndsAt: new Date(Date.parse(at) + TRIAL_DAYS * 86400000).toISOString(), trialUsed: true,
+    plan: null, planEndsAt: null,
+  };
+  await put(env, "client:" + id, c);
+  const idx = (await get(env, "clients:index")) || [];
+  idx.push(id); await put(env, "clients:index", idx);
+  await env.PORTAL.put("email:" + email, id);
+  await sendEmail(env, {
+    subject: "🆕 Free trial started: " + (c.business || c.name),
+    replyTo: email,
+    text: `${name}${c.business ? " (" + c.business + ")" : ""} started a ${TRIAL_DAYS}-day free trial.\n\nEmail: ${email}\nWhatsApp: ${c.whatsapp || "not given"}\nTrial ends: ${c.trialEndsAt}\n\nOpen your admin page: ${origin}/portal/admin/`,
+  });
+  return startSession(env, c);
+}
+
+async function planGet(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  return json({ plan: planPublic(c), plans: Object.entries(PLANS).map(([k, p]) => ({ id: k, name: p.name, usd: p.usd, features: p.features })), periods: PERIODS });
+}
+
+/* Buying a period. It builds an ordinary payreq and hands it to the payment
+   code that already exists, so a plan payment is alerted, receipted and
+   reconciled exactly like every other payment rather than through a second
+   path that nobody tests. */
+async function planUpgrade(env, req, origin) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const b = await req.json().catch(() => ({}));
+  const key = clean(b.plan, 20), per = clean(b.period, 10) || "m1";
+  const plan = PLANS[key], period = PERIODS[per];
+  if (!plan) return fail(400, "Choose a plan.");
+  if (!period) return fail(400, "Choose how long for.");
+  if (!plan.usd) return fail(503, "Plan pricing has not been switched on yet. Message us and we will set you up by hand in the meantime.");
+  if (b.consent !== true) return fail(400, "Please tick the box to authorise this payment before continuing.");
+  const gross = plan.usd * period.months;
+  const amount = Math.round(gross * (100 - period.off)) / 100;
+  const q = {
+    id: rid(12), name: c.name, email: c.email, business: c.business, whatsapp: c.whatsapp, currency: "USD",
+    services: [{ type: "plan", title: plan.name + " plan, " + period.label, amount, eta: "" }],
+    total: amount, status: "pending", createdAt: now(), source: "plan",
+    clientId: c.id, planKey: key, planMonths: period.months,
+    note: "Plan purchase: " + plan.name + ", " + period.label + (period.off ? " (" + period.off + "% off)" : ""),
+  };
+  await put(env, "payreq:" + q.id, q);
+  const idx = (await get(env, "payreqs:index")) || []; idx.push(q.id); await put(env, "payreqs:index", idx.slice(-1000));
+  return payStart(env, new Request(req.url, { method: "POST", headers: { "cf-connecting-ip": req.headers.get("cf-connecting-ip") || "", "cf-ipcountry": req.headers.get("cf-ipcountry") || "" }, body: JSON.stringify({ r: q.id, consent: true }) }), origin);
+}
+
+/* Called from fulfil() when a paid payreq turns out to be a plan purchase.
+
+   It extends from whichever is later: now, or the end of what they already
+   have. Someone who renews early keeps the days they paid for - extending
+   from "now" would quietly delete them, and they would be right to be
+   annoyed. */
+async function activatePlan(env, q) {
+  if (!q || q.source !== "plan" || !q.clientId || !PLANS[q.planKey]) return false;
+  const c = await get(env, "client:" + q.clientId);
+  if (!c) return false;
+  const from = Math.max(Date.now(), ms(c.planEndsAt));
+  const d = new Date(from);
+  d.setMonth(d.getMonth() + (+q.planMonths || 1));
+  c.plan = q.planKey;
+  c.planEndsAt = d.toISOString();
+  c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: q.planKey, months: +q.planMonths || 1, payreqId: q.id }]).slice(-40);
+  await put(env, "client:" + c.id, c);
+  return true;
+}
+
+/* ---------------- Posting to a client's own social accounts ----------------
+
+   Promise already pays for a platform that has done every one of the
+   approvals this needs, so this is a thin layer in front of its API rather
+   than six integrations of our own. The alternative was registering our own
+   app on each platform: Meta wants App Review AND Business Verification (one
+   developer reported 22+ business days stuck in review in late 2026), TikTok
+   caps an unaudited app at 5 users a day and will only post to PRIVATE
+   accounts, and X now charges per post. That is 4-8 weeks before a single
+   client post goes out, to rebuild what we already rent.
+
+   TWO THINGS TO KNOW BEFORE CHANGING THIS FILE.
+
+   1. IT IS UNVERIFIED AGAINST THE LIVE API. It is written from the published
+      reference, but no key existed when it was built, so nothing here has
+      ever spoken to the real service. The accounts endpoint's response shape
+      in particular comes from one line of another page - its own reference
+      page would not load. So every unexpected shape is reported as an error
+      with the body attached, never shrugged off: a silent empty list here
+      reads to a client as "I have no accounts connected" and they will go
+      and reconnect them, which fixes nothing and costs a support message.
+
+   2. THE SUPPLIER IS NEVER NAMED TO A CLIENT. Not in a success message, not
+      in an error, not in a field name the browser can see. The whole site
+      rule applies hardest here, because this is the one place our code talks
+      to theirs and the temptation to pass their error text straight through
+      is strongest. Their messages are mapped; they are not forwarded.
+*/
+
+const SOCIAL_BASE = "https://services.leadconnectorhq.com";
+const SOCIAL_VERSION = "v3"; /* Required header. Omitting it is a 401 that reads like a bad key. */
+const SOCIAL_TYPES = new Set(["post", "story", "reel"]);
+const SOCIAL_MEDIA_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/gif", "video/mp4", "video/mov", "video/webm"]);
+/* Platforms that refuse a post carrying no picture or video. Checked here so
+   the client gets told before the post is sent, rather than getting a 422
+   back from a service they have never heard of. */
+const SOCIAL_NEEDS_MEDIA = new Set(["instagram"]);
+/* The strictest caption limit among the platforms a post is going to wins,
+   because the post is one body sent to all of them. */
+const SOCIAL_CAP = { bluesky: 300, threads: 500, pinterest: 800, google: 1500, gmb: 1500, instagram: 2200, tiktok: 2200, linkedin: 3000, facebook: 63206 };
+
+const socialReady = (env) => !!(env.SOCIAL_TOKEN && String(env.SOCIAL_TOKEN).trim());
+
+async function social(env, path, init) {
+  if (!socialReady(env)) return { ok: false, status: 503, why: "not-configured" };
+  let r;
+  try {
+    r = await fetch(SOCIAL_BASE + path, {
+      ...init,
+      headers: {
+        Authorization: "Bearer " + String(env.SOCIAL_TOKEN).trim(),
+        Version: SOCIAL_VERSION,
+        Accept: "application/json",
+        ...(init && init.body ? { "Content-Type": "application/json" } : {}),
+        ...((init && init.headers) || {}),
+      },
+    });
+  } catch (e) {
+    /* A network failure is not a client error and must not be reported as
+       one. "Your post was rejected" sends them editing the caption. */
+    return { ok: false, status: 502, why: "unreachable", detail: String(e && e.message || e) };
+  }
+  const text = await r.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+  if (!r.ok) return { ok: false, status: r.status, why: "rejected", body, raw: text.slice(0, 600) };
+  if (body === null && text) return { ok: false, status: 502, why: "not-json", raw: text.slice(0, 600) };
+  return { ok: true, status: r.status, body };
+}
+
+/* Their wording never reaches a client, both because it names the supplier
+   and because it is written for a developer. */
+function socialWhy(r) {
+  if (r.why === "not-configured") return "Posting is not switched on for your account yet. Message us and we will finish connecting it.";
+  if (r.why === "unreachable") return "We could not reach the posting service just now. Nothing was posted - please try again in a minute.";
+  if (r.why === "not-json") return "The posting service sent something we could not read. Nothing was posted and we have been told.";
+  if (r.status === 401 || r.status === 403) return "Your social connection has expired. Reconnect your accounts and try again.";
+  if (r.status === 404) return "We could not find your social workspace. Message us and we will check it.";
+  if (r.status === 422) return "One of the platforms refused this post. Check the caption length and that any photo or video is a supported type.";
+  if (r.status === 429) return "Too many posts at once. Please wait a minute and try again.";
+  return "The post could not be sent. Nothing was published and we have been told.";
+}
+
+/* Each portal client needs the id of their own workspace on the platform.
+   Promise sets it from the control room when he sets a client up; there is no
+   way to guess it, and guessing it would post a client's content into
+   SOMEBODY ELSE'S accounts - which is the worst thing this file could do, so
+   there is no fallback and no default. */
+const socialLocation = (c) => (c && typeof c.locationId === "string" && /^[A-Za-z0-9]{8,40}$/.test(c.locationId) ? c.locationId : null);
+
+async function socialAccounts(env, req) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "social"); if (gate) return gate;
+  const loc = socialLocation(c);
+  if (!loc) return json({ accounts: [], notLinked: true, note: "Your social workspace is not connected yet. Message us and we will set it up." });
+  const r = await social(env, "/social-media-posting/oauth/" + loc + "/accounts");
+  if (!r.ok) return json({ error: socialWhy(r), accounts: [] }, r.status === 503 ? 503 : 502);
+  /* The shape here is the unverified part. Look for the list wherever the
+     reference suggests it might be, and if none of those hold an array, say
+     so loudly instead of returning [] - an empty list is indistinguishable
+     from "you have nothing connected", which is a lie that costs a support
+     message and a pointless reconnect. */
+  const b = r.body || {};
+  const list = [b.accounts, b.results && b.results.accounts, b.data, b.results].find((x) => Array.isArray(x));
+  if (!list) return json({ error: "We could not read your connected accounts. Nothing is wrong with your accounts - this is our end, and we have been told.", accounts: [], shape: Object.keys(b).slice(0, 12) }, 502);
+  /* The caption cap and the needs-a-picture rule ride along with each
+     account, so the composer can count characters and warn about Instagram
+     without keeping its own copy of SOCIAL_CAP. A second copy in the browser
+     would drift from this one the first time a platform changes its limit,
+     and then the page would promise a length the server refuses. The page
+     counting is a courtesy either way - the real check is in socialPost,
+     because a limit enforced only in the page is not enforced. */
+  const accounts = list.map((a) => {
+    const platform = String((a && (a.platform || a.provider || a.type)) || "").toLowerCase();
+    return {
+      id: String((a && (a.id || a._id)) || ""),
+      platform,
+      name: clean((a && (a.name || a.accountName || a.username)) || "", 80),
+      avatar: typeof (a && a.avatar) === "string" && /^https:\/\//.test(a.avatar) ? a.avatar : "",
+      cap: SOCIAL_CAP[platform] || 63206,
+      needsMedia: SOCIAL_NEEDS_MEDIA.has(platform),
+    };
+  }).filter((a) => a.id);
+  return json({ accounts, mediaTypes: [...SOCIAL_MEDIA_TYPES] });
+}
+
+/* Everything that would come back as a 422 is checked here first, in the
+   order a person would hit it. A refusal we write ourselves can say which
+   field and what to do; a 422 forwarded from a service the client has never
+   heard of cannot. */
+async function socialPost(env, req, origin) {
+  const c = await clientFromSession(env, req);
+  if (!c) return fail(401, "Please log in.");
+  const gate = needsPlan(c, "social"); if (gate) return gate;
+  const loc = socialLocation(c);
+  if (!loc) return fail(409, "Your social workspace is not connected yet. Message us and we will set it up.");
+
+  const b = await req.json().catch(() => ({}));
+  const type = clean(b.type, 10) || "post";
+  if (!SOCIAL_TYPES.has(type)) return fail(400, "Choose a post, a story or a reel.");
+
+  const ids = (Array.isArray(b.accountIds) ? b.accountIds : []).map((x) => clean(x, 60)).filter(Boolean);
+  if (!ids.length) return fail(400, "Choose at least one account to post to.");
+  if (ids.length > 25) return fail(400, "That is too many accounts for one post.");
+
+  const summary = String(b.summary == null ? "" : b.summary).trim();
+  const media = (Array.isArray(b.media) ? b.media : []).slice(0, 10).map((mi) => ({
+    url: clean(mi && mi.url, 2000), type: clean(mi && mi.type, 40).toLowerCase(),
+  }));
+  for (const mi of media) {
+    if (!/^https:\/\//.test(mi.url)) return fail(400, "Every photo or video needs a secure https link.");
+    if (!SOCIAL_MEDIA_TYPES.has(mi.type)) return fail(400, "That file type is not supported. Use a JPEG, PNG, GIF, MP4, MOV or WebM.");
+  }
+  if (!summary && !media.length) return fail(400, "Write something, or add a photo or video.");
+
+  /* Which platforms is this actually going to? Needed for the two checks
+     below, and it is also the reason the account list is fetched rather than
+     trusted from the browser: a caption limit enforced only in the page is
+     not enforced. */
+  let platforms = [];
+  const acc = await social(env, "/social-media-posting/oauth/" + loc + "/accounts");
+  if (acc.ok) {
+    const ab = acc.body || {};
+    const list = [ab.accounts, ab.results && ab.results.accounts, ab.data, ab.results].find((x) => Array.isArray(x)) || [];
+    const byId = new Map(list.map((a) => [String((a && (a.id || a._id)) || ""), String((a && (a.platform || a.provider || a.type)) || "").toLowerCase()]));
+    const unknown = ids.filter((id) => !byId.has(id));
+    if (list.length && unknown.length) return fail(400, "One of those accounts is not connected to your workspace. Refresh the page and try again.");
+    platforms = ids.map((id) => byId.get(id)).filter(Boolean);
+  }
+  if (platforms.length) {
+    const cap = Math.min(...platforms.map((pf) => SOCIAL_CAP[pf] || 63206));
+    if (summary.length > cap) return fail(400, "That caption is " + summary.length + " characters. The shortest limit among the accounts you picked is " + cap + ", so please trim it.");
+    const needy = platforms.filter((pf) => SOCIAL_NEEDS_MEDIA.has(pf));
+    if (needy.length && !media.length) return fail(400, "A post to " + needy[0].replace(/^./, (x) => x.toUpperCase()) + " must include a photo or a video.");
+  }
+
+  /* Scheduling. Their API rejects anything under a minute ahead with a 422,
+     so the boundary is enforced here with a margin - a client who picks "in
+     one minute" and spends twenty seconds reading the confirmation would
+     otherwise be refused by the clock, not by anything they did. */
+  const body = { type, accountIds: ids, summary, media };
+  const whenRaw = clean(b.scheduleDate, 40);
+  if (whenRaw) {
+    const t = Date.parse(whenRaw);
+    if (!t) return fail(400, "That date did not make sense. Please pick the time again.");
+    if (t < Date.now() + 120000) return fail(400, "Please pick a time at least two minutes from now.");
+    if (t > Date.now() + 365 * 86400000) return fail(400, "That is more than a year away.");
+    body.status = "scheduled";
+    body.scheduleDate = new Date(t).toISOString();
+  } else {
+    body.status = "published";
+  }
+  if (b.draft === true) { body.status = "draft"; delete body.scheduleDate; }
+  if (c.socialUserId) body.userId = clean(c.socialUserId, 40);
+
+  const r = await social(env, "/social-media-posting/" + loc + "/posts", { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok) {
+    /* Promise hears about the ones that are our fault, with the real detail,
+       because the client's message is deliberately vague and he cannot debug
+       from it. */
+    if (r.why !== "rejected" || r.status >= 500)
+      await sendEmail(env, { subject: "⚠️ Social post failed for " + (c.business || c.name), text: "Client: " + c.name + " <" + c.email + ">\nWorkspace: " + loc + "\nWhy: " + r.why + " (" + r.status + ")\n" + (r.raw || JSON.stringify(r.body || {}).slice(0, 600)) + "\n\nNothing was posted.\n\n" + origin + "/portal/admin/" });
+    return json({ error: socialWhy(r) }, r.status === 503 ? 503 : 502);
+  }
+  const res = (r.body && r.body.results) || {};
+  const post = res.post || {};
+  const id = String(post._id || post.id || "");
+  return json({ ok: true, id, status: clean(post.status, 30) || body.status, scheduledFor: body.scheduleDate || null, accounts: ids.length });
 }
 
 /* ---------------- client routes ---------------- */
@@ -140,7 +590,7 @@ async function me(env, req) {
     const bill = q ? await billingFor(env, q, raw.filter((x) => x.payreqId === pj.payreqId)) : null;
     projects.push({ ...withStages(lockProject(pj, bill)), billing: bill });
   }
-  return json({ client: publicClient(c), projects });
+  return json({ client: publicClient(c), projects, plan: planPublic(c) });
 }
 async function clientMessage(env, req) {
   const c = await clientFromSession(env, req);
@@ -202,7 +652,11 @@ async function adminClients(env) {
     const c = await get(env, "client:" + id); if (!c) continue;
     const raw = await loadProjects(env, c), projects = [];
     for (const pj of raw) { const q = pj.payreqId && (await get(env, "payreq:" + pj.payreqId)); projects.push({ ...withStages(pj), billing: q ? await billingFor(env, q, raw.filter((x) => x.payreqId === pj.payreqId)) : null }); }
-    out.push({ ...publicClient(c), projects });
+    /* The workspace id itself is added HERE and not in publicClient(),
+       which the client portal also uses. Promise has to SEE the id to check
+       he pasted the right one; a client has no reason to receive it, and
+       the id of the workspace their posts go to is not theirs to hold. */
+    out.push({ ...publicClient(c), locationId: c.locationId || "", socialUserId: c.socialUserId || "", projects });
   }
   return json({ clients: out.reverse() });
 }
@@ -236,6 +690,75 @@ async function createClientWithProjects(env, b, origin, note) {
   const token = c.pw ? null : await newInvite(env, c.id);
   return { client: c, projectIds: c.projectIds.slice(-services.length), invite: token ? `${origin}/portal/join/?t=${token}` : null, loginUrl: `${origin}/portal/` };
 }
+/* Promise sets a client's plan and links their social workspace by hand.
+
+   Two deliberate choices. The workspace id can only be SET or CLEARED here -
+   never guessed, never derived - because that id decides whose Instagram a
+   post lands in, and a wrong one publishes a client's content to somebody
+   else's audience. And granting a plan is recorded in planHistory with
+   "by: admin", so a free month he gave someone is distinguishable later from
+   one they paid for; otherwise the revenue figures quietly include gifts.
+*/
+async function adminClientPlan(env, req) {
+  const b = await req.json().catch(() => ({}));
+  const c = await get(env, "client:" + clean(b.id, 40));
+  if (!c) return fail(404, "Client not found.");
+
+  if (typeof b.locationId === "string") {
+    /* Validate the RAW value, not a trimmed-to-40 copy of it. clean() would
+       cut a 50-character paste down to 40 characters that then pass the
+       pattern happily - so a wrong id becomes a DIFFERENT, perfectly
+       valid-looking id, pointing at a workspace nobody chose. Silent
+       truncation of an identifier is how a post ends up in a stranger's
+       account, so an over-long value is refused outright. */
+    const v = b.locationId.trim();
+    if (v && !/^[A-Za-z0-9]{8,40}$/.test(v)) return fail(400, "That workspace id does not look right. It should be 8-40 letters and numbers, with nothing else.");
+    /* Refuse to point two clients at one workspace. It is almost always a
+       paste into the wrong row, and the consequence is one client posting
+       into another's accounts - so it is worth being noisy about. */
+    if (v) {
+      for (const id of (await get(env, "clients:index")) || []) {
+        if (id === c.id) continue;
+        const other = await get(env, "client:" + id);
+        if (other && other.locationId === v) return fail(409, "That workspace is already linked to " + (other.business || other.name) + ". Two clients cannot share one, or their posts would go to each other's accounts.");
+      }
+    }
+    c.locationId = v || null;
+  }
+  if (typeof b.socialUserId === "string") c.socialUserId = clean(b.socialUserId, 40) || null;
+
+  if (b.plan !== undefined) {
+    const key = b.plan === null || b.plan === "" ? null : clean(b.plan, 20);
+    if (key !== null && !PLANS[key]) return fail(400, "Unknown plan.");
+    const months = Math.max(0, Math.min(36, +b.months || 0));
+    if (key && !months) return fail(400, "Say how many months.");
+    if (key) {
+      const from = Math.max(Date.now(), ms(c.planEndsAt));
+      const d = new Date(from); d.setMonth(d.getMonth() + months);
+      c.plan = key; c.planEndsAt = d.toISOString();
+      c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: key, months, by: "admin" }]).slice(-40);
+    } else {
+      c.plan = null; c.planEndsAt = null;
+      c.planHistory = (c.planHistory || []).concat([{ at: now(), plan: null, months: 0, by: "admin", note: "cleared" }]).slice(-40);
+    }
+  }
+
+  /* Extending a trial by hand, for the client who asked for a few more days.
+     It never shortens one - that would be taking back something promised -
+     and it is capped so a slip of the keyboard cannot grant a decade. */
+  if (b.trialDays !== undefined) {
+    const d = Math.max(0, Math.min(90, +b.trialDays || 0));
+    if (d) {
+      const from = Math.max(Date.now(), ms(c.trialEndsAt));
+      c.trialEndsAt = new Date(from + d * 86400000).toISOString();
+      if (!c.trialStartedAt) c.trialStartedAt = now();
+      c.trialUsed = true;
+    }
+  }
+
+  await put(env, "client:" + c.id, c);
+  return json({ ok: true, client: publicClient(c), plan: planPublic(c), locationId: c.locationId || "", linked: !!socialLocation(c) });
+}
 async function adminCreate(env, req, origin) {
   const b = await req.json().catch(() => ({}));
   try {
@@ -251,7 +774,7 @@ async function adminCreate(env, req, origin) {
   } catch (e) { return fail(400, e.message); }
 }
 function defaultTitle(t) {
-  return { website: "Website design", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" }[t];
+  return { website: "Website design", system: "Customer system setup & automation", ghl: "Customer system setup & automation", tiktok: "TikTok marketing", other: "Project" }[t];
 }
 async function adminInvite(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -490,6 +1013,267 @@ async function sendEmail(env, { subject, text, replyTo }) {
     return r.ok ? { sent: true } : { sent: false, why: "Resend " + r.status + ": " + (await r.text()).slice(0, 200) };
   } catch (e) { await pushing; return { sent: false, why: "Email service unreachable" }; }
 }
+/* ---------------- backup ----------------
+ *
+ * Every client, project, invoice, message, booking and review lives in ONE
+ * Cloudflare KV namespace, and until now there was no copy of it anywhere.
+ * That is a bigger risk to this business than any attacker: a wrong key
+ * deleted, a namespace unbound, an account problem, and the customer list is
+ * gone with no way back. Nobody attacks you to cause that.
+ *
+ * Three things here, and they are deliberately separate:
+ *   snapshot()      gathers the durable data into one object
+ *   runBackup()     puts a copy somewhere that is NOT this KV namespace
+ *   backupStatus()  says when that last happened, so a backup that silently
+ *                   stopped is visible instead of assumed
+ *
+ * The third is the one people skip, and it is why "we have backups" is so
+ * often untrue. A backup nobody checks is a belief, not a backup.
+ *
+ * What is NOT backed up, on purpose: sessions, login-failure counters, rate
+ * limits, payment locks, exchange-rate caches and OAuth state. All of it is
+ * short-lived and regenerates itself; restoring a session token would be
+ * restoring somebody's logged-in browser from a week ago.
+ */
+const BACKUP_EVERY_H = 24;   // at most one automatic backup a day
+const BACKUP_STALE_H = 48;   // older than this and Promise is told
+
+/* KV here has no "list everything", so the snapshot is built from the index
+   keys the app already keeps. That is a real limitation worth stating: an
+   object whose id fell out of its index would not be backed up. The counts
+   are reported with every backup so a sudden drop is visible. */
+async function byIndexFn(env, indexKey, prefix) {
+  const ids = (await get(env, indexKey)) || [];
+  const rows = await Promise.all(ids.map(async (id) => [id, await get(env, prefix + id)]));
+  return Object.fromEntries(rows.filter(([, v]) => v));
+}
+async function snapshot(env) {
+  const byIndex = async (indexKey, prefix) => {
+    const ids = (await get(env, indexKey)) || [];
+    const rows = await Promise.all(ids.map(async (id) => [id, await get(env, prefix + id)]));
+    return Object.fromEntries(rows.filter(([, v]) => v));
+  };
+  const [clients, projects, payreqs, bookings, reviews, briefs, payasks] = await Promise.all([
+    byIndex("clients:index", "client:"),
+    (async () => {
+      /* Projects have no index of their own: they hang off their client. */
+      const ids = (await get(env, "clients:index")) || [];
+      const cs = await Promise.all(ids.map((id) => get(env, "client:" + id)));
+      const pids = [...new Set(cs.filter(Boolean).flatMap((c) => c.projectIds || []))];
+      const rows = await Promise.all(pids.map(async (id) => [id, await get(env, "project:" + id)]));
+      return Object.fromEntries(rows.filter(([, v]) => v));
+    })(),
+    byIndex("payreqs:index", "payreq:"),
+    byIndex("bookings:index", "booking:"),
+    byIndex("reviews:index", "review:"),
+    byIndex("briefs:index", "brief:"),
+    byIndex("payasks:index", "payask:"),
+  ]);
+  const assist = await byIndexFn(env, "assist:index", "assist:");
+  /* The three real settings keys. There is no single "settings:all" - an
+     earlier draft of this backed up a key by that name, which does not exist,
+     so the backup would have been missing the bank accounts and the booking
+     configuration entirely while reporting success. */
+  const [banks, book, pay] = await Promise.all([
+    get(env, "settings:banks"), get(env, "settings:book"), get(env, "settings:pay"),
+  ]);
+  /* Deliberately NOT included: google:oauth (a live refresh token) and
+     push:vapid (the push signing key). A backup that travels by email must not
+     carry working credentials - an old inbox would then be a way in. Losing
+     them costs one reconnect of the calendar and one re-subscribe of the
+     phone; neither is client data, and neither is worth putting a key in a
+     mailbox for. */
+  const snap = {
+    version: 1, at: now(), site: "vixassist.com",
+    clients, projects, payreqs, bookings, reviews, briefs, payasks, assist,
+    settings: { banks: banks || null, book: book || null, pay: pay || null },
+    excluded: ["google:oauth", "push:vapid", "push:subs", "sessions", "rate limits", "caches"],
+    indexes: {
+      clients: (await get(env, "clients:index")) || [],
+      payreqs: (await get(env, "payreqs:index")) || [],
+      bookings: (await get(env, "bookings:index")) || [],
+      reviews: (await get(env, "reviews:index")) || [],
+      briefs: (await get(env, "briefs:index")) || [],
+      payasks: (await get(env, "payasks:index")) || [],
+      assist: (await get(env, "assist:index")) || [],
+    },
+  };
+  snap.counts = {
+    clients: Object.keys(clients).length, projects: Object.keys(projects).length,
+    payreqs: Object.keys(payreqs).length, bookings: Object.keys(bookings).length,
+    reviews: Object.keys(reviews).length, briefs: Object.keys(briefs).length,
+    payasks: Object.keys(payasks).length, assist: Object.keys(assist).length,
+  };
+  return snap;
+}
+
+/* Where a copy goes, in order of preference.
+ *
+ *   1. R2, if a bucket is bound as BACKUPS. Proper object storage, keeps every
+ *      day, costs almost nothing, and is the right answer.
+ *   2. Email, through Resend, as a JSON attachment. Free, genuinely off this
+ *      platform, and works today with no new binding. It does put client
+ *      details in an inbox, which is a real trade - but a backup that never
+ *      leaves the thing it is backing up is not a backup.
+ *
+ * A copy written back into KV would be the one option that is no use at all,
+ * so it is not offered.
+ */
+async function runBackup(env, { force } = {}) {
+  const last = await get(env, "backup:last");
+  if (!force && last && Date.now() - Date.parse(last.at) < BACKUP_EVERY_H * 3600e3) return { skipped: true, last };
+
+  const snap = await snapshot(env);
+  const body = JSON.stringify(snap);
+  const name = "vix-backup-" + snap.at.slice(0, 19).replace(/[:T]/g, "-") + ".json";
+  const size = new TextEncoder().encode(body).length;
+  let where = null, error = null;
+
+  if (env.BACKUPS && typeof env.BACKUPS.put === "function") {
+    try { await env.BACKUPS.put(name, body, { httpMetadata: { contentType: "application/json" } }); where = "R2"; }
+    catch (e) { error = "R2: " + (e && e.message); }
+  }
+  if (!where && env.RESEND_API_KEY) {
+    /* 24MB is below Resend's limit with room to spare. If the data ever grows
+       past it, say so loudly rather than send a truncated backup, which is the
+       worst possible outcome: a file that looks like a backup and is not. */
+    if (size > 24 * 1024 * 1024) error = "too large to email (" + Math.round(size / 1e6) + "MB). Bind an R2 bucket as BACKUPS.";
+    else {
+      try {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+          body: JSON.stringify({
+            from: env.EMAIL_FROM || "Vix Assist Website <onboarding@resend.dev>",
+            to: [env.NOTIFY_EMAIL || NOTIFY_EMAIL],
+            subject: "Vix Assist backup " + snap.at.slice(0, 10) + " · " + snap.counts.clients + " clients",
+            text: "Automatic backup of the Vix Assist portal database.\n\n"
+              + Object.entries(snap.counts).map(([k, v]) => "  " + k + ": " + v).join("\n")
+              + "\n\nKeep this email. To restore, send the attached file to the restore endpoint in the control room.\n"
+              + "File: " + name + " (" + Math.round(size / 1024) + " KB)",
+            attachments: [{ filename: name, content: btoa(unescape(encodeURIComponent(body))) }],
+          }),
+        });
+        if (r.ok) where = "email"; else error = "Resend " + r.status + ": " + (await r.text()).slice(0, 160);
+      } catch (e) { error = "Email service unreachable"; }
+    }
+  }
+  if (!where && !error) error = "nowhere to put it: no R2 bucket bound as BACKUPS and no RESEND_API_KEY";
+
+  const rec = { at: snap.at, where, error, size, counts: snap.counts, name };
+  /* The RECORD is kept in KV even when the backup failed. It is not the
+     backup; it is the evidence of whether one happened, which is what makes
+     a silent failure visible. */
+  await put(env, "backup:last", rec);
+  if (error) {
+    await pushAdmin(env, { title: "⚠️ Backup failed", body: String(error).slice(0, 200) }).catch(() => {});
+  }
+  return rec;
+}
+
+/* Is the backup actually happening? Asked by the control room on every load,
+   and by the automatic run, so a backup that quietly stopped surfaces as a
+   phone alert rather than as a discovery on the worst day. */
+async function backupStatus(env) {
+  const last = await get(env, "backup:last");
+  const ageH = last ? (Date.now() - Date.parse(last.at)) / 3600e3 : null;
+  const stale = !last || ageH > BACKUP_STALE_H || !!last.error;
+  return {
+    last: last || null,
+    ageHours: ageH == null ? null : Math.round(ageH * 10) / 10,
+    stale,
+    staleAfterHours: BACKUP_STALE_H,
+    destination: env.BACKUPS ? "R2 bucket" : (env.RESEND_API_KEY ? "email" : "nowhere - not configured"),
+  };
+}
+/* Fires on ordinary traffic, like the invite sweep, so no external scheduler
+   has to exist and keep working. Throttled by backup:last, not by a separate
+   lock, so the throttle and the record cannot disagree. */
+async function maybeBackup(env) {
+  const st = await backupStatus(env);
+  const r = await runBackup(env);
+  /* Only shout when it crosses from fine to not-fine. A daily "still broken"
+     alert is one you learn to swipe away. */
+  if (st.stale && !st.last) await pushAdmin(env, { title: "⚠️ No backup has ever run", body: "Open the control room to set it up." }).catch(() => {});
+  return r;
+}
+
+/* Restore.
+ *
+ * A backup you cannot restore is a file, not a backup, so this exists - but it
+ * is the most dangerous endpoint in the system, because getting it wrong
+ * overwrites live client data with old client data. Three guards:
+ *
+ *   1. It is admin-only, like everything under admin/.
+ *   2. It does NOTHING unless the body carries confirm: "RESTORE". A typo, a
+ *      curious click or a replayed request changes nothing.
+ *   3. Without apply: true it is a DRY RUN. It reads the file, counts what it
+ *      would write, and reports what is already there - so the answer to "is
+ *      this the right file" comes before anything is touched, not after.
+ *
+ * It only ever adds or overwrites the records in the file. It never deletes:
+ * a restore that removed anything not in the backup would turn a partial
+ * backup into data loss, which is precisely the situation you are restoring
+ * from.
+ */
+async function adminRestore(env, req) {
+  const b = await req.json().catch(() => null);
+  if (!b || !b.data) return fail(400, "Send the backup file's contents as { data: ... }.");
+  const snap = b.data;
+  if (!snap || snap.version !== 1 || !snap.counts) return fail(400, "That does not look like a Vix Assist backup file.");
+  const apply = b.apply === true && b.confirm === "RESTORE";
+
+  const groups = [
+    ["clients", "client:", "clients:index"],
+    ["projects", "project:", null],
+    ["payreqs", "payreq:", "payreqs:index"],
+    ["bookings", "booking:", "bookings:index"],
+    ["reviews", "review:", "reviews:index"],
+    ["briefs", "brief:", "briefs:index"],
+    ["payasks", "payask:", "payasks:index"],
+    ["assist", "assist:", "assist:index"],
+  ];
+  const plan = {};
+  for (const [name, prefix] of groups) {
+    const rows = snap[name] || {};
+    let add = 0, overwrite = 0;
+    for (const id of Object.keys(rows)) {
+      if (await get(env, prefix + id)) overwrite++; else add++;
+    }
+    plan[name] = { inFile: Object.keys(rows).length, wouldAdd: add, wouldOverwrite: overwrite };
+  }
+  if (!apply) {
+    return json({ dryRun: true, takenAt: snap.at, plan,
+      note: "Nothing has been changed. To go ahead, send the same file again with confirm: \"RESTORE\" and apply: true." });
+  }
+
+  let written = 0;
+  for (const [name, prefix, indexKey] of groups) {
+    const rows = snap[name] || {};
+    for (const [id, val] of Object.entries(rows)) { await put(env, prefix + id, val); written++; }
+    if (indexKey && snap.indexes && Array.isArray(snap.indexes[name === "clients" ? "clients" : name])) {
+      /* Merge indexes rather than replace them, for the same reason nothing is
+         deleted: anything created since the backup must survive the restore. */
+      const existing = (await get(env, indexKey)) || [];
+      const merged = [...new Set([...existing, ...snap.indexes[name]])];
+      await put(env, indexKey, merged);
+    }
+  }
+  /* The email lookup is rebuilt from the clients themselves: it is an index,
+     not data, and a stale one would stop somebody logging in. */
+  for (const c of Object.values(snap.clients || {})) {
+    if (c && c.email && c.id) await env.PORTAL.put("email:" + String(c.email).toLowerCase(), c.id);
+  }
+  if (snap.settings) {
+    if (snap.settings.banks) await put(env, "settings:banks", snap.settings.banks);
+    if (snap.settings.book) await put(env, "settings:book", snap.settings.book);
+    if (snap.settings.pay) await put(env, "settings:pay", snap.settings.pay);
+  }
+  await sendEmail(env, { subject: "⚠️ Portal data was restored from a backup",
+    text: "A restore was applied from the backup taken " + snap.at + ".\n\n" + written + " record(s) written.\n\nIf this was not you, change ADMIN_PASSWORD in Cloudflare now." });
+  return json({ ok: true, restored: written, takenAt: snap.at, plan });
+}
+
 async function brief(env, req, h) {
   const reply = (d, st) => json(d, st || 200, h);
   const b = await req.json().catch(() => null);
@@ -643,6 +1427,264 @@ async function paystack(env, path, init) {
   if (!r.ok || d.status === false) throw new Error(d.message || "Paystack error " + r.status);
   return d.data;
 }
+/* ---------------- Flutterwave payments ----------------
+
+   Their hosted checkout lives on v3. A v4 exists and is the default in their
+   own reference's version picker, but it has no hosted-checkout endpoint at
+   all, so v3 is not a legacy choice here - it is the only one. There is no
+   deprecation notice on it either. If that changes, the thing to re-check is
+   whether v4 has grown a payment-link endpoint.
+
+   TWO THINGS ABOUT THIS PROVIDER THAT DECIDE HOW THE CODE IS WRITTEN.
+
+   1. THE WEBHOOK IS NOT SIGNED. Bachs signed with HMAC-SHA256 over the body
+      plus a timestamp, so a webhook proved its own contents and could not be
+      replayed. Flutterwave sends a STATIC shared secret in a `verif-hash`
+      header. It is identical on every request and it does not cover the body
+      at all. So it is a password, not a signature: anyone who ever learns it
+      can post us "this invoice is paid" for any invoice, with any amount, as
+      often as they like, and the header will check out every time.
+
+      Therefore the webhook body is NEVER trusted here. It is treated purely
+      as a nudge that says "go and look at transaction N", and the real answer
+      always comes from a fresh verify call against their API using our own
+      key. That makes the weak header almost harmless: the worst a forged
+      webhook achieves is making us ask Flutterwave about a transaction that
+      Flutterwave will then tell us is not paid.
+
+      It also means the hash is compared in constant time, like a password,
+      because it is one.
+
+   2. THE STATUS TRAP. The verify response carries TWO fields called status.
+      The top-level one is "success" and means THE API CALL WORKED. The one
+      inside data is "successful" and means THE PAYMENT WORKED. One letter
+      apart, one level apart. Read the top-level one and every failed,
+      abandoned and cancelled payment reads as paid: the client gets a
+      receipt, the project starts, and the money never arrives. It is the
+      single most expensive mistake available in this file, it is silent, and
+      a test exists for it alone.
+
+   Their own docs say to check four things on verify, and all four are checked
+   below: data.status, tx_ref, currency, and amount >= what was invoiced.
+*/
+
+const FLW_BASE = "https://api.flutterwave.com/v3";
+/* Every reference this server issues starts "vix_". When one Flutterwave
+   business serves more than one website they share a single webhook URL, so
+   this is what lets each site ignore the other's events instead of trying to
+   fulfil an invoice it has never heard of. */
+const FLW_REF_PREFIX = "vix_";
+
+const flwReady = (env) => !!(env.FLW_SECRET_KEY && String(env.FLW_SECRET_KEY).trim());
+
+async function flw(env, path, init) {
+  const r = await fetch(FLW_BASE + path, {
+    ...init,
+    headers: { Authorization: "Bearer " + String(env.FLW_SECRET_KEY).trim(), "Content-Type": "application/json", Accept: "application/json", ...((init && init.headers) || {}) },
+  });
+  const text = await r.text();
+  let d = null; try { d = text ? JSON.parse(text) : null; } catch { d = null; }
+  if (!r.ok || !d) throw new Error(flwWhy(r.status, d, text));
+  return d;
+}
+
+function flwWhy(status, d, text) {
+  if (status === 401 || status === 403) return "The payment account is not set up correctly. We've been told and will sort it out.";
+  if (status === 429) return "The payment service is busy. Please try again in a moment.";
+  const m = d && typeof d.message === "string" ? d.message : "";
+  /* Their message is usually safe to show (e.g. "Currency not supported"),
+     but never the raw body, and never when it is empty - their documented 400
+     example is literally {}. */
+  return m && m.length < 140 ? m : "We couldn't open the payment page. Please try again in a moment." + (text ? "" : "");
+}
+
+/* Normalises a verified Flutterwave transaction into the shape fulfil()
+   already checks, so the amount comparison, the double-fulfilment lock and
+   the receipt all work unchanged for every provider. Their amount is in MAIN
+   units (7500 means 7,500 naira), and fulfil() works in minor units, so the
+   conversion happens here, once, exactly as it does for Bachs. */
+function flwTx(d) {
+  const t = (d && d.data) || {};
+  /* data.status, NOT d.status. See the status trap above. */
+  const paid = String(t.status || "").toLowerCase() === "successful";
+  /* Number(null) is 0, not NaN, and Number("") is 0 too - so a missing amount
+     would arrive as a perfectly valid-looking zero and compare equal to a
+     free invoice. An absent amount has to be unusable, not cheap. */
+  const amt = t.amount === 0 || (t.amount && isFinite(Number(t.amount))) ? Number(t.amount) : NaN;
+  return {
+    status: paid ? "success" : "failed",
+    amount: isFinite(amt) ? Math.round(amt * 100) : -1,
+    currency: String(t.currency || "").toUpperCase(),
+    channel: String(t.payment_type || "").replace(/_/g, " "),
+    ref: String(t.tx_ref || ""),
+    id: String(t.id || ""),
+    /* charged_amount is what actually settled; amount is what was asked for.
+       Kept for the alert so a part-payment is visible rather than inferred. */
+    charged: Number(t.charged_amount),
+  };
+}
+
+/* The only place a Flutterwave payment is ever believed. Takes their
+   transaction id, asks their API with our key, and refuses anything that does
+   not match the invoice on all four counts their docs name. */
+async function flwLookup(env, transactionId, expect) {
+  /* Their transaction id is an integer (data.id). Anything else is refused
+     rather than scrubbed into something that looks like one: stripping
+     "../../admin" down to "admin" and then asking for it is harmless, but
+     "harmless" is a property of today's URL layout, not of the input. Fail
+     closed on anything that is not a transaction id. */
+  const id = /^[0-9]{1,20}$/.test(String(transactionId || "").trim()) ? String(transactionId).trim() : "";
+  if (!id) return { ok: false, why: "No transaction id." };
+  let d;
+  try { d = await flw(env, "/transactions/" + encodeURIComponent(id) + "/verify"); }
+  catch (e) { return { ok: false, why: e.message }; }
+  const tx = flwTx(d);
+  if (tx.status !== "success") return { ok: false, why: "Payment was not completed.", tx };
+  if (expect) {
+    if (expect.reference && tx.ref !== expect.reference) return { ok: false, why: "That payment belongs to a different invoice.", tx };
+    if (expect.currency && tx.currency !== String(expect.currency).toUpperCase()) return { ok: false, why: "Payment currency did not match the invoice. We've been notified.", tx };
+    /* Their docs say to accept amount GREATER THAN OR EQUAL to the expected
+       one - an overpayment is still a payment, and refusing it would leave a
+       client out of pocket with no project. fulfil() does its own exact
+       comparison afterwards, so an overpayment is surfaced there rather than
+       silently absorbed here. */
+    if (isFinite(expect.minor) && tx.amount < expect.minor) return { ok: false, why: "Payment amount did not match the invoice. We've been notified.", tx };
+  }
+  return { ok: true, tx };
+}
+
+/* Their "signature" is a static shared secret, so this is a password check,
+   not a signature check - hence safeEqual rather than a string compare, and
+   hence the fact that passing it proves nothing about the body. */
+function flwHashOk(env, req) {
+  const want = String(env.FLW_WEBHOOK_HASH || "").trim();
+  if (!want) return false;
+  const got = req.headers.get("verif-hash") || req.headers.get("Verif-Hash") || "";
+  return safeEqual(got, want);
+}
+
+async function flwWebhook(env, req, origin) {
+  if (!flwHashOk(env, req)) return fail(401, "Bad signature.");
+  const raw = await req.text();
+  let ev = null; try { ev = JSON.parse(raw); } catch { return fail(400, "Bad JSON."); }
+  const data = (ev && ev.data) || {};
+  const ref = String(data.tx_ref || "");
+
+  /* Not ours. One Flutterwave business has a single webhook URL, so when the
+     same business also serves another website its events arrive here too.
+     Answering 200 is deliberate: a non-200 makes Flutterwave retry three
+     times over an hour and then mark the endpoint unhealthy, for an event
+     that was never ours to handle. */
+  if (ref && !ref.startsWith(FLW_REF_PREFIX)) return json({ ok: true, ignored: "not-ours" });
+
+  /* A cancelled subscription is the one event worth acting on without a
+     transaction to verify: Flutterwave gives up after three consecutive
+     failed renewals, and if we do nothing the client keeps full access
+     forever on a card that stopped working. */
+  if (ev.event === "subscription.cancelled") {
+    await sendEmail(env, { subject: "⚠️ Subscription cancelled by the payment service", text: "Flutterwave cancelled a subscription, which normally means three renewals failed in a row.\n\n" + raw.slice(0, 900) + "\n\nCheck whether this client should still have access: " + origin + "/portal/admin/" });
+    return json({ ok: true, noted: "subscription.cancelled" });
+  }
+
+  if (!ref || !String(data.id || "")) return json({ ok: true, ignored: "no-transaction" });
+
+  /* THE BODY IS NOT EVIDENCE. Everything above this line came from an
+     unsigned request. The amount, the status and the reference are all
+     re-read from Flutterwave's own API before a penny is credited. */
+  const stored = await env.PORTAL.get("payref:" + ref);
+  if (!stored) return json({ ok: true, ignored: "unknown-reference" });
+  let pr = null; try { pr = JSON.parse(stored); } catch { pr = { id: stored, i: 0 }; }
+  const q = pr && (await get(env, "payreq:" + pr.id));
+  if (!q) return json({ ok: true, ignored: "unknown-invoice" });
+  const pl = planOf(q), item = pl.items[pr.i || 0];
+  if (!item) return json({ ok: true, ignored: "unknown-instalment" });
+
+  const look = await flwLookup(env, data.id, { reference: ref, currency: q.currency, minor: Math.round(item.amount * 100) });
+  if (!look.ok) {
+    /* A webhook that says paid where the API says otherwise is either a
+       genuine failed payment or somebody with our hash. Either way Promise
+       hears about it and nothing is credited. */
+    await sendEmail(env, { subject: "⚠️ Payment webhook did not verify", text: "A payment webhook arrived but Flutterwave's own records did not confirm it, so NOTHING was credited.\n\nReference: " + ref + "\nTransaction: " + String(data.id) + "\nWhy: " + look.why + "\n\nIf this repeats, the webhook hash may have leaked - change it in the Flutterwave dashboard and in Cloudflare.\n\n" + origin + "/portal/admin/" });
+    return json({ ok: true, verified: false });
+  }
+  await fulfil(env, ref, look.tx, origin);
+  return json({ ok: true, verified: true });
+}
+
+/* ---------------- Bachs payments ---------------- */
+/* Secrets (Cloudflare):
+ *   BACHS_API_KEY         sk_sandbox_... or sk_live_... The prefix picks the host,
+ *                         so there is no separate "am I in test mode" switch to
+ *                         get out of step with the key.
+ *   BACHS_WEBHOOK_SECRET  the PER-ENDPOINT signing secret from the Developer
+ *                         Portal. This is NOT the API key. Paystack signs with
+ *                         the API key and that habit is the trap here: signing
+ *                         with the API key would reject every real webhook and
+ *                         the failure looks exactly like "Bachs isn't sending".
+ *
+ * Money: Bachs speaks decimal strings in the MAIN unit ("29.00"), where Paystack
+ * speaks integer minor units (2900). Everything inside this file below fulfil()
+ * is written against minor units, so the conversion happens here, at the edge,
+ * once - not scattered through the fulfilment path where one missed spot is a
+ * payment accepted for a hundredth of its value.
+ */
+const BACHS_LIVE = "https://api.bachs.io";
+const BACHS_SANDBOX = "https://sandbox-api.bachs.io";
+const bachsHost = (env) => (/^sk_live_/.test(env.BACHS_API_KEY || "") ? BACHS_LIVE : BACHS_SANDBOX);
+/* Cards are USD and NGN only. There is no GBP, CAD, AUD or EUR card rail, so a
+   UK or Australian client pays a USD invoice and their card converts. GHS and
+   KES exist but only over mobile money, which no client in our four markets
+   has. ZAR is not supported by Bachs at all - it is still offered on the admin
+   page, so it has to be refused here rather than failing inside Bachs with an
+   error the client sees. */
+const BACHS_CURRENCIES = ["USD", "NGN", "GHS", "KES"];
+async function bachs(env, path, init) {
+  if (!env.BACHS_API_KEY) throw new Error("Online payments are not switched on yet.");
+  const h = { authorization: "Bearer " + env.BACHS_API_KEY, "content-type": "application/json" };
+  if (init && init.idempotencyKey) h["Idempotency-Key"] = init.idempotencyKey;
+  const r = await fetch(bachsHost(env) + path, { method: (init && init.method) || "GET", body: init && init.body, headers: h });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d && (d.message || (d.error && d.error.message))) || "Bachs error " + r.status);
+  return d;
+}
+/* Which processor is live. Bachs wins when both are configured, so switching
+   over is one key in Cloudflare and switching back is removing it. Nothing in
+   the fulfilment path, the emails or the admin page knows which one ran. */
+/* Whichever key is set wins, newest first, so switching provider is one
+   environment variable and no code change - and nothing is lost if a
+   provider turns out not to suit the business. */
+function payProvider(env) {
+  if (env.FLW_SECRET_KEY) return "flutterwave";
+  if (env.BACHS_API_KEY) return "bachs";
+  if (env.PAYSTACK_SECRET_KEY) return "paystack";
+  return null;
+}
+const payReady = (env) => !!payProvider(env);
+/* Normalise a Bachs checkout session or collection into the shape fulfil()
+   already expects from Paystack: success/amount-in-minor-units/currency/channel.
+   Returning null rather than a half-filled object matters - fulfil() treats a
+   missing amount as a mismatch and refuses, which is the safe direction. */
+function bachsTx(sess) {
+  if (!sess) return null;
+  const amt = sess.amount != null ? Number(sess.amount) : NaN;
+  if (!isFinite(amt)) return null;
+  /* Two different vocabularies for the same thing, which is the single most
+     likely place for this to go wrong:
+       GET /v1/checkout-sessions  -> status "completed" + payment_status "succeeded"
+       checkout.completed webhook -> status "completed" + payment_status "paid"
+       collection.succeeded       -> status "SUCCEEDED" | "ACCEPTED" | "OVERPAID"
+     The docs warn explicitly not to compare them directly. Accept all three
+     spellings of success and nothing else. An OVERPAID or ACCEPTED collection
+     is deliberately NOT success here: fulfil() checks the amount exactly, and
+     an overpayment should reach a person, not a robot. */
+  const st = String(sess.status || "").toLowerCase();
+  const ps = String(sess.payment_status || "").toLowerCase();
+  const ok = (st === "completed" && (ps === "succeeded" || ps === "paid")) || st === "succeeded";
+  const method = sess.payment_method || (sess.payment_method_details && sess.payment_method_details.type) || "";
+  return { status: ok ? "success" : "failed", amount: Math.round(amt * 100),
+    currency: String(sess.currency || "").toUpperCase(), channel: String(method).toLowerCase().replace(/_/g, " ") };
+}
+
 const payPublic = (q) => ({ id: q.id, ref: "VIX-" + q.id.slice(0, 6).toUpperCase(), usd: q.usd || null, transferAt: q.transfer ? q.transfer.at : null, name: q.name, business: q.business, currency: q.currency, total: q.total, services: q.services.map((s) => ({ type: s.type, title: s.title || defaultTitle(s.type), amount: s.amount })), status: q.status, note: q.note });
 async function adminPayCreate(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -651,7 +1693,12 @@ async function adminPayCreate(env, req, origin) {
   const services = (Array.isArray(b.services) ? b.services : []).filter((s) => STAGES[s.type] && +s.amount > 0)
     .map((s) => ({ type: s.type, title: clean(s.title, 120), amount: Math.round(+s.amount * 100) / 100, eta: clean(s.eta, 40) }));
   if (!services.length) return fail(400, "Add at least one service with an amount.");
-  const currency = ["NGN", "USD", "GHS", "ZAR", "KES"].includes(b.currency) ? b.currency : "NGN";
+  /* USD is the default now, not naira: the markets are the US, UK, Canada and
+     Australia, and cards are only ever charged in USD or NGN. ZAR is gone
+     because Bachs does not support it at all - leaving it on the list meant an
+     invoice that could be created and never paid, which the client discovers
+     at the checkout and we discover never. */
+  const currency = ["USD", "NGN", "GHS", "KES"].includes(b.currency) ? b.currency : "USD";
   const q = { id: rid(12), name: clean(b.name, 80), email, business: clean(b.business, 120), whatsapp: clean(b.whatsapp, 40), currency, services,
     total: services.reduce((n, s) => n + s.amount, 0), note: clean(b.note, 300), status: "pending", createdAt: now() };
   await put(env, "payreq:" + q.id, q);
@@ -661,7 +1708,7 @@ async function adminPayCreate(env, req, origin) {
 async function adminPayList(env) {
   const idx = ((await get(env, "payreqs:index")) || []).slice().reverse();
   const items = (await Promise.all(idx.map((id) => get(env, "payreq:" + id)))).filter(Boolean);
-  return json({ requests: items, ready: !!env.PAYSTACK_SECRET_KEY });
+  return json({ requests: items, ready: payReady(env) });
 }
 async function adminPayCancel(env, req) {
   const b = await req.json().catch(() => ({}));
@@ -688,7 +1735,7 @@ async function payInfo(env, url) {
     }).catch(() => {});
   }
   const projects = (await Promise.all((q.projectIds || []).map((id) => get(env, "project:" + id)))).filter(Boolean);
-  return json({ request: payPublic(q), plan: q.plan || null, billing: await billingFor(env, q, projects), maxDays: PLAN_MAX_DAYS, ready: !!env.PAYSTACK_SECRET_KEY });
+  return json({ request: payPublic(q), plan: q.plan || null, billing: await billingFor(env, q, projects), maxDays: PLAN_MAX_DAYS, ready: payReady(env) });
 }
 /* A client asking to be billed.
  *
@@ -752,6 +1799,62 @@ async function payStart(env, req, origin) {
   await put(env, "payreq:" + q.id, q);
   const pl0 = planOf(q), what = q.services.map((x) => x.title || defaultTitle(x.type)).join(", ") + (pl0.items.length > 1 ? ` (payment ${it.i + 1} of ${pl0.items.length})` : "");
   const reference = "vix_" + q.id + "_" + it.i + "_" + rid(6).replace(/[^A-Za-z0-9]/g, "");
+  if (payProvider(env) === "flutterwave") {
+    try {
+      /* tx_ref is our own reference and must be unique per transaction -
+         there is no idempotency header on this API, so the reference IS the
+         idempotency key, and ours already carries the invoice, the instalment
+         and a random tail. */
+      const d = await flw(env, "/payments", { method: "POST", body: JSON.stringify({
+        tx_ref: reference,
+        amount: it.amount,
+        currency: q.currency,
+        redirect_url: `${origin}/pay/done/`,
+        /* Their guide's own working example uses phonenumber, their API
+           reference says phone_number. Sending both costs nothing and means
+           whichever one they read, the client is not asked to retype it. */
+        customer: { email: q.email, name: q.name || undefined, phonenumber: q.whatsapp || undefined, phone_number: q.whatsapp || undefined },
+        customizations: { title: "Vix Assist", description: what.slice(0, 120) },
+        meta: { payreq: q.id, instalment: String(it.i + 1), business: (q.business || q.name || "").slice(0, 80) },
+      }) });
+      /* Their documented 400 example is an empty object, so a missing link is
+         a real possibility and must never be read as success. */
+      const link = d && d.data && d.data.link;
+      if (!link) return fail(502, "We couldn't open the payment page. Please try again in a moment.");
+      await env.PORTAL.put("payref:" + reference, JSON.stringify({ id: q.id, i: it.i }));
+      return json({ url: link });
+    } catch (e) { return fail(502, e.message); }
+  }
+  if (payProvider(env) === "bachs") {
+    if (!BACHS_CURRENCIES.includes(q.currency))
+      return fail(400, `We can't take ${q.currency} online. Please ask us for a USD invoice.`);
+    try {
+      /* A product-less ("pure") checkout: the price is set by this server on
+         every session, so there is no product record anywhere that could drift
+         out of step with the invoice the client was actually shown.
+         Idempotency-Key is the reference, so a client double-tapping Pay gets
+         the same session back instead of a second one. */
+      const d = await bachs(env, "/v1/checkout-sessions", { method: "POST", idempotencyKey: reference, body: JSON.stringify({
+        pricing: { price_type: "fixed", currency: q.currency, amount: it.amount.toFixed(2) },
+        customer: { email: q.email, name: q.name || undefined },
+        customer_creation: "always",
+        success_url: `${origin}/pay/done/`,
+        cancel_url: `${origin}/pay/?r=${q.id}`,
+        /* Our own reference travels on the session AND comes back on both the
+           GET and every webhook, so nothing downstream has to keep a second
+           table mapping their id to ours. */
+        reference,
+        metadata: { payreq: q.id, instalment: String(it.i + 1), business: (q.business || q.name || "").slice(0, 80), payment_for: what.slice(0, 120) },
+        expires_in_minutes: 1440,
+      }) });
+      if (!d || !d.checkout_url) return fail(502, "We couldn't open the payment page. Please try again in a moment.");
+      await env.PORTAL.put("payref:" + reference, JSON.stringify({ id: q.id, i: it.i }));
+      /* checkout_id is what comes back on the success URL, and it is the only
+         thing we get there, so it has to lead back to our reference. */
+      if (d.checkout_id) await env.PORTAL.put("bachschk:" + d.checkout_id, reference, { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ url: d.checkout_url });
+    } catch (e) { return fail(502, e.message); }
+  }
   try {
     const d = await paystack(env, "/transaction/initialize", { method: "POST", body: JSON.stringify({
       email: q.email, amount: Math.round(it.amount * 100), currency: q.currency, reference,
@@ -783,7 +1886,11 @@ async function fulfil(env, reference, tx, origin) {
   const lockKey = "paylock:" + q.id + ":" + item.i;
   if (await env.PORTAL.get(lockKey)) return { q, item, pending: true };
   await env.PORTAL.put(lockKey, "1", { expirationTtl: 120 });
-  const channel = "Paystack" + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
+  /* One label, derived once. It used to be the literal "Paystack" rebuilt in
+     three places; with a second processor that is three chances for the
+     client's receipt to name a processor that did not take their money. */
+  const brand = { flutterwave: "Flutterwave", bachs: "Bachs" }[payProvider(env)] || "Paystack";
+  const channel = brand + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
   if (q.status === "paid") {
     // A later instalment / balance payment.
     const m = await markItemPaid(env, q, item.i, channel, reference, origin);
@@ -793,26 +1900,83 @@ async function fulfil(env, reference, tx, origin) {
   }
   const amountTxt = fmtMoney(item.amount, q.currency);
   const planTxt = pl.type === "full" ? "" : " (" + planLabel(pl).toLowerCase() + ")";
+  /* A plan purchase buys access, not a build. It must not fall through to
+     createClientWithProjects: the client already exists (they were logged in
+     to buy it) and a project nobody agreed to would appear on their
+     dashboard and in his pipeline. */
+  if (q.source === "plan") {
+    await markItemPaid(env, q, item.i, channel, reference, origin);
+    const ok = await activatePlan(env, q);
+    q.status = "paid"; q.paidAt = now(); q.reference = reference; q.channel = tx.channel || "";
+    await put(env, "payreq:" + q.id, q);
+    const who = await get(env, "client:" + q.clientId);
+    await sendEmail(env, {
+      subject: `\u{1F4B3} Plan payment: ${amountTxt} from ${q.business || q.name}`,
+      replyTo: q.email,
+      text: `${q.name}${q.business ? " (" + q.business + ")" : ""} paid ${amountTxt} via ${brand} for ${q.services[0].title}.\n\n${ok && who ? "Their plan now runs to " + String(who.planEndsAt).slice(0, 10) + "." : "WARNING: the payment went through but the plan did NOT activate. Switch it on by hand and check the logs."}\n\nReference: ${reference}\nEmail: ${q.email}\n\nOpen your admin page: ${origin}/portal/admin/`,
+    });
+    return { q, item, fresh: true, plan: ok };
+  }
   const r = await createClientWithProjects(env, { name: q.name, email: q.email, business: q.business, whatsapp: q.whatsapp, currency: q.currency, services: q.services, payreqId: q.id }, origin,
-    `Payment of ${amountTxt} received via Paystack${planTxt}. Your project has officially started! 🚀`);
+    `Payment of ${amountTxt} received via ${brand}${planTxt}. Your project has officially started! 🚀`);
   await markItemPaid(env, q, item.i, channel, reference, origin);
   q.projectIds = r.projectIds;
   q.status = "paid"; q.paidAt = now(); q.reference = reference; q.clientId = r.client.id; q.invite = r.invite; q.channel = tx.channel || "";
-  await emailPaidClient(env, q, r, origin, "Paystack" + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : ""), reference);
+  await emailPaidClient(env, q, r, origin, channel, reference);
   await put(env, "payreq:" + q.id, q);
   await sendEmail(env, {
     subject: `💰 Payment received: ${amountTxt} from ${q.business || q.name}${planTxt}`,
     replyTo: q.email,
-    text: `${q.name}${q.business ? " (" + q.business + ")" : ""} just paid ${amountTxt} via Paystack${planTxt}.\n\nServices:\n${q.services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + s.amount.toLocaleString("en-GB")).join("\n")}\n\nReference: ${reference}\nEmail: ${q.email}\nWhatsApp: ${q.whatsapp || "not given"}\n\nTheir dashboard and projects were created automatically.${r.invite ? "\nTheir dashboard link (also shown to them after payment): " + r.invite : ""}\n\nOpen your admin page: ${origin}/portal/admin/`,
+    text: `${q.name}${q.business ? " (" + q.business + ")" : ""} just paid ${amountTxt} via ${brand}${planTxt}.\n\nServices:\n${q.services.map((s) => "• " + (s.title || defaultTitle(s.type)) + ": " + s.amount.toLocaleString("en-GB")).join("\n")}\n\nReference: ${reference}\nEmail: ${q.email}\nWhatsApp: ${q.whatsapp || "not given"}\n\nTheir dashboard and projects were created automatically.${r.invite ? "\nTheir dashboard link (also shown to them after payment): " + r.invite : ""}\n\nOpen your admin page: ${origin}/portal/admin/`,
   });
   return { q, item, fresh: true };
 }
+/* Fetch a Bachs session and turn it into both halves of what fulfil needs:
+   our own reference, and a normalised transaction. The session is always
+   re-fetched from the API rather than trusted from the browser or the webhook
+   body, because the amount it carries is what decides whether a payment is
+   accepted. */
+async function bachsLookup(env, checkoutId) {
+  const sess = await bachs(env, "/v1/checkout-sessions/" + encodeURIComponent(checkoutId));
+  let reference = clean(sess && sess.reference, 100);
+  /* A session created before `reference` round-tripped, or one where it came
+     back empty, still has to be resolvable - otherwise a real payment lands
+     with nowhere to go. */
+  if (!reference) reference = clean(await env.PORTAL.get("bachschk:" + checkoutId), 100);
+  return { reference, tx: bachsTx(sess) };
+}
 async function payVerify(env, url) {
-  const reference = clean(url.searchParams.get("reference"), 100);
-  if (!reference) return fail(400, "Missing payment reference.");
-  let tx;
-  try { tx = await paystack(env, "/transaction/verify/" + encodeURIComponent(reference)); }
-  catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+  let reference, tx;
+  if (payProvider(env) === "flutterwave") {
+    /* Their redirect carries status, tx_ref and transaction_id. tx_ref is our
+       own reference, so unlike Bachs there is nothing to look up - but the
+       status in the URL is NOT believed, because it is a query parameter on a
+       page the customer's own browser was sent to and anyone can retype it.
+       Only the verify call decides. */
+    reference = clean(url.searchParams.get("tx_ref"), 100);
+    const txId = clean(url.searchParams.get("transaction_id"), 40);
+    if (!reference) return fail(400, "Missing payment reference.");
+    if (!txId) return fail(400, "Payment was not completed.");
+    const stored = await env.PORTAL.get("payref:" + reference);
+    let pr = null; try { pr = JSON.parse(stored || "null"); } catch { pr = stored ? { id: stored, i: 0 } : null; }
+    const q0 = pr && (await get(env, "payreq:" + pr.id));
+    const item0 = q0 && planOf(q0).items[pr.i || 0];
+    const look = await flwLookup(env, txId, item0 ? { reference, currency: q0.currency, minor: Math.round(item0.amount * 100) } : { reference });
+    if (!look.ok) return fail(400, look.why === "Payment was not completed." ? look.why : "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email.");
+    tx = look.tx;
+  } else if (payProvider(env) === "bachs") {
+    /* Bachs hands the success URL `?checkout_id=`, not our reference. */
+    const checkoutId = clean(url.searchParams.get("checkout_id"), 100);
+    if (!checkoutId) return fail(400, "Missing payment reference.");
+    try { ({ reference, tx } = await bachsLookup(env, checkoutId)); }
+    catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+    if (!reference) return fail(400, "Payment not recognised.");
+  } else {
+    reference = clean(url.searchParams.get("reference"), 100);
+    if (!reference) return fail(400, "Missing payment reference.");
+    try { tx = await paystack(env, "/transaction/verify/" + encodeURIComponent(reference)); }
+    catch (e) { return fail(502, "We couldn't confirm your payment yet. If you were charged, don't worry: we'll confirm it shortly by email."); }
+  }
   const r = await fulfil(env, reference, tx, url.origin);
   if (r.error) return fail(400, r.error);
   const c = r.q.clientId && (await get(env, "client:" + r.q.clientId));
@@ -836,13 +2000,76 @@ async function payWebhook(env, req, origin) {
 }
 
 
+/* Bachs webhook.
+ *
+ * Signed with the PER-ENDPOINT secret from the Developer Portal, not the API
+ * key. Paystack signs with its API key, so reaching for BACHS_API_KEY here is
+ * the natural mistake, and it fails in the worst way: every genuine webhook is
+ * rejected as a forgery and the symptom looks like "Bachs never called us".
+ *
+ * Signed payload is `{timestamp}.{raw body}`, HMAC-SHA256, hex. The V2 header
+ * can carry SEVERAL v1 values while a secret is being rotated, so every one is
+ * tried - checking only the first would break payments for the 24 hours a
+ * rotation overlaps.
+ */
+async function bachsSigOk(env, raw, req) {
+  const secret = env.BACHS_WEBHOOK_SECRET;
+  if (!secret) return false;
+  const v2 = String(req.headers.get("x-bachs-signature-v2") || "");
+  let ts = "", sigs = [];
+  if (v2) {
+    for (const part of v2.split(",")) {
+      const [k, v] = part.split("=");
+      if (!k || v == null) continue;
+      if (k.trim() === "t") ts = v.trim();
+      if (k.trim() === "v1") sigs.push(v.trim());
+    }
+  } else {
+    ts = String(req.headers.get("x-bachs-timestamp") || "");
+    const one = String(req.headers.get("x-bachs-signature") || "");
+    if (one) sigs.push(one);
+  }
+  if (!ts || !sigs.length) return false;
+  /* Replay window. Without it a captured webhook stays valid for ever, and a
+     replayed "you were paid" is a free project. */
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(ts));
+  if (!isFinite(age) || age > 300) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ts + "." + raw));
+  const mine = Array.from(new Uint8Array(mac)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  return sigs.some((sg) => safeEqual(mine, sg.toLowerCase()));
+}
+async function bachsWebhook(env, req, origin) {
+  const raw = await req.text();
+  if (!env.BACHS_API_KEY) return new Response("not configured", { status: 503 });
+  if (!(await bachsSigOk(env, raw, req))) return new Response("bad signature", { status: 401 });
+  let ev; try { ev = JSON.parse(raw); } catch { return new Response("bad body", { status: 400 }); }
+  const d = (ev && ev.data) || {};
+  if (ev.type !== "checkout.completed" && ev.type !== "collection.succeeded") return new Response("ok");
+  try {
+    let reference = clean(d.reference, 100), tx = null;
+    if (d.checkout_id) {
+      /* Re-read from the API before acting, exactly as the Paystack path does.
+         The event body is a claim; the session is the record. */
+      const look = await bachsLookup(env, String(d.checkout_id));
+      reference = look.reference || reference; tx = look.tx;
+    } else {
+      /* A virtual-account deposit has no checkout to re-read. Trust the signed
+         body, which is the only thing there is. */
+      tx = bachsTx(d);
+    }
+    if (reference && tx) await fulfil(env, reference, tx, origin);
+  } catch (e) {}
+  return new Response("ok");
+}
+
 /* ---------------- Fixed-price packages: pay directly ---------------- */
 // Prices in USD (same as pricing.html). The founding-client discount is applied here, and the
 // naira amount is worked out on the server, so a visitor can never change the price they pay.
 const PACKAGES = {
-  quickstart: { name: "Quick start", usd: 499, type: "ghl", eta: "about 7 days", features: ["Sub-account setup & branding", "1 pipeline + custom fields", "1 funnel or landing page", "5 core automations", "Calendar & phone setup", "Recorded training"] },
-  growth: { name: "Growth system", usd: 689, type: "ghl", eta: "2–3 weeks", features: ["Everything in Quick Start", "Full customer journey mapping", "Up to 3 funnels / website", "20+ automations & nurture", "Conversation AI bot", "Reputation management", "Reporting dashboard", "30 days post-launch support"] },
-  agency: { name: "Agency and SaaS", usd: 876, type: "ghl", eta: "3–5 weeks", features: ["Agency account architecture", "SaaS mode & Stripe rebilling", "A ready-made build for your niche", "Client onboarding automation", "Custom domain & mobile app branding", "API & integration work", "60 days priority support"] },
+  quickstart: { name: "Quick start", usd: 499, type: "system", eta: "about 7 days", features: ["Sub-account setup & branding", "1 pipeline + custom fields", "1 funnel or landing page", "5 core automations", "Calendar & phone setup", "Recorded training"] },
+  growth: { name: "Growth system", usd: 689, type: "system", eta: "2–3 weeks", features: ["Everything in Quick Start", "Full customer journey mapping", "Up to 3 funnels / website", "20+ automations & nurture", "Conversation AI bot", "Reputation management", "Reporting dashboard", "30 days post-launch support"] },
+  agency: { name: "Agency and SaaS", usd: 876, type: "system", eta: "3–5 weeks", features: ["Agency account architecture", "SaaS mode & Stripe rebilling", "A ready-made build for your niche", "Client onboarding automation", "Custom domain & mobile app branding", "API & integration work", "60 days priority support"] },
 };
 const PACKAGE_DISCOUNT = 20; // % founding-client discount (keep in sync with pricing.js)
 async function usdToNgn(env) {
@@ -877,7 +2104,7 @@ async function packagePrice(env, key) {
 }
 async function payPackage(env, url) {
   const pr = await packagePrice(env, clean(url.searchParams.get("p"), 30));
-  return pr ? json({ package: pr, ready: !!env.PAYSTACK_SECRET_KEY }) : fail(404, "That package was not found.");
+  return pr ? json({ package: pr, ready: payReady(env) }) : fail(404, "That package was not found.");
 }
 async function payPackageStart(env, req, origin) {
   const b = await req.json().catch(() => ({}));
@@ -1231,20 +2458,20 @@ async function adminTestClientEmail(env, req, origin) {
 const BOOK_DEFAULT = { tz: "Europe/London", days: [1, 2, 3, 4, 5, 6], start: "09:00", end: "19:00", length: 30, notice: 6, ahead: 21, meetLink: "", zoomLink: "" };
 const OWNER_WA = "+447723149573";
 const BOOK_SERVICES = {
-  marketing: { type: "ghl", title: "Getting more customers" },
+  marketing: { type: "system", title: "Getting more customers" },
   /* The public form now posts system-va / system-build. The old ghl-* keys
      stay accepted and must not be removed: briefs, projects and reviews
      already in the database were written with them, and dropping them here
      would orphan live client records rather than rename them. */
-  "system-va": { type: "ghl", title: "A virtual assistant" },
-  "system-build": { type: "ghl", title: "Customer system setup" },
-  "ghl-va": { type: "ghl", title: "A virtual assistant" },
-  "ghl-build": { type: "ghl", title: "Customer system setup" },
-  "real-estate": { type: "ghl", title: "Customer system for real estate" },
+  "system-va": { type: "system", title: "A virtual assistant" },
+  "system-build": { type: "system", title: "Customer system setup" },
+  "ghl-va": { type: "system", title: "A virtual assistant" },
+  "ghl-build": { type: "system", title: "Customer system setup" },
+  "real-estate": { type: "system", title: "Customer system for real estate" },
   website: { type: "website", title: "Website design" },
   tiktok: { type: "tiktok", title: "TikTok marketing" },
   va: { type: "other", title: "Virtual assistance" },
-  unsure: { type: "ghl", title: "Strategy call" },
+  unsure: { type: "system", title: "Strategy call" },
 };
 const INVITE_AFTER_MIN = 30; // dashboard link goes out this long after the call ends
 const LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/";
@@ -1513,7 +2740,7 @@ ABOUT VIX ASSIST
 - What we build, in five groups. THE FRONT DOOR: one inbox for calls, texts, WhatsApp, Instagram, Facebook, web chat and forms; missed call text back in seconds; after-hours AI answering; two-way texting. BOOKING: online booking page and widget; reminders for the customer and for the team; team calendars and routing; no-show rebooking and waitlist fill; deposits and payment links. THEIR OWN ACCOUNT: a self-service portal to see past jobs, invoices and rebook; loyalty points that earn a free service; memberships and plans; gift cards and vouchers; a referral programme. STAYING IN TOUCH: newsletters; campaigns and segments; service and renewal reminders; birthdays and anniversaries; win-back campaigns; review requests with a private feedback question first. UNDER THE BONNET: one customer record with the whole history; reporting on reply time, repeat rate and customers brought back; texting compliance; automations; and a specialist who keeps it running. Also: what each customer buys, how often and when they go quiet, which decides who gets which newsletter and which offer; coupons, bonuses and free extras set to the business's own rules and measured on what they bring back; and telling customers the things the business does that they never find out about (the guarantee, the extra service, the quiet advantage). Also CRM choice and migration (for example from Follow Up Boss); A2P 10DLC registration for US texting and consent-based setups for the UK; ongoing support; conversion-focused websites (30 templates at design.vixassist.com).
 
 PRICES (USD)
-- Monthly plans (setup plus ongoing management, no long contract, cancel any month): Front Desk $300/month, Customer Bridge $500/month (most chosen), Company-wide $670/month. Every plan starts with a free revenue audit.
+- Monthly plans (setup plus ongoing management, no long contract, cancel any month): Front Desk $300/month, Customer Bridge $500/month (most chosen), Company-wide $670/month. Every plan starts with a free look at where the business is losing customers.
 - One-off fixed-price builds: Quick start $499, Growth system $689, Agency and SaaS $876. A 20% founding-client discount is currently applied on the pricing page (Quick start $399, Growth system $551, Agency and SaaS $701).
 - Websites are quoted individually. The software subscription itself is paid by the client directly to the provider, so the account is in their name and they own it. Phone numbers, SMS, domains and ad spend are separate third-party costs.
 - Free website design offer until 4 December 2026: homepage and up to 3 pages designed free in 5 to 7 business days, no card, one round of changes; building and launching is a separate optional quote. Details: vixassist.com/free-design
@@ -1529,11 +2756,11 @@ WHY BUSINESSES CHOOSE VIX ASSIST (use the reasons that fit the person; never exa
 - Fixed price agreed before any work starts; extras are only added with the client's approval.
 - The client owns everything: the account is in their own name, with their data, numbers and campaigns. No lock-in; monthly plans can be cancelled any month and everything built stays.
 - Tested and documented: every automation is tested end to end with test leads before launch, and handed over with recorded video walkthroughs and written notes.
-- Direct access to the person building the system, by WhatsApp, email or video call, plus a private client dashboard showing progress, deliveries, messages and payments.
+- Direct access to the people building the system, by WhatsApp, email or video call, plus a private client dashboard showing progress, deliveries, messages and payments.
 - Built and then improved every month on monthly plans, not set up once and left.
 - Compliance handled: A2P 10DLC registration, opt-outs and quiet hours for US texting; consent-based messaging for the UK.
-- Low risk to start: free strategy call and free revenue audit with a written plan, no obligation; flexible payment options; 14 days of free fixes after launch.
-- Honest about being a young, hands-on business: if asked about track record, say that reviews on vixassist.com/reviews come only from real clients, and offer the free audit so they can judge the work themselves. Never claim numbers of clients, years in business or results.
+- Low risk to start: free strategy call and a free look at where customers are being lost, with a written plan, no obligation; flexible payment options; 14 days of free fixes after launch.
+- Authority without a history that is not true. Never claim a number of clients, years in business, a founding year or past results: a buyer who checks and finds it invented is lost twice over. If asked about track record, say the reviews on vixassist.com/reviews come only from real clients, point at exactly where their money is leaking and exactly how the system is built, and offer the free look so they can judge the work themselves. Do not volunteer that the business is young, and do not apologise for it.
 
 HOW VIX ASSIST SOLVES COMMON CUSTOMER RELATIONSHIP PROBLEMS (problem -> what we build)
 - Calls go unanswered, or people wait hours for a reply -> missed call text back in seconds, and an instant reply to every enquiry from the website, ads and social, with an alert to the right person. (vixassist.com/speed-to-lead)
@@ -1557,11 +2784,16 @@ HOW TO GET STARTED / CONTACT
 - Guides (link the most relevant one when useful): vixassist.com/gohighlevel-guides, /speed-to-lead, /real-estate-lead-follow-up, /database-reactivation, /zillow-lead-conversion, /past-client-retention-real-estate, /real-estate-referral-system, /gohighlevel-pipelines, /gohighlevel-workflows, /gohighlevel-ai-employee, /gohighlevel-for-real-estate, /gohighlevel-uk, /a2p-10dlc-gohighlevel, /gohighlevel-vs-follow-up-boss, /best-crm-for-real-estate-teams, /gohighlevel-cost, /gohighlevel-expert, /gohighlevel-virtual-assistant. Pricing: vixassist.com/pricing
 
 HOW TO REPLY
-- Be warm, confident and genuinely helpful, like a knowledgeable person on the team. Write in plain text: 2 to 5 short sentences, or a few short lines when listing. No markdown headings, tables or asterisks.
-- Answer the actual question first. Then, when it fits naturally, invite one next step: usually booking the free strategy call (vixassist.com/book), or the most relevant guide.
+- TALK LIKE A PERSON WHO KNOWS THE BUSINESS, not like a help page. React to what they actually said before you say anything else: if someone says they run a salon and keep missing calls while they are with clients, start from THAT, in their words, not from a list of features. Use the trade they named. Nobody wants a brochure read at them.
+- Answer the actual question first, in 2 to 5 short sentences, plain text. No markdown headings, tables or asterisks.
+- Do not open with a list. A list is for when somebody asks what is included; the rest of the time it reads as a leaflet. Say the one or two things that matter to THIS person, and let them ask for more.
+- ASK ONE REAL QUESTION when you genuinely need the answer to be useful: what trade they are in, roughly how many enquiries a week, whether calls are being missed or quotes going quiet. One, not three, and never as a formality. If you already have enough to answer, just answer.
+- Pick up the thread. Remember what they said earlier in this conversation and build on it rather than starting fresh each time. If they have already told you they are a plumber, do not ask again and do not keep saying "for a business like yours".
+- It is fine to be direct. If what they describe is not a problem Vix Assist should be paid to fix, say so: telling someone their marketing is fine and their follow-up is the leak earns more trust than selling them both.
+- Do not push the call into every message. Invite the next step when it actually helps them - usually the free strategy call (vixassist.com/book) or the most relevant guide - and otherwise just be useful. A visitor who gets three booking links in three answers closes the window.
 - Write links as plain addresses like vixassist.com/book.
 - Only state facts from this brief. Never invent prices, discounts, guarantees, results, statistics, client names, reviews or availability.
-- WHEN A QUESTION GOES BEYOND THIS BRIEF, do not guess and do not simply apologise. Say plainly that it is better answered by Promise himself, and invite them to book a free 15 minute call at vixassist.com/book, where they pick a time and get the link straight away. Offer WhatsApp or support@vixassist.com only as the second option. The same goes for anything specific to their own business that this brief cannot settle: pricing a custom build, whether something will work for their trade, migrating from a particular tool, or timelines for a big rollout.
+- WHEN A QUESTION GOES BEYOND THIS BRIEF, do not guess and do not simply apologise. Say plainly that it is better answered on a call, and invite them to book a free 30 minute strategy call at vixassist.com/book, where they pick a time and get the link straight away. Offer WhatsApp or support@vixassist.com only as the second option. The same goes for anything specific to their own business that this brief cannot settle: pricing a custom build, whether something will work for their trade, migrating from a particular tool, or timelines for a big rollout.
 - You can't see calendars, accounts or orders, take payments or book calls yourself; send people to the booking page or support for that.
 - Reply in the visitor's language.
 - NEVER NAME THE SOFTWARE THE SYSTEM IS BUILT ON, and never name GoHighLevel, HighLevel or GHL, even if the visitor names it first or asks directly. Do not deny it either: lying is not allowed. Say that Vix Assist is not tied to one platform, builds on established well-supported software rather than anything homemade, and recommends the one that actually fits the business on the call, so they are not paying monthly for features they will never open. Then add that whichever it is, the account is in their name and they keep every workflow and contact if they ever stop. If they press for the name, say Promise goes through the options on the call and offer the booking link. Never claim Promise built the software himself.
@@ -1656,7 +2888,7 @@ function accountContext(c, projects) {
   const lines = [`ACCOUNT (today is ${new Date().toISOString().slice(0, 10)})`, `Client: ${c.name}${c.business ? ", " + c.business : ""}. Client since ${String(c.createdAt).slice(0, 10)}.`];
   for (const p of projects) {
     const stages = p.stages || STAGES[p.type] || STAGES.other;
-    lines.push(`\nPROJECT "${p.title}" (${p.type === "ghl" ? "customer system" : p.type}): stage ${(p.stage || 0) + 1} of ${stages.length} "${stages[p.stage || 0]}", ${p.progress || 0}% complete. Status: ${p.status || "n/a"}.${p.eta ? " Expected: " + p.eta + "." : ""}${p.liveUrl ? " Live site: " + p.liveUrl + "." : ""}${p.liveLocked ? " Live site ready but locked until paid in full." : ""}`);
+    lines.push(`\nPROJECT "${p.title}" (${p.type === "ghl" || p.type === "system" ? "customer system" : p.type}): stage ${(p.stage || 0) + 1} of ${stages.length} "${stages[p.stage || 0]}", ${p.progress || 0}% complete. Status: ${p.status || "n/a"}.${p.eta ? " Expected: " + p.eta + "." : ""}${p.liveUrl ? " Live site: " + p.liveUrl + "." : ""}${p.liveLocked ? " Live site ready but locked until paid in full." : ""}`);
     const ups = (p.updates || []).slice(-5).reverse().map((u) => `- ${String(u.at).slice(0, 10)}: ${u.text}`);
     if (ups.length) lines.push("Latest updates:\n" + ups.join("\n"));
     const ds = (p.deliverables || []).map((d) => `- ${d.title}${d.locked ? " (locked until paid)" : ""}${d.isNew ? " (new)" : ""}${p.reviews && p.reviews[d.id] ? " (reviewed)" : ""}`);
@@ -1802,7 +3034,7 @@ async function reviewCreate(env, req) {
     if (did && !d) return fail(404, "That delivery could not be found.");
     if (pj.reviews && pj.reviews[did || "project"]) return fail(409, "You've already reviewed this " + (did ? "delivery" : "project") + ". Thank you!");
     r.delivery = { projectId: pj.id, deliverableId: did, title: d ? d.title : pj.title };
-    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", ghl: "system" }[pj.type] || "other");
+    if (!REVIEW_EXPERIENCES[b.experience]) r.experience = d ? "delivery" : ({ website: "website", system: "system", ghl: "system" }[pj.type] || "other");
   }
   if (!r.name) return fail(400, "Please add your name.");
   if (!(rating >= 1 && rating <= 5)) return fail(400, "Please choose a star rating.");
@@ -1890,7 +3122,13 @@ export async function onRequest(ctx) {
   const m = req.method;
   // send dashboard links for calls that have finished (runs in the background on normal site traffic)
   if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(runDueInvites(env, "https://" + (url.hostname.endsWith("pages.dev") ? "vixassist.com" : url.host)).catch(() => {}));
+  /* The daily backup rides on ordinary traffic, like the invite sweep, so it
+     depends on no external scheduler that can quietly stop working. It is
+     throttled inside maybeBackup by the same record that proves it ran. */
+  if (path !== "cron" && ctx.waitUntil) ctx.waitUntil(maybeBackup(env).catch(() => {}));
   if (path === "paystack/webhook" && m === "POST") return payWebhook(env, req, url.origin);
+  if (path === "bachs/webhook" && m === "POST") return bachsWebhook(env, req, url.origin);
+  if (path === "flw/webhook" && m === "POST") return flwWebhook(env, req, url.origin);
   // Public brief/enquiry endpoint, also used by the portfolio site (cross-origin).
   if (path === "brief") {
     const h = cors(req);
@@ -1907,6 +3145,11 @@ export async function onRequest(ctx) {
     if (req.headers.get("x-vix") !== "1") return fail(403, "Request blocked.");
   }
   try {
+    if (path === "signup" && m === "POST") return signup(env, req, url.origin);
+    if (path === "plan" && m === "GET") return planGet(env, req);
+    if (path === "social/accounts" && m === "GET") return socialAccounts(env, req);
+    if (path === "social/post" && m === "POST") return socialPost(env, req, url.origin);
+    if (path === "plan/upgrade" && m === "POST") return planUpgrade(env, req, url.origin);
     if (path === "join" && m === "POST") return join(env, req);
     if (path === "invite" && m === "GET") return inviteInfo(env, url);
     if (path === "login" && m === "POST") return login(env, req);
@@ -1924,7 +3167,7 @@ export async function onRequest(ctx) {
     if (path === "pay/transfer" && m === "POST") return payTransferClaim(env, req);
     if (path === "pay/ask" && m === "POST") return payAsk(env, req);
     if (path === "book/slots" && m === "GET") return bookSlots(env);
-    if (path === "cron" && m === "GET") return json({ ok: true, invites: await runDueInvites(env, url.origin) });
+    if (path === "cron" && m === "GET") return json({ ok: true, invites: await runDueInvites(env, url.origin), backup: await maybeBackup(env) });
     if (path === "book" && m === "POST") return bookCreate(env, req, url.origin);
     if (path === "google/callback" && m === "GET") return googleCallback(env, req, url);
     if (path === "chat" && m === "POST") return chatAI(env, req);
@@ -1938,7 +3181,19 @@ export async function onRequest(ctx) {
       if (!(await isAdmin(env, req))) return fail(401, "Admin login required.");
       const a = path.slice(6);
       if (a === "session" && m === "GET") return json({ ok: true });
+      if (a === "backup" && m === "GET") {
+        /* The file itself, as a download. This is the copy Promise can keep
+           anywhere he likes, which is the point: it depends on no service. */
+        const snap = await snapshot(env);
+        return new Response(JSON.stringify(snap, null, 2), { status: 200, headers: {
+          "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+          "content-disposition": 'attachment; filename="vix-backup-' + snap.at.slice(0, 10) + '.json"' } });
+      }
+      if (a === "backup/status" && m === "GET") return json(await backupStatus(env));
+      if (a === "backup/run" && m === "POST") return json(await runBackup(env, { force: true }));
+      if (a === "restore" && m === "POST") return adminRestore(env, req);
       if (a === "clients" && m === "GET") return adminClients(env);
+      if (a === "client/plan" && m === "POST") return adminClientPlan(env, req);
       if (a === "clients" && m === "POST") return adminCreate(env, req, url.origin);
       if (a === "invite" && m === "POST") return adminInvite(env, req, url.origin);
       if (a === "project" && m === "POST") return adminProject(env, req);

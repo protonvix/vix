@@ -1,0 +1,128 @@
+<template>
+  <style>
+    #root { width: 1920px; height: 1080px; position: relative; font-family: Inter, sans-serif; }
+    #root svg .mk {
+      fill: none;
+      stroke: var(--ink, #17171a);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #root svg .mk.thin { stroke-width: 4; }
+    #root svg .mk.acc { stroke: var(--accent, #1f5a45); stroke-width: 7; }
+    #root .stamp {
+      position: absolute; font-weight: 900; font-size: 84px; letter-spacing: -0.025em;
+      color: var(--ink, #17171a); white-space: nowrap; clip-path: inset(0 100% 0 0);
+    }
+    /* No width here, and the element is centred by transform instead. A fixed
+       width with nowrap text wider than it clips the caption at the box edge -
+       clip-path measures the padding box, not the ink - which cut four of the
+       four captions mid-word on the first render. */
+    #root .cap {
+      position: absolute; font-weight: 700; font-size: 34px; color: var(--ink, #17171a);
+      white-space: nowrap; text-align: center; clip-path: inset(0 100% 0 0);
+      transform: translateX(-50%);
+    }
+    #root .note {
+      position: absolute; font-weight: 400; font-size: 30px; color: var(--ink, #17171a);
+      white-space: nowrap; clip-path: inset(0 100% 0 0);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-duration="14" data-layout-allow-overlap>
+    <svg id="s3svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <!-- Four channels, drawn FAR apart. The emptiness between them is the
+           point of the shot, so nothing is allowed into the middle until the
+           line lands there. -->
+
+      <!-- 1 · the business phone: a desk handset -->
+      <g id="g-phone">
+        <path class="mk" d="M 306 286 C 306 230 350 196 406 196 C 462 196 506 230 506 286" />
+        <path class="mk" d="M 282 286 L 330 286 L 330 346 L 282 346 Z" />
+        <path class="mk" d="M 482 286 L 530 286 L 530 346 L 482 346 Z" />
+        <path class="mk thin" d="M 352 330 C 366 356 446 356 460 330" />
+      </g>
+
+      <!-- 2 · a text message: a bubble with a tail -->
+      <g id="g-text">
+        <path class="mk" d="M 1412 196 L 1660 196 C 1684 196 1698 212 1698 236 L 1698 318 C 1698 342 1684 356 1660 356 L 1492 356 L 1438 404 L 1446 356 L 1412 356 C 1390 356 1376 342 1376 318 L 1376 236 C 1376 212 1390 196 1412 196 Z" />
+        <path class="mk thin" d="M 1424 254 L 1612 254 M 1424 302 L 1552 302" />
+      </g>
+
+      <!-- 3 · a social message: a generic glyph, never a real platform mark -->
+      <g id="g-social">
+        <path class="mk" d="M 282 692 L 500 692 C 524 692 538 708 538 732 L 538 882 C 538 906 524 920 500 920 L 282 920 C 260 920 246 906 246 882 L 246 732 C 246 708 260 692 282 692 Z" />
+        <circle class="mk" cx="392" cy="806" r="56" />
+        <circle class="mk thin" cx="486" cy="740" r="9" />
+      </g>
+
+      <!-- 4 · email: an envelope -->
+      <g id="g-mail">
+        <path class="mk" d="M 1388 700 L 1700 700 C 1718 700 1730 712 1730 730 L 1730 886 C 1730 904 1718 916 1700 916 L 1388 916 C 1370 916 1358 904 1358 886 L 1358 730 C 1358 712 1370 700 1388 700 Z" />
+        <path class="mk thin" d="M 1358 726 L 1544 836 L 1730 726" />
+      </g>
+
+      <!-- the gaps, drawn as what they are: nothing joining anything -->
+      <g id="g-gaps">
+        <path class="mk thin" d="M 600 288 L 1300 288" stroke-dasharray="2 26" />
+        <path class="mk thin" d="M 600 808 L 1288 808" stroke-dasharray="2 26" />
+        <path class="mk thin" d="M 392 420 L 392 630" stroke-dasharray="2 26" />
+        <path class="mk thin" d="M 1540 440 L 1540 638" stroke-dasharray="2 26" />
+      </g>
+    </svg>
+
+    <div id="c-phone"  class="cap" style="left: 406px; top: 400px;">The business phone</div>
+    <div id="c-text"   class="cap" style="left: 1537px; top: 448px;">Your own WhatsApp</div>
+    <div id="c-social" class="cap" style="left: 392px; top: 952px;">The page you check on Sundays</div>
+    <div id="c-mail"   class="cap" style="left: 1544px; top: 952px;">An address from 2021</div>
+
+    <div id="t-line" class="stamp" style="left: 640px; top: 492px;">Four places.</div>
+    <div id="t-line2" class="stamp" style="left: 640px; top: 580px; color: var(--accent, #1f5a45);">No one place.</div>
+    <div id="t-note" class="note" style="left: 644px; top: 684px;">And nobody whose actual job it is to look.</div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.querySelector('[data-composition-id="s3"]');
+      const q = (s) => root.querySelector(s);
+      const tl = gsap.timeline();
+
+      const drawGroup = (sel, at, dur) => {
+        const paths = root.querySelectorAll(sel + " path, " + sel + " circle");
+        paths.forEach((el, i) => {
+          const len = el.getTotalLength ? el.getTotalLength() : 0;
+          if (!len) return;
+          gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+          tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut" }, at + i * 0.09);
+        });
+      };
+      const wipe = (sel, at, dur) =>
+        tl.fromTo(q(sel), { clipPath: "inset(0 100% 0 0)" },
+                  { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "power2.out" }, at);
+
+      /* Each channel arrives alone, in its own corner, with a beat of silence
+         after it. Four things appearing together would read as a set; the
+         whole point is that they are NOT a set. */
+      drawGroup("#g-phone", 0.2, 0.42);   wipe("#c-phone", 0.9, 0.42);
+      drawGroup("#g-text", 1.9, 0.42);    wipe("#c-text", 2.7, 0.42);
+      drawGroup("#g-social", 3.6, 0.42);  wipe("#c-social", 4.5, 0.42);
+      drawGroup("#g-mail", 5.3, 0.42);    wipe("#c-mail", 6.2, 0.42);
+
+      /* Then the gaps are drawn as dotted nothing, which is the hero move. */
+      drawGroup("#g-gaps", 7.2, 0.70);
+
+      wipe("#t-line", 8.6, 0.46);
+      wipe("#t-line2", 9.3, 0.46);
+      wipe("#t-note", 10.3, 0.60);
+
+      /* Everything that has been explained drops to ghost so the line owns
+         the frame it is sitting in. */
+      tl.to(q("#s3svg"), { opacity: 0.3, duration: 0.5, ease: "power1.out" }, 8.6);
+      tl.to([q("#c-phone"), q("#c-text"), q("#c-social"), q("#c-mail")],
+            { opacity: 0.35, duration: 0.5 }, 8.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

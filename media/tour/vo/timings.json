@@ -2,89 +2,89 @@
  {
   "id": "hero",
   "at": "top",
-  "text": "Here's the problem almost every business has. Someone calls at seven forty at night. A quote goes out and nobody chases it. Nobody complains. They just go.",
+  "text": "Someone calls at seven forty at night. A quote goes out and nobody chases it. Nobody complains. They just go.",
   "start": 0.0,
-  "dur": 10.767,
+  "dur": 7.611,
   "own": false
  },
  {
   "id": "pillars",
   "at": "#what-we-do",
-  "text": "There are three places a business leaks. Nobody knows you're there. They look, and they leave. They go quiet, and nobody notices. Most owners only pay to fix the first, which is why it never pays off.",
-  "start": 11.417,
-  "dur": 14.726,
+  "text": "Three places a business leaks. Nobody knows you're there. They look, and they leave. They go quiet, and nobody notices. Most owners only pay to fix the first.",
+  "start": 8.261,
+  "dur": 11.092,
   "own": false
  },
  {
   "id": "marketing",
   "at": "#marketing",
-  "text": "First, nobody knows you're there. So we get you found where people actually search, plan and post the short video for you, and follow up with every visitor who left without doing anything.",
-  "start": 26.792,
-  "dur": 13.593,
+  "text": "Found where people actually search. Short video planned and posted for you. A follow up for every visitor who left without doing anything.",
+  "start": 20.002,
+  "dur": 9.563,
   "own": false
  },
  {
   "id": "websites",
   "at": "#websites",
-  "text": "Second, they look and they leave. A new site, or a rebuild of the one you have, built to turn a visit into a booking rather than just to look right.",
-  "start": 41.036,
-  "dur": 12.49,
+  "text": "A new site, or a rebuild of the one you have. Built to turn a visit into a booking, not just to look right.",
+  "start": 30.215,
+  "dur": 10.052,
   "own": false
  },
  {
   "id": "rebrand",
   "at": "#system",
-  "text": "Third, they go quiet and nobody notices. And here's what most people miss. We can rebuild the site you already have as the front door to your whole customer system. Same brand, same pages, but now every enquiry, booking and payment lands in one customer record, instead of an inbox nobody owns.",
-  "start": 54.176,
-  "dur": 20.428,
+  "text": "We can rebuild the site you already have as the front door to your customer system. Same brand, same pages. But now every enquiry, booking and payment lands in one record, instead of an inbox nobody owns.",
+  "start": 40.918,
+  "dur": 14.845,
   "own": false
  },
  {
   "id": "system",
   "at": "#how-it-works",
-  "text": "That system is what keeps them. Every call, text and message in one inbox. Missed calls texted back in seconds, day or night.",
-  "start": 75.254,
-  "dur": 9.133,
+  "text": "Every call, text and message in one inbox. Missed calls texted back in seconds, day or night.",
+  "start": 56.413,
+  "dur": 6.732,
   "own": false
  },
  {
   "id": "leak",
   "at": "#leak",
-  "text": "Not sure what those gaps are costing you? Put your own figures in and see what they may be leaving on the table every year.",
-  "start": 85.037,
-  "dur": 9.193,
+  "text": "Put your own figures in. See what the gaps are costing you a year.",
+  "start": 63.795,
+  "dur": 5.606,
   "own": false
  },
  {
   "id": "hesitate",
   "at": "#hesitate",
-  "text": "No time? Paid an agency once and got a report? Those are the four reasons this never gets fixed, answered here. Everything is built in your own account, month to month, and the report is five numbers that decide whether we earned it.",
-  "start": 94.881,
-  "dur": 17.305,
+  "text": "No time? Paid an agency once and got a report? Answered here. Built in your own account, month to month. The report is five numbers that decide whether we earned it.",
+  "start": 70.051,
+  "dur": 11.986,
   "own": false
  },
  {
   "id": "work",
   "at": "#work",
-  "text": "Then watch the work. Real builds, step by step, so you can see what gets put in place before you spend anything.",
-  "start": 112.836,
-  "dur": 8.624,
+  "text": "Real builds, step by step. See what gets put in place before you spend anything.",
+  "start": 82.686,
+  "dur": 6.209,
   "own": false
  },
  {
   "id": "pricing",
   "at": "#pricing",
-  "text": "Plans start at three hundred dollars a month, no long contract, and every plan begins with a free look at where you're losing customers. The account is always in your name.",
-  "start": 122.11,
-  "dur": 12.223,
+  "text": "From three hundred dollars a month. No long contract. The account is always in your name.",
+  "start": 89.546,
+  "dur": 6.033,
   "own": false
  },
  {
   "id": "outro",
   "at": "top",
-  "text": "So book your free fifteen minutes, and we'll find the one gap that's costing you most.",
-  "start": 134.983,
-  "dur": 6.072,
+  "text": "Book your free fifteen minutes. We'll find the gap costing you most.",
+  "start": 96.229,
+  "dur": 4.642,
   "own": false
  }
 ]

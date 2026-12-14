@@ -133,7 +133,7 @@
         .catch(function (x) { err.textContent = x.message + " You can also message me on WhatsApp: +44 7723 149573."; btn.disabled = false; btn.innerHTML = label; });
     });
   });
-  /* "Ask for a quote" buttons preselect the service */
+  /* the quote buttons preselect the service */
   $$("[data-pick]").forEach(function (b) {
     b.addEventListener("click", function () { var s = $("form[data-brief] select[name=service]"); if (!s) return; var k = b.dataset.pick.toLowerCase(); Array.prototype.some.call(s.options, function (o) { if (o.text.toLowerCase() === k) { s.value = o.value; return true; } }); });
   });

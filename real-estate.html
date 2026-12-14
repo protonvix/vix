@@ -24,9 +24,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
-<link rel="stylesheet" href="assist.css?v=38">
-<link rel="stylesheet" href="chat.css?v=38">
-<link rel="stylesheet" href="apple.css?v=38">
+<link rel="stylesheet" href="assist.css?v=46">
+<link rel="stylesheet" href="chat.css?v=46">
+<link rel="stylesheet" href="apple.css?v=46">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,30 +34,29 @@
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
   <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#marketing">Getting found</a>
-    <a href="/#websites">Your website</a>
-    <a href="/#system">Keeping customers</a>
-    <a href="/#work">See the work</a>
-    <a href="pricing.html">Pricing</a>
+    <a href="#lost">Where deals are lost</a>
+    <a href="#journey">A lead's journey</a>
+    <a href="#build">What we build</a>
+    <a href="#re-pricing">Pricing</a>
   </nav>
-  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book a strategy call</a>
+  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book my free 15 minutes</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span><span></span></button>
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
   <a href="/">Home</a>
-  <a href="/#marketing">Getting found</a>
-  <a href="/#websites">Your website</a>
-  <a href="/#system">Keeping customers</a>
-  <a href="/#work">See the work</a>
-  <a href="/#leak">What it is costing you</a>
-  <a href="pricing.html">Pricing</a>
+  <a href="#lost">Where deals are lost</a>
+  <a href="#journey">A lead's journey</a>
+  <a href="#build">What we build</a>
+  <a href="#re-pricing">Pricing</a>
+  <a href="#enquire">Free account audit</a>
+  <a class="sub" href="/">Everything else we do</a>
   <a href="about.html">About</a>
   <a href="reviews.html">Reviews</a>
   <a class="sub" href="reviews.html?experience=site#write">Rate this website</a>
   <a class="sub" href="https://design.vixassist.com/" target="_blank" rel="noopener">Websites</a>
   <a class="sub" href="book.html?account=1">Create an account</a>
   <a class="sub" href="portal/">Client login</a>
-  <a class="btn btn-p" href="book.html">Book a strategy call</a>
+  <a class="btn btn-p" href="book.html">Book my free 15 minutes</a>
 </div>
 
 <main id="main">
@@ -67,7 +66,7 @@
       <span class="presence"><span class="av"><img src="brand/vix-icon-animated.svg" alt=""></span><span><b>Promise</b> · Customer systems for real estate</span></span>
       <h1 id="h1">Every buyer and seller lead answered in seconds. <em>Booked for a showing.</em></h1>
       <p class="sub">We build and run the system behind your team: instant replies to Zillow and portal leads, booked showings, follow up that never stops, and reviews after every closing. You and your agents just show up and sell.</p>
-      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book a free strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
+      <div class="cta"><a class="btn btn-p" href="book.html?service=real-estate">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#journey">See a lead's journey</a></div>
       <div class="proofline"><span><i class="ph-fill ph-lock-key" aria-hidden="true"></i>Team access, never your password</span><span><i class="ph-fill ph-file-lock" aria-hidden="true"></i>NDA on request</span><span><i class="ph-fill ph-clock" aria-hidden="true"></i>US, Canada and Australia hours</span></div>
     </div>
     <div class="c3d"><div class="console" id="console" aria-label="Example real estate pipeline being managed" role="img">
@@ -84,7 +83,7 @@
 </div></div>
   </div>
 </section>
-<section style="border-top:0">
+<section id="lost" style="border-top:0">
   <div class="wrap">
 <div class="head"><span class="eyebrow">Where deals are lost</span><h2 class="h2">Most deals are not lost to other agents. <em>They are lost to slow follow up.</em></h2><p class=lead>The first agent to reply usually wins the client, and most buyers are months away from buying when they first enquire.</p></div><div class="pain">
 <div class="pc rv"><p class="was">Portal leads wait hours for a call back.</p><p class="now">Every lead answered in seconds</p><p>Zillow, Realtor.com, Facebook and website leads get a personal text and email instantly, day or night.</p></div>
@@ -98,7 +97,7 @@
 <div class="head c"><span class="eyebrow">A lead's journey</span><h2 class="h2">From portal lead to showing, <em>without anyone lifting a finger.</em></h2><p class=lead>This is the system we build for your team. You see every step of it in your own account.</p></div><ol class="journey"><li class="rv"><span class="jt">0:00</span><span class="ji"><i class="ph ph-lightning" aria-hidden="true"></i></span><div><h3>A Zillow lead comes in at 9:47pm</h3><p>The lead lands in the system, tagged by source and assigned to the right agent.</p></div></li><li class="rv"><span class="jt">0:09</span><span class="ji"><i class="ph ph-chat-text" aria-hidden="true"></i></span><div><h3>They get a text in nine seconds</h3><p>A friendly, personal text goes out before they call the next agent on the list.</p></div></li><li class="rv"><span class="jt">2:00</span><span class="ji"><i class="ph ph-robot" aria-hidden="true"></i></span><div><h3>The AI qualifies them</h3><p>Budget, area, timeline and pre approval, asked politely and saved to the contact.</p></div></li><li class="rv"><span class="jt">4:00</span><span class="ji"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><div><h3>A showing is booked</h3><p>Straight into the agent's calendar, with the address and notes attached.</p></div></li><li class="rv"><span class="jt">Day before</span><span class="ji"><i class="ph ph-bell-ringing" aria-hidden="true"></i></span><div><h3>Reminders cut no shows</h3><p>A text 24 hours and 1 hour before, with a one tap reschedule link.</p></div></li><li class="rv"><span class="jt">Months later</span><span class="ji"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i></span><div><h3>Nobody goes cold</h3><p>Buyers who are not ready yet get a long nurture, so they come back to you, not a stranger.</p></div></li><li class="rv"><span class="jt">After closing</span><span class="ji"><i class="ph ph-star" aria-hidden="true"></i></span><div><h3>Reviews and referrals</h3><p>A review request and a referral ask go out at the right moment, every time.</p></div></li></ol>
   </div>
 </section>
-<section>
+<section id="build">
   <div class="wrap">
 <div class="head"><span class="eyebrow">What we build and run</span><h2 class="h2">Everything a real estate team needs, <em>in one place.</em></h2></div><div class="eco"><article class="ec rv"><span class="ic"><i class="ph ph-lightning" aria-hidden="true"></i></span><h3>Speed to lead</h3><p>Instant text, email and missed call text back for every portal, ad and website lead.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-robot" aria-hidden="true"></i></span><h3>Lead qualifying AI</h3><p>Conversation AI that asks budget, area, timeline and pre approval, then books the showing.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><h3>Showings and appointments</h3><p>Booking links, agent calendars, confirmations and reminders that cut no shows.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-users-three" aria-hidden="true"></i></span><h3>Agent routing</h3><p>Round robin, territory or lead source routing, with alerts so no lead sits unclaimed.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i></span><h3>Buyer and seller nurture</h3><p>Long term follow up for leads who are not ready yet, written to sound like you.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-database" aria-hidden="true"></i></span><h3>Database revival</h3><p>Campaigns that re engage old leads, past clients and your sphere of influence.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-sign-in" aria-hidden="true"></i></span><h3>Open house sign ins</h3><p>Sign in forms that drop visitors into the CRM with follow up already running.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-megaphone" aria-hidden="true"></i></span><h3>Just listed and just sold</h3><p>Campaigns to past clients and the neighbourhood every time you list or close.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-star" aria-hidden="true"></i></span><h3>Reviews and referrals</h3><p>Automatic review requests and referral asks after every closing.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-funnel-simple" aria-hidden="true"></i></span><h3>Clean pipelines</h3><p>Buyer, seller and investor pipelines with stages your agents actually use.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-shield-check" aria-hidden="true"></i></span><h3>A2P 10DLC and compliance</h3><p>US texting registration, opt out handling and quiet hours on every campaign.</p></article><article class="ec rv"><span class="ic"><i class="ph ph-chart-line-up" aria-hidden="true"></i></span><h3>Lead source reporting</h3><p>See which source brings showings and closings, so you spend where it works.</p></article></div>
   </div>
@@ -130,12 +129,12 @@
 <p class="rnote">Example report. Hours used this month: 7 of 20 · Next week: open house sign in flow and just listed campaign.</p></div></div>
   </div>
 </section>
-<section>
+<section id="re-pricing">
   <div class="wrap">
 <div class="head c"><span class="eyebrow">Pricing</span><h2 class="h2">Plans for agents, teams <em>and brokerages.</em></h2><p class=lead>Every plan starts with a free account audit. Prices in USD. Cancel any month.</p></div><div class="plans">
-<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="#enquire" data-plan="Front Desk">Start with a free audit</a></div>
-<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="#enquire" data-plan="Customer Bridge">Start with a free audit</a></div>
-<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="#enquire" data-plan="Company-wide">Start with a free audit</a></div>
+<div class="plan rv"><span class="tg">Front Desk</span><h3>For companies that just need every message answered</h3><div class="price">$300<small> / month</small></div><p class="hrs">Built, managed and improved every month</p><ul><li><i class="ph-fill ph-check-circle"></i>One inbox for calls, texts, WhatsApp and DMs</li><li><i class="ph-fill ph-check-circle"></i>Missed call text back, in seconds</li><li><i class="ph-fill ph-check-circle"></i>Online booking with reminders both ways</li><li><i class="ph-fill ph-check-circle"></i>Monthly results report</li></ul><a class="btn btn-g" href="#enquire" data-plan="Front Desk">Get my fixed price</a></div>
+<div class="plan hot rv"><span class="tg">Most chosen · Customer Bridge</span><h3>Answered <em>and</em> remembered: the full system</h3><div class="price">$500<small> / month</small></div><p class="hrs">Everything in Front Desk, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Quotes and enquiries chased until they answer</li><li><i class="ph-fill ph-check-circle"></i>Customer accounts with points toward a free service</li><li><i class="ph-fill ph-check-circle"></i>Newsletters, campaigns and win-backs</li><li><i class="ph-fill ph-check-circle"></i>Review and referral engine, and after-hours AI</li><li><i class="ph-fill ph-check-circle"></i>Weekly results report</li></ul><a class="btn btn-p" href="#enquire" data-plan="Customer Bridge">Get my fixed price</a></div>
+<div class="plan rv"><span class="tg">Company-wide</span><h3>For several teams, branches or locations</h3><div class="price">$670<small> / month</small></div><p class="hrs">Everything in Customer Bridge, plus</p><ul><li><i class="ph-fill ph-check-circle"></i>Rolled out across every team member and location</li><li><i class="ph-fill ph-check-circle"></i>New staff onboarding, and memberships and gift cards</li><li><i class="ph-fill ph-check-circle"></i>Shared calendars and routing across branches</li><li><i class="ph-fill ph-check-circle"></i>Reporting across every location</li><li><i class="ph-fill ph-check-circle"></i>Priority same day support</li></ul><a class="btn btn-g" href="#enquire" data-plan="Company-wide">Get my fixed price</a></div>
 </div><p class="guarantee rv"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>One off full builds from $499. See <a class="tlink" href="pricing.html#builds">fixed price builds</a>.</p>
   </div>
 </section>
@@ -151,7 +150,7 @@
     <span class="eyebrow">Get a quote</span>
     <h2 class="h2">Get a free real estate <em>account audit.</em></h2>
     <p class="lead" style="margin-top:16px">Tell us about your team and lead sources. We'll review how leads are handled today and send a written plan with the first fixes that will bring in more showings.</p>
-    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book a call on Zoom or Google Meet</a><a class="btn btn-g btn-sm" href="https://wa.me/447723149573" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
+    <div class="talk"><p>Rather talk it through live?</p><div class="talk-row"><a class="btn btn-g btn-sm" href="book.html"><i class="ph ph-video-camera" aria-hidden="true"></i>Book my free 15 minutes</a><a class="btn btn-g btn-sm" href="https://wa.me/447723149573" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp</a></div></div>
   </div>
   <div>
     <form class="f" data-brief="Real estate page" data-subject="Real estate account audit request" novalidate>
@@ -160,7 +159,7 @@
       <label>What do you need?<select name="service"><option>Solo agent</option><option>Real estate team</option><option>Brokerage</option><option>Investor or wholesaler</option><option>Mortgage broker</option><option>Property manager</option><option>Other</option></select></label>
       <label>Tell us a little about it<textarea name="message" rows="4" required></textarea></label>
       <input class="hp" name="vx_trap" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
-      <button class="btn btn-p" type="submit">Send my request <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn btn-p" type="submit">Get my price <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p class="err" role="alert"></p>
       <p class="note">We reply within one working day with a fixed quote. Your details are only used to answer you.</p>
     </form>
@@ -173,19 +172,19 @@
 
 <footer>
   <div class="wrap">
-    <div class="fcta"><h2>Never lose another lead <em>to a faster agent.</em></h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book a strategy call <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="#enquire">Get a free audit</a></div></div>
+    <div class="fcta"><h2>Never lose another lead <em>to a faster agent.</em></h2><div class="talk-row"><a class="btn btn-p" href="book.html">Book my free 15 minutes <i class="ph ph-arrow-right" aria-hidden="true"></i></a><a class="btn btn-g" href="/#audit">Get my free leak report</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">We help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Led by Promise Felix Onome, inside your own account.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">Everything included</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="https://design.vixassist.com/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="https://design.vixassist.com/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="https://design.vixassist.com/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
-      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="https://www.linkedin.com/in/promise-felix-a491a7233/" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
+      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="contact.html">Contact us</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="https://www.linkedin.com/in/promise-felix-a491a7233/" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/447723149573" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
-    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
+    <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="contact.html">Contact</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
 </footer>
 
-<script src="site.js?v=38"></script>
-<script src="i18n.js?v=38" defer></script>
+<script src="site.js?v=46"></script>
+<script src="i18n.js?v=46" defer></script>
 <script>
 window.VX_CONSOLE = {
   people: ["Jessica Moreno", "David Chen", "Amanda Brooks", "Kevin Walsh", "Maria Santos", "Tyler Reed", "Rachel Kim", "Brandon Lee", "Olivia Grant", "Marcus Hall", "Emily Turner", "Jordan Price"],
@@ -198,7 +197,7 @@ window.VX_CONSOLE = {
 };
 </script>
 <script src="assist.js?v=11"></script>
-<script src="chatbot.js?v=14" defer></script>
+<script src="chatbot.js?v=17" defer></script>
 <script src="/picker.js?v=5" defer></script>
 <script src="/book-widget.js?v=3" defer></script>
 </body>
