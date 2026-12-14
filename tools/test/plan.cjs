@@ -81,23 +81,33 @@ head('The trial is ' + M.TRIAL_DAYS + ' days, and it is every feature');
   const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
     'eleven', 'twelve', 'thirteen', 'fourteen'];
   const N = M.TRIAL_DAYS;
+  /* ONLY these two pages. They are about the trial and nothing else, so every
+     day count on them is the trial's. The join page (links last 14 days) and
+     the payment page (instalments every 7, 14, 21 or 30 days) carry numbers
+     that are legitimately not this one, and a test that flagged those would
+     be turned off within a week. */
   const SAYS = [
     ['portal/index.html', 'the portal login page'],
     ['portal/signup/index.html', 'the signup page'],
   ];
+  /* Digits or the word, upper or lower case, anywhere on the page. The first
+     version of this matched /(\d+)[\s-]day/ plus the words only after the
+     literal "after", and in lower case. It passed a signup page reading
+     "Three days, every feature" above "stops on its own after seven days" -
+     the page contradicting itself, on the one screen where somebody hands
+     over their email. A screenshot caught what this missed. */
+  const DAYS = new RegExp('(\\d+|' + WORDS.join('|') + ')[\\s-]days?\\b', 'gi');
   for (const [rel, what] of SAYS) {
     const html = fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
-    /* Any number of days stated anywhere on the page, in digits or in words. */
     const found = [];
-    html.replace(/(\d+)[\s-]day/gi, (m, d) => { found.push(Number(d)); return m; });
-    html.replace(/after ([a-z]+) days/gi, (m, w) => {
-      const i = WORDS.indexOf(w.toLowerCase());
-      if (i > 0) found.push(i);
+    html.replace(DAYS, (m, d) => {
+      const w = WORDS.indexOf(String(d).toLowerCase());
+      found.push(w >= 0 ? w : Number(d));
       return m;
     });
     ok(found.length > 0, what + ' states the trial length at all', rel);
     ok(found.length > 0 && found.every((d) => d === N),
-      what + ' says ' + N + ' days, the same as the server',
+      what + ' says ' + N + ' days everywhere it says it, the same as the server',
       'found ' + JSON.stringify(found) + ' against TRIAL_DAYS ' + N);
   }
   const s = M.planState(c, T0 + 1000);
