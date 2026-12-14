@@ -1157,20 +1157,41 @@ html.vxp-on .vxb-pill,html.vxp-on .vx-fabs,html.vxp-on .tour-fab{opacity:0;point
 .ec .pill-moment{color:var(--ink);font-weight:500;border-inline-start:2px solid var(--brand);padding-inline-start:12px;margin:0 0 12px}
 
 /* The quiet losses. Six moments an owner recognises from their own week,
-   each with what it cost and what replaces it. Logical properties throughout
-   (border-inline-start, padding-inline-start) because i18n.js mirrors the
-   whole document for Arabic and a physical `left` lands on the wrong edge. */
-.qloss{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+   each with what it cost and what replaces it - and each with TWO versions
+   of the middle line, because it happens one way to somebody working alone
+   and another way to somebody with staff. The reader picks which, with a
+   radio group and sibling selectors: no JavaScript, so it works with scripts
+   off and the focus ring is the browser's own.
+
+   The radios are hidden by clipping at their own place in the flow. Never a
+   one-sided offset: see .hp in CLAUDE.md, which was invisible in English and
+   a 9,982-pixel sideways scroll in Arabic. clip-path:inset(50%) has no axis.
+
+   Logical properties throughout (border-inline-start, padding-inline-start)
+   for the same reason: i18n.js mirrors the whole document for Arabic. */
+.ql-radio{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.qloss-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:32px}
+.qloss-pick label{cursor:pointer;border:1px solid var(--line2);background:var(--s1);color:var(--mute);border-radius:999px;padding:10px 18px;font-size:15px;line-height:20px;font-weight:500;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+.qloss-pick label:hover{border-color:var(--brand);color:var(--ink)}
+#ql-pick-solo:checked~.qloss-pick label[for="ql-pick-solo"],
+#ql-pick-team:checked~.qloss-pick label[for="ql-pick-team"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#ql-pick-solo:focus-visible~.qloss-pick label[for="ql-pick-solo"],
+#ql-pick-team:focus-visible~.qloss-pick label[for="ql-pick-team"]{outline:2px solid var(--brand);outline-offset:2px}
+#ql-pick-solo:checked~.qloss .ql-team,
+#ql-pick-team:checked~.qloss .ql-solo{display:none}
+.qloss{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}
 .ql{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:12px;align-content:start}
 .ql-ic{width:40px;height:40px;border-radius:8px;background:var(--tint);color:var(--brand);display:grid;place-items:center;font-size:20px}
 .ql h3{font-family:var(--serif);font-size:24px;line-height:30px;font-weight:400}
 .ql .ql-was{margin:0;font-size:15px;line-height:24px;color:var(--mute)}
 .ql .ql-fix{margin:0;font-size:15px;line-height:24px;color:var(--body);border-inline-start:2px solid var(--brand);padding-inline-start:12px}
 .ql .ql-fix b{color:var(--ink);font-weight:600}
-.qloss-note{max-width:70ch;margin:32px auto 0;text-align:center;font-size:15px;line-height:24px;color:var(--mute)}
+.qloss-worst{max-width:74ch;margin:36px auto 0;text-align:center;font-size:17px;line-height:27px;color:var(--body)}
+.qloss-worst b{color:var(--ink)}
+.qloss-note{max-width:70ch;margin:20px auto 0;text-align:center;font-size:15px;line-height:24px;color:var(--mute)}
 .qloss-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
 @media (max-width:1080px){.qloss{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.qloss{grid-template-columns:1fr;gap:16px}.ql h3{font-size:22px;line-height:28px}}
+@media (max-width:640px){.qloss{grid-template-columns:1fr;gap:16px}.ql h3{font-size:22px;line-height:28px}.qloss-worst{font-size:16px;line-height:26px}}
 
 /* Contact details. One row per fact a buyer or a card processor looks for.
    A row renders only when its value exists (see BIZ_* in build_site.py), so

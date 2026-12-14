@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "45"  # bump to bust caches for assist.css / site.js
+V = "46"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -986,38 +986,63 @@ PILLARS = sec(head2("Three places it leaks",
 <article class="ec rv"><span class="ic"><i class="ph ph-heart" aria-hidden="true"></i></span><h3>3 &middot; They go quiet, and nobody notices</h3><p class="pill-moment">The customer from two springs ago who would book again tomorrow, if anybody asked them to.</p><p>Your own customer list, finally worked: every enquiry answered, every appointment reminded, every customer who has gone quiet brought back. These people already know you and already paid once. It is the cheapest money in your business and almost nobody goes after it.</p><a class="ec-more" href="#system">The retention engine <i class="ph ph-arrow-right" aria-hidden="true"></i></a></article>
 </div>''', "what-we-do")
 
+QL_CARDS = '''<article class="ql rv"><span class="ql-ic"><i class="ph ph-phone-slash" aria-hidden="true"></i></span><h3>The call nobody answered</h3><p class="ql-was ql-solo">You were up a ladder, under a sink or sat in front of another customer. You rang back at six. They had already sorted it out.</p><p class="ql-was ql-team">It rang while the one person who answers the phone was on another call. Nothing was written down, because nobody knew it had happened.</p><p class="ql-fix"><b>A text goes back in about ten seconds</b> &mdash; sorry we missed you, what do you need &mdash; and the conversation carries on in writing while you finish what you are doing.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-file-dashed" aria-hidden="true"></i></span><h3>The quote that went quiet</h3><p class="ql-was ql-solo">You wrote it at ten at night. Chasing it meant a third evening of admin, so you told yourself they would ring if they wanted it.</p><p class="ql-was ql-team">Two people each thought the other was chasing it. A quote nobody owns is a quote nobody chases.</p><p class="ql-fix"><b>Every quote is chased on a schedule</b> until they book or say no, in your words, so nothing sits in a sent folder deciding itself.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-moon-stars" aria-hidden="true"></i></span><h3>The message that came in after hours</h3><p class="ql-was ql-solo">It arrived at nine at night. You saw it, you were shattered, and you answered it properly in the morning. By then they had moved on.</p><p class="ql-was ql-team">It came in on a Saturday, to an inbox nobody opens until Monday, or to a page one person's phone happens to be logged into.</p><p class="ql-fix"><b>They get a real reply at the hour they wrote</b>, any day, which is usually all it takes to still be the one they are talking to in the morning.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-notebook" aria-hidden="true"></i></span><h3>The booking that only existed in somebody's head</h3><p class="ql-was ql-solo">A diary in the van, a note on your phone and a WhatsApp thread. You turned up at the wrong hour once and have been careful ever since.</p><p class="ql-was ql-team">Your diary, her notebook and his phone. Two people booked into the same slot, or an afternoon nobody filled because the enquiry never reached the diary.</p><p class="ql-fix"><b>One calendar everybody can see</b>, booked straight from your website and your messages, so a time is only ever offered once.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-calendar-x" aria-hidden="true"></i></span><h3>The one who meant to come and did not</h3><p class="ql-was ql-solo">An empty hour you had already turned other work down for. They were not messing you about &mdash; nothing reminded them.</p><p class="ql-was ql-team">Nobody rang the day before, because ringing the day before is nobody's actual job.</p><p class="ql-fix"><b>A confirmation, a reminder the day before and one an hour before</b>, each with one tap to move it. A rebooked appointment is a customer. An empty hour is not.</p></article><article class="ql rv"><span class="ql-ic"><i class="ph ph-user-minus" aria-hidden="true"></i></span><h3>The customer who finished happy and never heard from you again</h3><p class="ql-was ql-solo">You meant to ask for the review. You meant to drop them a line when it was due again. You were on the next job by then.</p><p class="ql-was ql-team">Everyone assumed somebody had. Nobody had. And there was nowhere it would have shown up if they had not.</p><p class="ql-fix"><b>A check-in after the job, a reminder when it is due again, and the review asked at the moment they are most pleased with you</b> &mdash; plus a quiet flag when somebody good has been gone too long.</p></article>'''
+
 # ---------------------------------------------------------------------------
 # The quiet losses.
 #
 # The site used to say, in several places, that customers go to competitors.
 # That is the one version of this a business owner has already heard, has
 # already decided is somebody else's fault, and can do nothing about. It is
-# also mostly not what happens. What happens is quieter: a call that rang
-# while both hands were full, a quote that nobody chased, an enquiry that
-# arrived at nine at night, a customer who finished happy and never heard
-# from anybody again. Nothing in any of those says "lost". No competitor is
-# involved. The owner finds out about none of them, which is exactly why
-# nobody fixes them.
+# also mostly not what happens. What happens is quieter, and - this is the
+# part the first draft missed - it happens in TWO COMPLETELY DIFFERENT WAYS
+# depending on who is reading.
 #
-# So each card names the moment first, in the words somebody would actually
-# use about their own week, then what it costs, then the fix. The fix is a
-# fact about how the system works, never a promise about a result, and no
-# card carries a statistic: the "21x" and "78% buy from whoever replies
-# first" figures everybody quotes trace back to a paywalled 2011 article and
-# a 2007 study that said something narrower, and a buyer who checks one
-# borrowed number stops believing the honest parts too.
+# If you work on your own, the loss happens BECAUSE YOU WERE DOING THE WORK.
+# Hands full, up a ladder, with a customer, driving. There is no second
+# person; the phone rings and it cannot be answered, the quote gets written
+# at ten at night and chasing it is a third evening of admin. It is physical,
+# it is personal, and the owner usually feels guilty about it.
+#
+# If you have people, the loss happens IN THE GAPS BETWEEN THEM. Two people
+# each assume the other handled it. The callback is written in somebody's
+# notebook. Follow-up depends on one busy person's memory - and memory fails
+# exactly when business is best, because volume and interruptions arrive
+# together. Nobody owns the lead, so nobody is seen to drop it, and nothing
+# reports it upwards. The owner is the last to know.
+#
+# One set of facts, two readings, so the section asks which one you are and
+# swaps the middle line of every card. The question is in the VISITOR's voice
+# ("I work on my own"), per CLAUDE.md, and the fix underneath is identical in
+# both - because it is.
+#
+# Done with a radio group and sibling selectors, no JavaScript: the page
+# works with scripts off, the focus ring is the browser's own, and there is
+# no ?v= to forget. The inputs are hidden by CLIPPING AT THEIR OWN PLACE in
+# the flow, never a one-sided offset - see the .hp honeypot in CLAUDE.md,
+# which was invisible in English and a 9,982-pixel sideways scroll in Arabic.
+#
+# tools/test/quiet.cjs measures the rendered page, because this is the exact
+# shape of bug the repo has been bitten by twice: a class that hides the
+# wrong half looks perfect in the build, in the HTML and in a screenshot.
+#
+# No statistic appears anywhere in it. The "21x", the "78% buy from whoever
+# replies first" and the missed-call cost figures all trace back to vendor
+# blogs, a paywalled 2011 article and a 2007 study that said something
+# narrower; several of the sources admit outright that no survey specific to
+# this audience exists and that their numbers are illustrative. A buyer who
+# checks one borrowed number stops believing the honest parts too. The one
+# claim the section does make - that it is worst in your best weeks - is not
+# a statistic. It is something the reader can check against their own year.
 QUIET = sec(head2("The quiet ones",
     "Nobody rings to tell you <em>they gave up on you.</em>",
-    "Almost none of this is somebody choosing a competitor. Most of it is a customer who wanted to give you money and could not find a way to, or who finished with you happy and never heard from you again. None of it shows up anywhere you would think to look, which is why it has been happening for years.", True)
-  + '''<div class="qloss">
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-phone-slash" aria-hidden="true"></i></span><h3>The call that rang while both your hands were full</h3><p class="ql-was">They did not leave a voicemail. Nobody ever finds out that one happened.</p><p class="ql-fix"><b>A text goes back in about ten seconds</b> &mdash; sorry we missed you, what do you need &mdash; and the conversation carries on in writing while you finish what you were doing.</p></article>
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-file-dashed" aria-hidden="true"></i></span><h3>The quote you sent and never chased</h3><p class="ql-was">They never said no. They went quiet, and a quote nobody follows up is a job nobody does.</p><p class="ql-fix"><b>Every quote is chased on a schedule</b> until they book or say no, in your words, so nothing sits in a sent folder deciding itself.</p></article>
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-moon-stars" aria-hidden="true"></i></span><h3>The enquiry that came in at nine at night</h3><p class="ql-was">You answered it properly at nine the next morning. By then they had already sorted it out.</p><p class="ql-fix"><b>They get a real reply at the hour they wrote</b>, any day, which is usually all it takes to still be the one they are talking to in the morning.</p></article>
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-notebook" aria-hidden="true"></i></span><h3>The bookings that live in a notebook, a phone and your head</h3><p class="ql-was">Two people booked into the same hour, or an afternoon nobody filled because the enquiry never reached the diary.</p><p class="ql-fix"><b>One calendar everybody can see</b>, booked straight from your website and your messages, so a time is only offered once and an enquiry cannot quietly fail to become an appointment.</p></article>
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-calendar-x" aria-hidden="true"></i></span><h3>The one who meant to come and did not</h3><p class="ql-was">They were not messing you about. Nothing reminded them, and the slot was gone by the time you knew.</p><p class="ql-fix"><b>A confirmation, a reminder the day before and one an hour before</b>, each with one tap to move it &mdash; because a rebooked appointment is a customer and an empty hour is not.</p></article>
-<article class="ql rv"><span class="ql-ic"><i class="ph ph-user-minus" aria-hidden="true"></i></span><h3>The customer who finished happy and never heard from you again</h3><p class="ql-was">Not unhappy. Not gone anywhere. Just never asked for a review, never reminded when it was due again, never given a reason to think of you.</p><p class="ql-fix"><b>A check-in after the job, a reminder when the thing is due again, and the review asked at the moment they are most pleased with you</b> &mdash; plus a quiet flag when somebody good has been gone too long.</p></article>
-</div>'''
-  + f'<p class="qloss-note rv">Which of these is actually costing you most is the whole point of the free report: we follow one real enquiry of your own all the way through and write down what happened to it.</p><div class="qloss-cta">{GO}{GO2}</div>', "quiet")
+    "Almost none of this is somebody choosing a competitor. It is a customer who wanted to give you money and could not get through, or who finished with you happy and never heard from you again. It happens one way when you are on your own and a different way when you have people. Pick the one that is you.", True)
+  + '''<input class="ql-radio" type="radio" name="qlwho" id="ql-pick-solo" checked>
+<input class="ql-radio" type="radio" name="qlwho" id="ql-pick-team">
+<div class="qloss-pick"><label for="ql-pick-solo">I work on my own</label><label for="ql-pick-team">I have people working with me</label></div>
+<div class="qloss">CARDS</div>
+<p class="qloss-worst"><b>And it is worst in your best weeks.</b> Every one of these happens more when you are busy, because being busy is what causes them. The month you finally have too much work is the month you quietly lose the most of it, and nothing anywhere tells you that it happened.</p>'''.replace("CARDS", QL_CARDS)
+  + f'''<p class="qloss-note rv">You have already paid for every one of them &mdash; in the advert, in the lead fee, or in the Saturday you spent writing the quote. Which one is costing you most is the whole point of the free report: we follow one real enquiry of your own all the way through and write down what happened to it.</p><div class="qloss-cta">{GO}{GO2}</div>''', "quiet")
 
 # ---------------------------------------------------------------------------
 # The six explainers. Below the three pillars, one service at a time, each one
