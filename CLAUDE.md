@@ -294,6 +294,51 @@ The short version:
   of staff who do not exist on the page: all three are checkable, and all
   three fail when checked. The chatbot brief carries the same rule, in the
   same words, because it is asked this directly.
+- **The site had working software behind it and no way in.** This is the one
+  that mattered: "Create an account" in the nav of all 16 pages pointed at
+  `book.html?account=1` - the booking form. It did not create an account. The
+  real signup, the page the worker actually grants a trial from, is
+  `portal/signup/`, and **nothing on the public site linked to it**. The
+  footer's Support column, the mobile panel and the floating pill that
+  follows a visitor down every page all said "Create an account" and all
+  four opened a form that books a call with a person. There was no "Log in"
+  in the nav either; "Client login" was a small grey line in the footer. And
+  the home page carried no picture of the software at all - the only images
+  were a photograph of Promise and the logo. Rewriting the words was never
+  going to fix that, because **a visitor believes the click, not the copy**.
+  Three CTAs now, one label each, all in the customer's voice, all enforced
+  by `tools/test/cta.cjs`: "Start my free trial" -> `portal/signup/`, "Book
+  my free 15 minutes" -> `book.html`, "Get my free leak report" -> the audit.
+  The test also reads EVERY link on every page and fails any whose words
+  promise an account and whose href is the booking form - three of the
+  original four were plain links, so a button-only check would have caught
+  one of them.
+- **`tools/shots/product.cjs` photographs the real portal for the public
+  site.** Not a mock-up: it renders the actual `dist/` build against a
+  stubbed API, so if the portal changes the screenshot changes with it, and
+  a screenshot showing something the portal does not do is a bug in the
+  screenshot. It runs with `serve(ctx, { external: true })` for the same
+  reason the tour camera does, and it captures dialogs, because a throw
+  inside `render()` becomes an `alert()` and a blank panel would otherwise
+  photograph as a blank panel. The data is invented and the frame says
+  "Example account" on its face: the rule against fake reviews and
+  case-study numbers is about claims made ABOUT CLIENTS, and a product
+  screenshot claims nobody. No real customer's name or number ever goes in
+  that file.
+- **`.mpanel .btn` hardcoded `color:#fff`.** Safe only while the panel held
+  exactly one button and that button was the green one. Adding the call
+  beside it as a ghost button painted white on #F5F5F7 at **1.09:1** -
+  invisible, on a phone, inside the menu, which is the only place a phone
+  visitor can navigate from. `contrast.cjs` measured the painted pixel and
+  caught it; the build and the HTML were both correct.
+- **An overlap pushes nothing, so measuring overflow will not find it.**
+  `.nav-acct`'s own rule sits ~300 lines below the 900px block that hides
+  it, and a media query adds no specificity, so the later plain rule won and
+  the Log in pill kept `display:inline-flex` on a phone - "Log in" printed
+  straight across the "Vix Assist" wordmark. `scrollWidth - clientWidth`
+  returned 0px at 390px, three times. The screenshot is what caught it. Put
+  a hide rule beside the rule it has to beat, and look at the picture as
+  well as the number.
 - **One face, in one place.** `brand/promise.jpg` was on the home page twice,
   in the hero and in the audit banner, both captioned "Chief Executive". Two
   photographs of the same man is the strongest "this is one person" signal a

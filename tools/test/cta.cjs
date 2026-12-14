@@ -42,6 +42,19 @@ const path = require('path');
 
 const DIST = path.join(__dirname, '..', '..', 'dist');
 
+/* THE DOOR. The software's own front door, added when it turned out that
+   "Create an account" in the nav of all 16 pages pointed at book.html?
+   account=1 - the booking form - and that NOTHING on the public site linked
+   to portal/signup/, the page the worker actually grants a trial from. The
+   site had working software behind it and no way in, so every door opened
+   onto a sales call and it read as an agency however the words were
+   rewritten. One label for it, like the other two: "Start free" in the nav
+   and something longer in the body would be this test's original bug again,
+   where the nav said "Find my lost sales" and the footer on the same page
+   said "Book my free 15 minutes", both pointing at book.html. */
+const DOOR = 'Start my free trial';
+const DOOR_TO = /^(\/)?portal\/signup\/$/;
+
 const DIRECT = 'Book my free 15 minutes';
 const DIRECT_TO = /^book\.html(\?|$)/;        // a service param is still the call
 const TRANS = 'Get my free leak report';
@@ -119,6 +132,7 @@ for (const [f, btns] of byPage) {
     if (b.submit) continue;              // the form itself, see buttons()
     if (b.label === DIRECT && !DIRECT_TO.test(b.href)) lies.push(`${f}: "${DIRECT}" -> ${b.href || '(no href)'}`);
     if (b.label === TRANS && !TRANS_TO.test(b.href)) lies.push(`${f}: "${TRANS}" -> ${b.href || '(no href)'}`);
+    if (b.label === DOOR && !DOOR_TO.test(b.href)) lies.push(`${f}: "${DOOR}" -> ${b.href || '(no href)'}`);
   }
 }
 ok(lies.length === 0, lies.length
@@ -127,6 +141,36 @@ ok(lies.length === 0, lies.length
 
 /* ---- 2. both CTAs reach every page ---- */
 console.log('\nboth calls to action reach every page');
+/* The door rides in the nav and the footer, so it is on every page the nav
+   is on. portfolio.html loads neither, by design. */
+const missDoor = pages.filter((f) => f !== 'portfolio.html' && !byPage.get(f).some((b) => b.label === DOOR));
+ok(missDoor.length === 0, missDoor.length
+  ? `${missDoor.length} page(s) offer no way into the software: ${missDoor.join(', ')}`
+  : `every page carries the way in ("${DOOR}" -> portal/signup/)`);
+
+/* The specific lie that was shipping: a link whose words promise an account
+   and whose href is the booking form. It was in the nav of all 16 pages, in
+   the footer's Support column, in the mobile panel and on the floating pill
+   that follows a visitor down every page - four separate places, all saying
+   "Create an account", all opening a form that books a call with a person.
+   This reads EVERY link, not just buttons, because three of those four were
+   plain links and a button-only check would have found one of them. */
+const accountLies = [];
+for (const f of pages) {
+  const html = fs.readFileSync(path.join(DIST, f), 'utf8');
+  const re = /<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const href = m[1];
+    const label = m[2].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    if (!/\b(create|open|start|make)\b.{0,20}\b(account|trial)\b|\bsign ?up\b|\bget started\b/i.test(label)) continue;
+    if (/^(\/)?book\.html/.test(href)) accountLies.push(`${f}: "${label}" -> ${href}`);
+  }
+}
+ok(accountLies.length === 0, accountLies.length
+  ? `${accountLies.length} link(s) promise an account and open the booking form:\n        ` + [...new Set(accountLies)].slice(0, 6).join('\n        ')
+  : 'no link promises an account and opens the booking form instead');
+
 const missD = pages.filter((f) => !NO_DIRECT[f] && !byPage.get(f).some((b) => b.label === DIRECT));
 const missT = pages.filter((f) => !NO_TRANS[f] && !byPage.get(f).some((b) => b.label === TRANS && !b.submit));
 ok(missD.length === 0, missD.length ? `no way to book from: ${missD.join(', ')}` : 'every page can be booked from');
@@ -141,7 +185,7 @@ console.log('\nnothing competes with them');
 const rivals = new Map();
 for (const [f, btns] of byPage) {
   for (const b of btns) {
-    if (!b.primary || b.label === DIRECT || b.label === TRANS) continue;
+    if (!b.primary || b.label === DIRECT || b.label === TRANS || b.label === DOOR) continue;
     if (OTHER_OFFERS.has(b.label)) continue;
     /* A primary button pointing at the shared destinations in different
        words is the thing this test exists to stop. */
@@ -163,8 +207,13 @@ ok(unknown.length === 0, unknown.length
 
 /* ---- 4. the visitor's voice ---- */
 console.log("\nthe buttons are the customer speaking, not us");
-ok(/\bmy\b/i.test(DIRECT) && /\bmy\b/i.test(TRANS), `both say "my": "${DIRECT}" / "${TRANS}"`);
-ok(!/\byour\b/i.test(DIRECT + ' ' + TRANS), 'and neither says "your", which would be us talking about them');
+ok(/\bmy\b/i.test(DIRECT) && /\bmy\b/i.test(TRANS) && /\bmy\b/i.test(DOOR),
+   `all three say "my": "${DIRECT}" / "${TRANS}" / "${DOOR}"`);
+ok(!/\byour\b/i.test(DIRECT + ' ' + TRANS + ' ' + DOOR), 'and none says "your", which would be us talking about them');
+/* "Start free", "Get started" and "Sign up" are what every other tool's
+   button says and none of them says what happens next. This one does. */
+ok(!/^(learn more|submit|get started|sign up|start free|try it|click here)$/i.test(DOOR),
+   'the way in is not a generic verb that could lead anywhere');
 ok(!/^(learn more|submit|get started|click here|read more)$/i.test(DIRECT), 'the direct one is not a generic verb with no object');
 /* Named in minutes on purpose: "book a call" is an open-ended commitment and
    fifteen minutes is not. */

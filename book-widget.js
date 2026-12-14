@@ -67,9 +67,8 @@
 
   // floating button
   var pill = document.createElement("a");
-  pill.className = "vxb-pill"; pill.href = BOOK + "?account=1";
-  pill.innerHTML = '<span class="vxb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M19 8v6M16 11h6"/></svg></span><span>Create an account<small>Starts with a free call</small></span>';
-  pill.addEventListener("click", function (e) { open(e, "&account=1"); });
+  pill.className = "vxb-pill"; pill.href = "/portal/signup/";
+  pill.innerHTML = '<span class="vxb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M19 8v6M16 11h6"/></svg></span><span>Start my free trial<small>No card, no call needed</small></span>';
   document.body.appendChild(pill);
   // a page with its own bottom call-to-action bar on phones keeps that bar instead
   var bar = document.querySelector(".mobile-cta");

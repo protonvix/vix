@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "49"  # bump to bust caches for assist.css / site.js
+V = "55"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -91,10 +91,11 @@ def nav(cur=""):
         panel += '  <a href="/#leak">What it is costing you</a>\n  <a href="pricing.html">Pricing</a>\n'
     return f'''<header class="nav" id="nav">
   <a class="logo" href="/" aria-label="Vix Assist home"><img id="logo-anim" src="brand/vix-icon-animated.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a>
-  <a class="nav-acct" href="book.html?account=1"><i class="ph ph-user-plus" aria-hidden="true"></i>Create an account</a>
   <nav class="nav-links" aria-label="Main">
 {desk}  </nav>
-  <a class="btn btn-p btn-sm nav-cta" href="book.html">Book my free 15 minutes</a>
+  <a class="nav-acct" href="portal/"><i class="ph ph-sign-in" aria-hidden="true"></i>Log in</a>
+  <a class="btn btn-g btn-sm nav-talk" href="book.html">Book a call</a>
+  <a class="btn btn-p btn-sm nav-cta" href="{TRY_HREF}">{TRY_LABEL}</a>
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span><span></span></button>
 </header>
 <div class="mpanel" id="mpanel" aria-hidden="true">
@@ -103,9 +104,9 @@ def nav(cur=""):
   <a href="reviews.html">Reviews</a>
   <a class="sub" href="reviews.html?experience=site#write">Rate this website</a>
   <a class="sub" href="{DESIGN}/" target="_blank" rel="noopener">Websites</a>
-  <a class="sub" href="book.html?account=1">Create an account</a>
-  <a class="sub" href="portal/">Client login</a>
-  <a class="btn btn-p" href="book.html">Book my free 15 minutes</a>
+  <a class="sub" href="portal/">Log in to your account</a>
+  <a class="btn btn-p" href="{TRY_HREF}">{TRY_LABEL}</a>
+  <a class="btn btn-g" href="book.html">Book my free 15 minutes</a>
 </div>
 '''
 
@@ -144,15 +145,25 @@ GO2_LABEL = "Get my free leak report"
 GO = f'<a class="btn btn-p" href="book.html">{GO_LABEL}{ARROW}</a>'
 GO2 = f'<a class="btn btn-g" href="/#audit">{GO2_LABEL}</a>'
 
+# The trial length is the worker's TRIAL_DAYS and is promised in prose on the
+# signup and portal pages; tools/test/plan.cjs makes the three agree. Nothing
+# here states a number, so nothing here can drift away from it.
+TRY_HREF = "portal/signup/"
+TRY_LABEL = "Start my free trial"
+TRY = f'<a class="btn btn-p" href="{TRY_HREF}">{TRY_LABEL}{ARROW}</a>'
+# The call, as the SECOND button on a software page. Same destination and the
+# same words as the primary on the pages that sell done-for-you work.
+TALK = f'<a class="btn btn-g" href="book.html">{GO_LABEL}</a>'
+
 def footer(cta_h="Stop losing customers <em>you already have.</em>", cta2=(GO2_LABEL, "/#audit")):
     return f'''<footer>
   <div class="wrap">
-    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row">{GO}<a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
+    <div class="fcta"><h2>{cta_h}</h2><div class="talk-row">{TRY}<a class="btn btn-g" href="{cta2[1]}">{cta2[0]}</a></div></div>
     <div class="fgrid">
       <div><a class="logo" href="/"><img src="brand/vix-icon.svg" alt="" width="30" height="30"><span>Vix <b>Assist</b></span></a><p style="margin-top:14px;max-width:320px">We help businesses stop losing the customers they have already paid for: found online, answered in seconds, chased until they book, and remembered long after. Led by Promise Felix Onome, inside your own account.</p></div>
       <div><h4>What we do</h4><a href="/#marketing">Getting found</a><a href="/#websites">Your website</a><a href="/#system">Keeping customers</a><a href="/#ecosystem">Everything included</a><a href="/#leak">What it is costing you</a><a href="/#work">See the work</a><a href="real-estate.html">Real estate</a><a href="tiktok.html">TikTok marketing</a><a href="va-services.html">Virtual assistants</a><a href="pricing.html">Pricing</a><a href="about.html">About</a><a href="reviews.html">Client reviews</a></div>
       <div><h4>Websites</h4><a href="{DESIGN}/real-estate/" target="_blank" rel="noopener">Real estate websites</a><a href="{DESIGN}/ecommerce/" target="_blank" rel="noopener">E-commerce websites</a><a href="{DESIGN}/home-services/" target="_blank" rel="noopener">Home service websites</a></div>
-      <div><h4>Support</h4><a href="book.html?account=1"><b class="f-strong">Create an account</b></a><a href="portal/">Client login</a><a href="contact.html">Contact us</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
+      <div><h4>Support</h4><a href="portal/signup/"><b class="f-strong">Start free</b></a><a href="portal/">Log in</a><a href="contact.html">Contact us</a><a href="mailto:support@vixassist.com">Contact support</a><a href="reviews.html?experience=site#write">Rate this website</a><a href="book.html">Book a call</a><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp +44 7723 149573</a></div>
     </div>
     <div class="fbot" data-lang-switch><span>© 2026 Vix Assist. Customer support and management systems, led by Promise Felix Onome.</span><span><a href="about.html">About</a> · <a href="reviews.html">Reviews</a> · <a href="contact.html">Contact</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a> · <a href="payment.html">Payments</a> · <a href="delivery.html">Delivery</a> · <a href="refund.html">Refunds</a></span></div>
   </div>
@@ -163,7 +174,7 @@ def scripts(extra=""):
     return f'''<script src="site.js?v={V}"></script>\n<script src="i18n.js?v={V}" defer></script>{extra}
 <script src="chatbot.js?v=17" defer></script>
 <script src="/picker.js?v=5" defer></script>
-<script src="/book-widget.js?v=3" defer></script>
+<script src="/book-widget.js?v=4" defer></script>
 </body>
 </html>
 '''
@@ -816,7 +827,7 @@ LEAK = f'''<div class="leak rv" id="leak-box">
     <p class="leak-sub">per year · about <b id="leak-month">$0</b> a month · <b id="leak-deals">0 customers</b></p>
     <div class="leak-meter"><i id="leak-bar"></i></div>
     <p class="leak-note" id="leak-note"></p>
-    {GO}
+    {TRY}
     <p class="leak-fine">An estimate, not a promise. It assumes faster replies and steady follow-up let you keep more of the enquiries you already attract, and that past customers you stay in touch with come back and refer.</p>
   </div>
 </div>'''
@@ -923,7 +934,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <span class="eyebrow">Software with a trained team behind it</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
             <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Vix Assist answers all three the moment they happen &mdash; a system that runs on its own, with a trained assistant on your account, so you are never left working it out alone.</p>
-            <div class="cta">{GO}{GO2}</div>
+            <div class="cta">{TRY}{TALK}</div>
             <p class="fh2-meta">Answered in seconds, any hour &middot; A real person in working hours &middot; Your own account &middot; Month to month</p>
             <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i> See it in 40 seconds</button><a class="fh2-turn" href="#leak"><i class="ph ph-calculator" aria-hidden="true"></i> What it is costing me</a><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
@@ -936,7 +947,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
             <h1>Every message answered <em>in nine seconds.</em></h1>
             <p class="sub">Day or night, whoever they message you on. Then chased until they reply, booked into your calendar, and reminded months later so they come back.</p>
             <div class="fh2-proof"><div class="fh-step" data-step></div><div class="fh-bar"><i data-bar></i></div></div>
-            <div class="cta">{GO}{GO2}</div>
+            <div class="cta">{TRY}{TALK}</div>
             <div class="fh2-row"><button class="fh2-turn" type="button" data-flip><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back to the problem</button><button class="fh2-turn" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i> See it in 40 seconds</button><a class="fh2-turn" href="#leak"><i class="ph ph-calculator" aria-hidden="true"></i> What it is costing me</a></div>
           </div>
           <div class="fh2-stack"><div class="fh2-chan"><b>All in one inbox</b><span>Calls</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Web chat</span><span>Forms</span></div></div>
@@ -989,7 +1000,7 @@ PROMO = ('<div class="promo" id="promo" role="dialog" aria-modal="true" aria-lab
   '<button class="promo-skip" type="button" data-promo-close>Close</button></div>'
   '</div></div>')
 
-FUNNEL = '''<div class="fnl rv" id="funnel"><div class="fnl-top"><span class="eyebrow">The simplest way we can put it</span><h2>Your business is a shop <em>on a busy street.</em></h2><p class="lead">There are five places a customer can walk away, and most businesses are only watching one of them. Here is the same street twice. Watch one customer walk it.</p><div class="fnl-tabs" role="tablist" aria-label="Which street"><button class="fnl-tab on" type="button" data-fnl="leak" role="tab" aria-selected="true">Without a system</button><button class="fnl-tab" type="button" data-fnl="seal" role="tab" aria-selected="false">With one</button></div></div><div class="fnl-track"><div class="fnl-stages"><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-person-simple-walk" aria-hidden="true"></i></span><span class="fnl-n">01</span><h3>They walk past</h3><p class="fnl-an">Thousands go by your shop every week without ever knowing it is there.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>They never find you. You are not in the search, not in the feed, not on the street they walk down.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Found where they search, and in the short video they are already watching.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-storefront" aria-hidden="true"></i></span><span class="fnl-n">02</span><h3>They stop at the window</h3><p class="fnl-an">Something catches their eye and they look in. This is the moment you either earn the next step or lose it.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The window is dusty. Slow, confusing, nothing to do next, so they keep walking.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>A page built for one thing: the next step taken while they are still interested.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-hand-waving" aria-hidden="true"></i></span><span class="fnl-n">03</span><h3>They come in</h3><p class="fnl-an">They call, they message, they fill in the form. They are as close to buying as they will ever be.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Nobody looks up. The call is missed, the message sits until tomorrow, and by then they have booked elsewhere.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Answered in seconds, day or night, on whatever they messaged you on.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span class="fnl-n">04</span><h3>They get seated</h3><p class="fnl-an">A time in the diary. Nothing is real until this bit happens.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The quote goes out and nobody chases it. They did not say no. They just went quiet.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Booked from the page, chased until they answer, reminded so they turn up.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-heart" aria-hidden="true"></i></span><span class="fnl-n">05</span><h3>The waiter remembers</h3><p class="fnl-an">They come back, and they bring someone. This is the only customer you do not have to pay to find twice.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Never heard from again. In eight months they will search for what you do and find somebody else.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Remembered: the right offer, the service reminder, the coupon that fits, the review asked at the right moment.</span></p></article></div><span class="fnl-dot" aria-hidden="true"><i class="ph-fill ph-user" aria-hidden="true"></i></span></div><p class="fnl-note">An illustration of the journey, not a claim about your numbers. Which of the five is costing you most is exactly what the free audit is for.</p><div class="fnl-cta">''' + GO + GO2 + '''</div></div>'''
+FUNNEL = '''<div class="fnl rv" id="funnel"><div class="fnl-top"><span class="eyebrow">The simplest way we can put it</span><h2>Your business is a shop <em>on a busy street.</em></h2><p class="lead">There are five places a customer can walk away, and most businesses are only watching one of them. Here is the same street twice. Watch one customer walk it.</p><div class="fnl-tabs" role="tablist" aria-label="Which street"><button class="fnl-tab on" type="button" data-fnl="leak" role="tab" aria-selected="true">Without a system</button><button class="fnl-tab" type="button" data-fnl="seal" role="tab" aria-selected="false">With one</button></div></div><div class="fnl-track"><div class="fnl-stages"><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-person-simple-walk" aria-hidden="true"></i></span><span class="fnl-n">01</span><h3>They walk past</h3><p class="fnl-an">Thousands go by your shop every week without ever knowing it is there.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>They never find you. You are not in the search, not in the feed, not on the street they walk down.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Found where they search, and in the short video they are already watching.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-storefront" aria-hidden="true"></i></span><span class="fnl-n">02</span><h3>They stop at the window</h3><p class="fnl-an">Something catches their eye and they look in. This is the moment you either earn the next step or lose it.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The window is dusty. Slow, confusing, nothing to do next, so they keep walking.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>A page built for one thing: the next step taken while they are still interested.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-hand-waving" aria-hidden="true"></i></span><span class="fnl-n">03</span><h3>They come in</h3><p class="fnl-an">They call, they message, they fill in the form. They are as close to buying as they will ever be.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Nobody looks up. The call is missed, the message sits until tomorrow, and by then they have booked elsewhere.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Answered in seconds, day or night, on whatever they messaged you on.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-calendar-check" aria-hidden="true"></i></span><span class="fnl-n">04</span><h3>They get seated</h3><p class="fnl-an">A time in the diary. Nothing is real until this bit happens.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>The quote goes out and nobody chases it. They did not say no. They just went quiet.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Booked from the page, chased until they answer, reminded so they turn up.</span></p></article><article class="fnl-st"><span class="fnl-dock"><i class="ph ph-heart" aria-hidden="true"></i></span><span class="fnl-n">05</span><h3>The waiter remembers</h3><p class="fnl-an">They come back, and they bring someone. This is the only customer you do not have to pay to find twice.</p><p class="fnl-say fnl-leak"><i class="ph-fill ph-warning-circle" aria-hidden="true"></i><span>Never heard from again. In eight months they will search for what you do and find somebody else.</span></p><p class="fnl-say fnl-seal"><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>Remembered: the right offer, the service reminder, the coupon that fits, the review asked at the right moment.</span></p></article></div><span class="fnl-dot" aria-hidden="true"><i class="ph-fill ph-user" aria-hidden="true"></i></span></div><p class="fnl-note">An illustration of the journey, not a claim about your numbers. Which of the five is costing you most is exactly what the free audit is for.</p><div class="fnl-cta">''' + TRY + GO2 + '''</div></div>'''
 
 FLIP_BANNER = '''<section aria-label="Free look"><div class="wrap">''' + FUNNEL + '''
 <div class="fb"><div class="fb-in">
@@ -1025,6 +1036,28 @@ BEHIND = sec(head2("Who is behind it",
     'If what you need is somebody to take the inbox, the diary and the chasing off your hands as well, '
     '<a href="va-services.html">that is what an assistant does day to day</a> \u2014 by the hour, from ten hours a month.</span></p>',
   "behind")
+
+PRODUCT = sec(head2("The software",
+    "This is the screen. <em>Not a drawing of one.</em>",
+    "A photograph of the dashboard your customers live in, taken from the real thing. Your list, your numbers, your account \u2014 on your laptop and on your phone.", True)
+  + '<figure class="prod rv">'
+    '<div class="prod-bar" aria-hidden="true"><span class="prod-dots"><i></i><i></i><i></i></span>'
+    '<span class="prod-url">vixassist.com/portal &nbsp;/&nbsp; your customers</span>'
+    '<span class="prod-tag">Example account</span></div>'
+    '<img src="brand/product/contacts.png" alt="The customer list in the Vix Assist dashboard: five customers with their numbers, a WhatsApp button beside each one, a search box, and a warning that one number was written without a country code and cannot be messaged until it is added." width="1148" height="634" loading="lazy" decoding="async">'
+    '<figcaption>An example account. The names and numbers are invented; the screen is not.</figcaption>'
+    '</figure>'
+  + boxes([
+  ("ph-address-book", "Every customer in one list",
+   "Everyone who has ever called, enquired or bought, with what they wanted and when you last spoke. Import the spreadsheet you already have and it reads the columns itself."),
+  ("ph-whatsapp-logo", "Message any of them in one tap",
+   "A WhatsApp button on every row, with their name already in the message. A number written in a local format is flagged with the reason rather than guessed at and sent to a stranger."),
+  ("ph-cloud-arrow-up", "Nothing is ever silently dropped",
+   "Import a thousand rows and anything it cannot read comes back with the line number in your own file, so you fix the row that is wrong instead of hunting for it."),
+  ("ph-lock-simple", "It is your account, not ours",
+   "Your own login, your own data, exported whenever you want it. Stop paying and you keep the list."),
+], 2)
+  + f'''<div class="cta rv" style="margin-top:28px">{TRY}<a class="btn btn-g" href="portal/">I already have an account</a></div>''', "software")
 
 HESITATE = sec(head2("Why it does not get fixed",
     "Four reasons to put this off, <em>and what we say to each.</em>",
@@ -1104,7 +1137,7 @@ QUIET = sec(head2("The quiet ones",
 <div class="qloss-pick"><label for="ql-pick-solo">I work on my own</label><label for="ql-pick-team">I have people working with me</label></div>
 <div class="qloss">CARDS</div>
 <p class="qloss-worst"><b>And it is worst in your best weeks.</b> Every one of these happens more when you are busy, because being busy is what causes them. The month you finally have too much work is the month you quietly lose the most of it, and nothing anywhere tells you that it happened.</p>'''.replace("CARDS", QL_CARDS)
-  + f'''<p class="qloss-note rv">You have already paid for every one of them &mdash; in the advert, in the lead fee, or in the Saturday you spent writing the quote. Which one is costing you most is the whole point of the free report: we follow one real enquiry of your own all the way through and write down what happened to it.</p><div class="qloss-cta">{GO}{GO2}</div>''', "quiet")
+  + f'''<p class="qloss-note rv">You have already paid for every one of them &mdash; in the advert, in the lead fee, or in the Saturday you spent writing the quote. Which one is costing you most is the whole point of the free report: we follow one real enquiry of your own all the way through and write down what happened to it.</p><div class="qloss-cta">{TRY}{GO2}</div>''', "quiet")
 
 # ---------------------------------------------------------------------------
 # The six explainers. Below the three pillars, one service at a time, each one
@@ -1228,6 +1261,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
  "home", "\n".join([
   FLIP_HERO,
   PILLARS,
+  PRODUCT,
   QUIET,
   EXPLAINER_SEC,
   MARKETING,
