@@ -73,7 +73,7 @@
       });
       card.addEventListener("click", function (e) {
         if (e.target.closest("a, button, [data-flip]")) return;
-        if (!e.target.closest(".fh2-pic, .fh2-stack")) return;
+        if (!e.target.closest(".fh2-pic, .fh2-stack, .fh2-live")) return;
         flip(!on);
       });
     }

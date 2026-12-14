@@ -263,7 +263,7 @@ The short version:
   costs cents, not a re-run.
 - **The site speaks as the team, not as one man.** Vix Assist is presented as
   a team led by its Chief Executive, **Promise Felix Onome**, named in full on
-  the About page, in both photo captions, in the footer, in the email
+  the About page, in the audit banner's photo caption, in the footer, in the email
   signatures and in the chatbot brief. The supplier's own voice is "we"
   everywhere. The VISITOR's voice is not: "Claim my free design", "Do I have
   to appear on camera?", "Show me what I am missing" and every form button are
@@ -271,6 +271,54 @@ The short version:
   is never only the About page - the footer ships on all 16 pages, and an
   About page saying "we" above a footer saying "I help businesses" reads as
   one man pretending to be a team.
+- **It is a tool with a team behind it, not a one-man agency.** Promise asked
+  for that in those words, and the honest version has two halves that are
+  never run together:
+  * **The system answers the CLIENT'S CUSTOMERS at any hour.** True, because
+    it is software. "Answered in seconds, day or night" is fine and the site
+    says it in several places.
+  * **The people answer the CLIENT in working hours.** A trained assistant is
+    put on the account and replies on WhatsApp, email or a call while they
+    are awake.
+  Joined up - "24/7 support", "a team on hand round the clock", "someone is
+  always available" - it becomes the one claim on this site a buyer can test
+  for free, on a Sunday night, with one message. They do test it, and it is
+  the cheapest possible way to lose somebody who was about to buy.
+  `tools/test/support-claim.cjs` measures `dist/` for a person-word near an
+  always-word inside one sentence, on every page, and it caught the first
+  version of this site's own summary line: "the software answers your
+  customers around the clock, and a real person answers you in working
+  hours" is correct prose that reads as the forbidden claim, and was one
+  editing pass from becoming it. It is two sentences now. Never state a
+  headcount, never invent an assistant's name, and never put a stock photo
+  of staff who do not exist on the page: all three are checkable, and all
+  three fail when checked. The chatbot brief carries the same rule, in the
+  same words, because it is asked this directly.
+- **One face, in one place.** `brand/promise.jpg` was on the home page twice,
+  in the hero and in the audit banner, both captioned "Chief Executive". Two
+  photographs of the same man is the strongest "this is one person" signal a
+  site can send, and the hero is where a buyer looks for the product. The
+  hero slot now holds `.fh2-live`, an illustration of one enquiry answered by
+  the system at 2:14am and picked up by an assistant at 9:12am - the coverage
+  rule above, drawn. It is labelled **Illustration** on its face and in its
+  `aria-label`, because a customer message with a timestamp on it reads as a
+  real client record otherwise, which the same rule that bans a fake review
+  bans here. The photograph stays on the audit banner, where a human face is
+  what the offer needs. The test asserts the count is one and that the
+  caption still carries his full name and title.
+- **`.fh-face p` sets colour and size for everything in the hero.** It is
+  `(0,1,1)`, so a new block's own `.fhl-when` at `(0,1,0)` loses to it: the
+  live panel shipped painting `--body` (#424245) on #0C0D0C at **1.94:1**,
+  at 14px, while `assist.css` plainly said #9A9A94 at 11px three lines
+  below. Six lines, all failing AA, none of it visible in the build or the
+  HTML. Scope anything inside the hero to its own parent (`.fh2-live
+  .fhl-when`), and never rely on source order: `apple.css` loads after
+  `assist.css` and redefines `--body`. `tools/test/contrast.cjs` found all
+  six on the first run.
+- **`.guarantee` is `display:flex` with an 8px `gap`.** Every `<b>` and `<a>`
+  inside it becomes its own flex item, so a sentence with emphasis in it
+  gets 8px holes punched through the middle. Wrap the prose in one `<span>`.
+  That is why every other guarantee line on the site is plain text.
 - **Authority without a history that is not true.** The About page makes no
   claim about how long the company has existed, how many clients it has or
   what it achieved for them. The same rule that bans a fake review bans a fake

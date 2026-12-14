@@ -11,7 +11,7 @@ import os, re, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "tools", "content")
 SITE = "https://vixassist.com"
-V = "46"  # bump to bust caches for assist.css / site.js
+V = "49"  # bump to bust caches for assist.css / site.js
 LINKEDIN = "https://www.linkedin.com/in/promise-felix-a491a7233/"
 DESIGN = "https://design.vixassist.com"  # websites studio
 WA = "447723149573"
@@ -408,10 +408,10 @@ STANDARDS = [
 ]
 
 page("about.html", "About &middot; Vix Assist",
- "Vix Assist builds and runs the customer system that answers every enquiry, chases every quote and keeps every customer. Led by Promise Felix Onome, for any business tired of losing the customers it has already paid for.",
+ "Software that answers every enquiry, chases every quote and keeps every customer, with a trained team of assistants running it on your account. Led by Chief Executive Promise Felix Onome, for any business tired of losing the customers it has already paid for.",
  "about", "\n".join([
   hero("About", "We fix the reason <em>your leads go cold.</em>",
-       "Most businesses that come to us are not short of enquiries. They are short of the time and the machinery to chase them. The call at 7:40pm, the quote they said they would think about, the customer from March who never heard from you again \u2014 Vix Assist builds the system that handles all three without you touching it, and then runs it for you every week.",
+       "Most businesses that come to us are not short of enquiries. They are short of the time and the machinery to chase them. The call at 7:40pm, the quote they said they would think about, the customer from March who never heard from you again \u2014 Vix Assist is two things at once: software that answers all three the moment they happen, at any hour, and a trained team that runs it on your account instead of handing you a login and wishing you luck.",
        BOOK + f'<a class="btn btn-g" href="{LINKEDIN}" target="_blank" rel="noopener"><i class="ph-fill ph-linkedin-logo" aria-hidden="true"></i>LinkedIn</a>',
        "Any business &middot; Your own account &middot; Month to month"),
 
@@ -423,13 +423,16 @@ page("about.html", "About &middot; Vix Assist",
     "heard", style="padding-top:0;border-top:0"),
 
   sec('<div class="grid2"><div class="prose rv"><h2>Who you are working with</h2>'
-      '<p>Vix Assist is a small, deliberately senior team. We do three things and nothing else: get a business found, turn the people who find it into booked customers, and make sure none of those customers is ever forgotten. Marketing, websites and the customer system behind both, built as one thing rather than bought from three suppliers who never speak to each other.</p>'
+      '<p>Vix Assist is a team, and what it runs is software. We do three things and nothing else: get a business found, turn the people who find it into booked customers, and make sure none of those customers is ever forgotten. Marketing, websites and the customer system behind both, built as one thing rather than bought from three suppliers who never speak to each other.</p>'
+      '<p>Which means there are two halves to what you are buying, and it is worth being plain about which is which. The <b>system</b> answers your customers at any hour \u2014 in seconds, on whatever they messaged you on, Sunday night included \u2014 because that part is software and software does not sleep. The <b>people</b> are what sits behind it: a trained assistant on your account who knows your business, picks up the work the system hands over, and answers you on WhatsApp, email or a call during working hours. We put more of them on an account as it grows. We will not tell you a human is reading your inbox at three in the morning, because that is the one claim on a website like this one that a buyer can test and catch us out on.</p>'
       '<p><b>Promise Felix Onome</b> is our Chief Executive and leads the work. He is on your first call, he signs off what gets built, and he stays accountable for it after launch \u2014 not a sales contact who disappears once the scope is agreed. You will always know which named person owns your account, and you will always be able to reach them.</p>'
       '<p>What we will not do is guess. Before anything is quoted we look at how your enquiries are answered, booked and remembered today, end to end. If the real problem sits somewhere we are not the right people to fix, we will tell you that plainly instead of selling you a plan.</p>'
       '<p>We build in your account, on your domain, in your name, and we document it. This website, the client portal behind it and the system running underneath are all our own work, start to finish \u2014 which is the part of our portfolio you can inspect yourself, right now, instead of taking on trust.</p></div>'
       '<div class="tlist rv">'
       '<div class="ti"><i class="ph-fill ph-crown-simple" aria-hidden="true"></i><span><b>Promise Felix Onome</b>Chief Executive. Leads the build, signs off the work, stays on the account.</span></div>'
       '<div class="ti"><i class="ph-fill ph-users-three" aria-hidden="true"></i><span><b>One team, three disciplines</b>Marketing, web and customer systems in the same room, not three suppliers blaming each other.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-headset" aria-hidden="true"></i><span><b>An assistant on your account</b>Trained on the same system, working inside your own account with the permissions you give, answering you in working hours.</span></div>'
+      '<div class="ti"><i class="ph-fill ph-lightning" aria-hidden="true"></i><span><b>The system answers at any hour</b>Your customers get a reply in seconds whatever the time. That half is software, so it keeps going when nobody is at a desk.</span></div>'
       '<div class="ti"><i class="ph-fill ph-translate" aria-hidden="true"></i><span><b>Built for four markets</b>The United States, the United Kingdom, Canada and Australia, in eleven languages, across time zones.</span></div>'
       '<div class="ti"><i class="ph-fill ph-chat-circle-text" aria-hidden="true"></i><span><b>You talk to the people building it</b>WhatsApp, email or video call. No ticket queue, no account manager in between.</span></div>'
       '</div></div>', style="padding-top:0;border-top:0"),
@@ -917,14 +920,14 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 
         <div class="fh-face fh-front">
           <div class="fh2-copy">
-            <span class="eyebrow">Customer systems, built and run for you</span>
+            <span class="eyebrow">Software with a trained team behind it</span>
             <h1 id="h1">Stop losing customers <em>you already have.</em></h1>
-            <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. That is leaked pipeline, and you have already paid the acquisition cost on every one of them.</p>
+            <p class="sub">The call you missed at 7:40pm. The quote that went quiet. The customer from March who never heard from you again. Vix Assist answers all three the moment they happen &mdash; a system that runs on its own, with a trained assistant on your account, so you are never left working it out alone.</p>
             <div class="cta">{GO}{GO2}</div>
-            <p class="fh2-meta">Your own account &middot; Month to month &middot; NDA on request</p>
+            <p class="fh2-meta">Answered in seconds, any hour &middot; A real person in working hours &middot; Your own account &middot; Month to month</p>
             <div class="fh2-row"><button class="fh2-turn" type="button" data-flip>See how we fix it <i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button><button class="fh2-turn" type="button" data-promo-open><i class="ph-fill ph-list-numbers" aria-hidden="true"></i> See it in 40 seconds</button><a class="fh2-turn" href="#leak"><i class="ph ph-calculator" aria-hidden="true"></i> What it is costing me</a><button class="fh2-turn fh2-tour" type="button" data-tour hidden><i class="ph-fill ph-play-circle" aria-hidden="true"></i> Watch the tour</button></div>
           </div>
-          <figure class="fh2-pic"><img src="brand/promise.jpg" alt="Promise Felix Onome, Chief Executive of Vix Assist" width="780" height="980" loading="eager" fetchpriority="high"><figcaption>Promise Felix Onome &middot; Chief Executive, Vix Assist</figcaption></figure>
+          <div class="fh2-live" role="img" aria-label="An illustration of one enquiry: a customer messaging at 2:14am is answered by the system in nine seconds and booked, and at 9:12am an assistant confirms it and reports two more bookings overnight."><div class="fhl-top"><span class="fhl-dot" aria-hidden="true"></span>Your account<em>Illustration</em></div><div class="fhl-feed"><p class="fhl-when">2:14am &middot; Tuesday</p><p class="fhl-them">Do you cover Hadley? Need someone out this week.</p><p class="fhl-sys"><i class="ph-fill ph-lightning" aria-hidden="true"></i><span><b>Answered in 9 seconds.</b>Booked in for Thursday, 10:30. You were asleep.</span></p><p class="fhl-when">9:12am &middot; your assistant</p><p class="fhl-us"><i class="ph-fill ph-user-circle" aria-hidden="true"></i><span>Thursday is confirmed, and two more came in overnight &mdash; both booked. Nothing needs you today.</span></p></div><p class="fhl-foot">The system does not sleep. A person picks it up in the morning.</p></div>
         </div>
 
         <div class="fh-face fh-back" aria-hidden="true">
@@ -941,7 +944,7 @@ FLIP_HERO = f'''<section class="fh2" aria-labelledby="h1">
 
       </div>
     </div>
-    <p class="fh-hint">Tap the photo, or the link above it, to see the fix</p>
+    <p class="fh-hint">Tap the panel, or the link above it, to see the fix</p>
   </div>
 </section>
 <div class="modules" aria-label="What the system handles"><div class="mq">{mq}{mq.replace("<span>", chr(60) + "span aria-hidden=" + chr(34) + "true" + chr(34) + chr(62))}</div></div>'''
@@ -1005,6 +1008,24 @@ FLIP_BANNER = '''<section aria-label="Free look"><div class="wrap">''' + FUNNEL 
 # unclear - it is one of these four. They are the sentences said on the call
 # right before "let me think about it", so they are answered on the page in
 # the same words rather than left for the call that may not happen.
+BEHIND = sec(head2("Who is behind it",
+    "A system that never sleeps, <em>and people who answer.</em>",
+    "Those are two different promises and we keep them apart on purpose. Anybody claiming a human picks up at three in the morning is a business that will not pick up at three in the morning. Here is exactly which part is which.", True) + boxes([
+  ("ph-lightning", "The system answers your customers at any hour",
+   "Calls, texts, WhatsApp, Instagram, Facebook, web chat and forms all arrive in one place, and every one of them gets an answer in seconds \u2014 two in the afternoon or two in the morning, Sunday included. That part is software. It does not get tired, go quiet on a bank holiday or forget to chase the quote it sent on Friday."),
+  ("ph-user-circle", "A trained assistant is on your account",
+   "Not a ticket queue and not a chat window pretending to be a person. Somebody who knows your business, picks up the work the system hands over, and answers you on WhatsApp, email or a call during working hours. You are told which hours those are before you start, so nothing on this website promises something your account cannot keep."),
+  ("ph-users-three", "Led, and trained to the same standard",
+   "Promise Felix Onome, our Chief Executive, is on your first call, signs off what gets built and stays on the account. The assistants working it are trained on the same system and held to the same six standards we put in writing, and we put more of them on an account as it grows. You will always know the name of the person who owns yours."),
+  ("ph-shield-check", "Nothing goes out in your name without your word",
+   "Every message, campaign and automation is approved by you before it sends. The assistants work inside your own account as staff users with the permissions you choose, and you remove that access in one click \u2014 which is a thing worth checking that a supplier will say out loud before you give anybody your customer list."),
+], 2)
+  + '<p class="guarantee rv" style="margin-top:28px"><i class="ph-fill ph-info" aria-hidden="true"></i><span>'
+    'In short: the software answers your customers around the clock. A real person answers <b>you</b> in working hours. '
+    'If what you need is somebody to take the inbox, the diary and the chasing off your hands as well, '
+    '<a href="va-services.html">that is what an assistant does day to day</a> \u2014 by the hour, from ten hours a month.</span></p>',
+  "behind")
+
 HESITATE = sec(head2("Why it does not get fixed",
     "Four reasons to put this off, <em>and what we say to each.</em>",
     "None of these is a bad reason. Three of them are the reason the number above keeps running.", True) + boxes([
@@ -1215,6 +1236,7 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   FILM_SECTION,
   sec(head2("The cost of doing nothing", "What is this <em>already costing you?</em>", "Your numbers, not our averages. Put in what you actually get and what a customer is actually worth, and see what walks out of the door in a year.", True) + LEAK, "leak"),
   HESITATE,
+  BEHIND,
   WORK,
   FLIP_BANNER,
   '<section class="reveal-sec" aria-label="The promise"><div class="wrap"><p class="tagline" id="tagline">Every message answered. Every quote chased. Every customer remembered. That is how a business grows without paying for a single new lead.</p></div></section>',
@@ -1252,5 +1274,5 @@ page("index.html", "Vix Assist · Customer Support and Management Systems That K
   sec(HOME_AUDIT, "audit"),
   PROMO,
  ]),
- extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=4" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=2" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
+ extra_js=('<script src="assist.js?v=11"></script>\n<script src="work.js?v=4" defer></script>\n<script src="re.js?v=4" defer></script>\n<script src="tour.js?v=6" defer></script>\n<script src="reviews.js?v=3" defer></script>\n<script src="flip.js?v=3" defer></script>\n<script src="film.js?v=4" defer></script>\n<script src="funnel.js?v=1" defer></script>'),
  foot=footer())
