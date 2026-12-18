@@ -75,12 +75,12 @@
     </form>
 
     <div class="merchant" id="merchant" hidden>
-      <p><i class="ph-fill ph-shield-check" aria-hidden="true"></i><span>You're paying <b>Vix Assist</b>. Flutterwave, our secure payment partner, processes the payment. Your bank notification and statement will show <b>Vix Assist</b> (via Flutterwave).</span></p>
+      <p><i class="ph-fill ph-shield-check" aria-hidden="true"></i><span>You're paying <b>Vix Assist</b>. <span id="mer-who">Our secure payment partner processes the payment.</span> Your bank notification and statement will show <b>Vix Assist</b><span id="mer-via"></span>.</span></p>
       <p><i class="ph-fill ph-hand-palm" aria-hidden="true"></i><span><b>Nothing is charged automatically.</b> We never save your card. Every payment needs your approval here and your bank's confirmation (OTP).</span></p>
-      <p id="intl-line" hidden><i class="ph-fill ph-globe-hemisphere-west" aria-hidden="true"></i><span><b>Cards from any country accepted</b> (Visa, Mastercard, Verve). You're charged in naira, and your bank converts it to your currency.</span></p>
+      <p id="intl-line" hidden><i class="ph-fill ph-globe-hemisphere-west" aria-hidden="true"></i><span><b>Cards from any country accepted</b> (Visa, Mastercard, Verve). <span id="intl-ccy"></span></span></p>
     </div>
     <div class="trust" id="trust" hidden>
-      <span><i class="ph ph-shield-check" aria-hidden="true"></i>Secured by Flutterwave</span>
+      <span><i class="ph ph-shield-check" aria-hidden="true"></i><span id="trust-sec">Secured payment</span></span>
       <span><i class="ph ph-credit-card" aria-hidden="true"></i>Card, bank transfer or USSD</span>
       <span><i class="ph ph-rocket-launch" aria-hidden="true"></i>Your project starts right away</span>
     </div>
@@ -139,7 +139,21 @@
   }
   var picked = null;
 
-  function shown(id) { $("loading").hidden = true; $(id).hidden = false; $("trust").hidden = false; $("foot").hidden = false; $("merchant").hidden = false; }
+  var PAY_CCY = null;
+  var CCY_WORD = { NGN: "naira", USD: "US dollars", GBP: "pounds", EUR: "euros", GHS: "cedis", KES: "shillings" };
+  /* Named by whoever actually holds the key in Cloudflare, not by the markup.
+     A page that promises "via Flutterwave" while Bachs took the money sends the
+     customer looking for a statement line that will never be there, and an
+     unrecognised line on a statement is what a chargeback is made of. */
+  function paintMerchant() {
+    var brand = BANKS && BANKS.brand;
+    $("mer-who").textContent = brand ? brand + ", our secure payment partner, processes the payment." : "Our secure payment partner processes the payment.";
+    $("mer-via").textContent = brand ? " (via " + brand + ")" : "";
+    $("trust-sec").textContent = brand ? "Secured by " + brand : "Secured payment";
+    var c = PAY_CCY;
+    $("intl-ccy").textContent = c ? "You're charged in " + (CCY_WORD[c] || c) + ", and your bank converts it to your own currency if it differs." : "";
+  }
+  function shown(id) { $("loading").hidden = true; $(id).hidden = false; $("trust").hidden = false; $("foot").hidden = false; $("merchant").hidden = false; paintMerchant(); }
   function setConsentAmt(id, txt) { var el = document.querySelector("#" + id + " .c-amt"); if (el) el.textContent = txt; }
   function consentOk(id, errId) {
     var box = $(id), ok = box.querySelector("input").checked;
@@ -151,7 +165,7 @@
 
   /* ---- bank transfer ---- */
   var BANKS = null, invoice = null;
-  var banksReady = VX.api("pay/banks").then(function (d) { BANKS = d; $("intl-line").hidden = !d.intl; if (d.banks.length) document.querySelectorAll(".xfer-open").forEach(function (b) { b.hidden = false; }); return d; }).catch(function () { BANKS = { banks: [], rates: {} }; });
+  var banksReady = VX.api("pay/banks").then(function (d) { BANKS = d; $("intl-line").hidden = !d.intl; paintMerchant(); if (d.banks.length) document.querySelectorAll(".xfer-open").forEach(function (b) { b.hidden = false; }); return d; }).catch(function () { BANKS = { banks: [], rates: {} }; });
   function amountFor(bank, q, rates) {
     if (bank.currency === q.currency) return { v: q.total, exact: true };
     if (bank.currency === "USD" && q.usd) return { v: q.usd, exact: true };
@@ -206,6 +220,7 @@
       $("pkg-note").textContent = "Delivered in " + p.eta + ". Charged in naira at today's exchange rate.";
       picked = planPicker($("plan-pkg"), p.amount, p.currency, function (first, st) { $("pkg-pay").querySelector("span").textContent = "Pay " + VX.money(first, p.currency) + (st.type === "full" ? " & start" : " now & start"); setConsentAmt("consent-pkg", VX.money(first, p.currency)); });
       if (!d.ready) { $("pkg-pay").disabled = true; $("pkg-err").textContent = "Online payment is being set up. Please check back shortly or contact us."; }
+      PAY_CCY = p.currency;
       shown("pkg");
     }).catch(function (e) { state("ph-warning-circle", "Package <em>not found</em>", e.message, ["See our packages", "/pricing.html"]); });
     $("pkg-xfer").addEventListener("click", function () {
@@ -257,6 +272,7 @@
     }
     if (q.note) { $("note").hidden = false; $("note").textContent = q.note; }
     if (!d.ready) { $("pay").disabled = true; $("err").textContent = "Online payment is being set up. Please check back shortly or contact us."; }
+    PAY_CCY = q.currency;
     shown("body");
   }).catch(function (e) { state("ph-warning-circle", "Link <em>not found</em>", e.message, ["Contact us on WhatsApp", "https://wa.me/447723149573"]); });
   $("pay").addEventListener("click", function () {

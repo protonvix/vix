@@ -1938,12 +1938,19 @@ async function bachs(env, path, init) {
   if (!r.ok) throw new Error((d && (d.message || (d.error && d.error.message))) || "Bachs error " + r.status);
   return d;
 }
-/* Which processor is live. Bachs wins when both are configured, so switching
-   over is one key in Cloudflare and switching back is removing it. Nothing in
-   the fulfilment path, the emails or the admin page knows which one ran. */
-/* Whichever key is set wins, newest first, so switching provider is one
-   environment variable and no code change - and nothing is lost if a
-   provider turns out not to suit the business. */
+/* Which processor is live. FLUTTERWAVE WINS when more than one key is set -
+   read the order below, not this comment, if they ever disagree again. An
+   earlier comment here claimed Bachs won; it was wrong for the whole time it
+   sat above code that says otherwise, and it is the kind of wrong that costs
+   real money: on 14 December 2026 Flutterwave refused international cards for
+   this business (unregistered - see tools/test/compliance.cjs), and Bachs
+   later approved them. So while FLW_SECRET_KEY is set in Cloudflare, every
+   foreign customer is sent to the processor that cannot take their card,
+   however many approval emails Bachs sends. Switching over is REMOVING the
+   Flutterwave key, not adding the Bachs one. Nothing in the fulfilment path,
+   the emails or the admin page knows which one ran - which is the point - but
+   the PAY PAGE does now, because a page that names the wrong processor is
+   telling the customer a statement line that will never appear. */
 function payProvider(env) {
   if (env.FLW_SECRET_KEY) return "flutterwave";
   if (env.BACHS_API_KEY) return "bachs";
@@ -1951,6 +1958,10 @@ function payProvider(env) {
   return null;
 }
 const payReady = (env) => !!payProvider(env);
+/* The processor's name as a CUSTOMER sees it, on the pay page and on their
+   bank statement. null when nothing is configured, so the page can stay silent
+   rather than name a processor that is not taking the money. */
+const payBrand = (env) => ({ flutterwave: "Flutterwave", bachs: "Bachs", paystack: "Paystack" }[payProvider(env)] || null);
 /* Normalise a Bachs checkout session or collection into the shape fulfil()
    already expects from Paystack: success/amount-in-minor-units/currency/channel.
    Returning null rather than a half-filled object matters - fulfil() treats a
@@ -2180,7 +2191,7 @@ async function fulfil(env, reference, tx, origin) {
   /* One label, derived once. It used to be the literal "Paystack" rebuilt in
      three places; with a second processor that is three chances for the
      client's receipt to name a processor that did not take their money. */
-  const brand = { flutterwave: "Flutterwave", bachs: "Bachs" }[payProvider(env)] || "Paystack";
+  const brand = payBrand(env) || "Paystack";
   const channel = brand + (tx.channel ? " (" + String(tx.channel).replace(/_/g, " ") + ")" : "");
   if (q.status === "paid") {
     // A later instalment / balance payment.
@@ -2517,7 +2528,7 @@ async function adminFeedSeen(env, req) {
 const BANK_CCY = ["USD", "GBP", "EUR", "NGN"];
 async function payBanks(env) {
   const banks = ((await get(env, "settings:banks")) || []).filter((b) => b && b.accountNumber);
-  return json({ banks, rates: await fxRates(env), intl: (await paySettings(env)).intl });
+  return json({ banks, rates: await fxRates(env), intl: (await paySettings(env)).intl, brand: payBrand(env) });
 }
 async function paySettings(env) { return (await get(env, "settings:pay")) || { intl: false }; }
 async function adminPaySettingsSave(env, req) {

@@ -399,6 +399,36 @@ The short version:
   `behavior:'instant'` and settle for ~2.5s before any screenshot, and
   remember `element.screenshot()` crops to the border box, so a tight line box
   always looks cut there.
+- **The pay page named a processor the markup could not know.** `payProvider()`
+  reads `FLW_SECRET_KEY`, then `BACHS_API_KEY`, then `PAYSTACK_SECRET_KEY`, so
+  **Flutterwave wins whenever its key is present** - and a comment above that
+  function claimed the opposite ("Bachs wins when both are configured") for the
+  whole time it sat there, with a second comment under it claiming "newest
+  first". Two comments, both wrong, above six lines of code that say plainly
+  what happens. It matters because on 14 December 2026 Flutterwave refused
+  international cards for this business (unregistered - `compliance.cjs` has
+  their list verbatim) and Bachs approved them on 16 December: while the
+  Flutterwave key is in Cloudflare, every foreign customer is sent to the one
+  processor that cannot take their card, however many approval emails arrive.
+  Switching over is REMOVING a key, not adding one. Meanwhile `pay/index.html`
+  hardcoded "Flutterwave, our secure payment partner" and "Secured by
+  Flutterwave" into the markup, and promised the customer their statement would
+  read "Vix Assist (via Flutterwave)". Point the key at Bachs and that is a
+  promise about a statement line that will never appear - and an unrecognised
+  line on a statement is what a chargeback is made of. The same hazard arrived
+  by post: the Bachs account was opened as **JoinstreamAlly**, so that is the
+  name customers would have seen; it is "VixAssist" now. The page asks
+  `pay/banks` for the live brand (`payBrand(env)`, null when nothing is
+  configured) and names nobody when the answer is null - a page that guesses a
+  processor is the bug, not a page that stays quiet.
+  The currency sentence was the same shape of error in the opposite direction.
+  "You're charged in naira" is TRUE on the package path, because
+  `packagePrice()` hardcodes `currency: "NGN"`, and FALSE on the invoice path,
+  which defaults to USD. One literal cannot be right for both, so both paths
+  now declare what they charge in. `tools/test/pay-page.cjs` renders the real
+  page against a stubbed API once per provider and reads the sentences off the
+  screen; the build, the HTML and a screenshot can see none of it, because
+  after the fix the sentences exist as literals nowhere.
 - No fake reviews, testimonials, client logos or case-study numbers, ever.
 - Confirm before spending Vibe Prospecting credits.
 - Bump the `?v=` on changed scripts and stylesheets so returning visitors get
