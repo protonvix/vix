@@ -51,7 +51,16 @@ const head = (t) => console.log('\n' + t);
 
 const DAY = 86400000;
 const iso = (t) => new Date(t).toISOString();
-const T0 = Date.parse('2026-12-12T10:00:00.000Z');
+/* T0 means "now", and it was pinned to the morning it was written. Four days
+   later this suite went red on two assertions while the product was correct:
+   adminClientPlan extends a trial from max(Date.now(), trialEndsAt), so that
+   extending an ALREADY EXPIRED trial cannot start it in the past. Once the
+   wall clock passed the fixture's hardcoded end date, "two days left plus
+   five" became "today plus five" and measured 11 days from T0 instead of 7.
+   A hardcoded date in a test about elapsed time is the same bug as a
+   hardcoded TRIAL_DAYS, one layer up: correct the day it is written, wrong
+   on a schedule, and it fails pointing at the code that was right. */
+const T0 = Date.now();
 
 /* An account exactly as signup() writes one. */
 const fresh = (at) => ({

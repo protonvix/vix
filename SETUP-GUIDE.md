@@ -17,6 +17,11 @@ Two words you'll see in Cloudflare that mean different things:
 
 ### Step 1 — Stop design.vixassist.com publishing its own source
 
+> **Still not done, measured 18 December 2026.** `design.vixassist.com/CLAUDE.md`
+> answers 200 with the real file, which names the supplier twice, and so do
+> `/SECURITY-POLICY.md` and `/README.md`. A path that does not exist correctly
+> 404s, so those are genuine. No commit can fix it; it is the build setting below.
+
 This is the only thing currently, actively wrong. Right now that site serves
 `CLAUDE.md`, `SECURITY-POLICY.md` and 91KB of builder Python at guessable
 addresses. `CLAUDE.md` names your supplier twice.
@@ -78,6 +83,25 @@ spam.
 **Done when:** control room → **Test email** sends and it arrives.
 
 ### Step 4 — Flutterwave, in TEST mode
+
+> **Out of date since 16 December 2026 — read this before doing Step 4 or 9.**
+> On 14 December Flutterwave told you in writing that cards from outside
+> Nigeria would keep failing until the business is registered. On 16 December
+> **Bachs approved international card payments** for the VixAssist account
+> (`acct_h3JOSy9HM2ogYe1l`). The worker already supports Bachs — but
+> `payProvider()` checks `FLW_SECRET_KEY` **first**, so while that key is in
+> Cloudflare every foreign customer still goes to Flutterwave and still fails.
+>
+> **Switching to Bachs is removing `FLW_SECRET_KEY`, not adding anything.**
+> `BACHS_API_KEY` is the only key Bachs needs. Everything downstream — the
+> fulfilment path, the receipts, the control room — works the same either way,
+> and the pay page now asks the API which processor is live rather than naming
+> one, so no page has to change.
+>
+> The Flutterwave steps below still work if you choose to stay on it. They are
+> left as they are rather than rewritten, because which processor you want is
+> your decision, not a documentation change.
+
 
 Before this: decide whether Vix Assist is the **same business** as your other
 site or a **separate** one.
@@ -215,7 +239,9 @@ breaks for you than for a paying client.
 
 ### Step 9 — Switch to live
 
-Only after step 8 passes end to end.
+Only after step 8 passes end to end. **Read the note at Step 4 first** — if you
+are going live on Bachs rather than Flutterwave, the key to set is
+`BACHS_API_KEY` and the one to REMOVE is `FLW_SECRET_KEY`.
 
 1. Flutterwave → **API Keys** → copy the **live** secret key (`FLWSECK-`)
 2. Cloudflare: replace `FLW_SECRET_KEY` with it
